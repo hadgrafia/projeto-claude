@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Icone } from '../components/Icone';
-import { CampoDinheiro, Entra } from '../components/Ui';
+import { CampoDinheiro, Entra, Segmentado } from '../components/Ui';
 import { db, type Importancia } from '../db';
 import { situacaoPlano, useDados, useSelic } from '../hooks';
 import { compromissoDoMes, contextoDeCompra, inicioParcelas, parcelasNoMes, recomendar, saldoDevedor } from '../lib/compras';
@@ -31,7 +31,9 @@ export default function Compra() {
   const [temJuros, setTemJuros] = useState(false);
   const [opcaoJuros, setOpcaoJuros] = useState<Parcelamento>({ parcelas: 12, comJuros: true });
   const [desconto, setDesconto] = useState<number>();
-  const [noCartao, setNoCartao] = useState(true);
+  const [forma, setForma] = useState<'debito' | 'credito' | 'ambos'>('ambos');
+  const [debitoDisponivel, setDebitoDisponivel] = useState<number>();
+  const noCartao = forma !== 'debito';
   const [salvo, setSalvo] = useState('');
 
   const aportePlanos = planos.reduce((a, p) => a + situacaoPlano(p, investimentos, livre, selic?.valor).meuAporte, 0);
@@ -42,19 +44,28 @@ export default function Compra() {
     () =>
       pronto
         ? recomendar(
-            { valor: valor!, importancia: importancia!, maxSemJuros, comJuros: temJuros && opcaoJuros.total && opcaoJuros.parcelas > 1 ? { parcelas: opcaoJuros.parcelas, total: opcaoJuros.total } : undefined, descontoAVista: desconto, noCartao },
+            { valor: valor!, importancia: importancia!, maxSemJuros, comJuros: temJuros && opcaoJuros.total && opcaoJuros.parcelas > 1 ? { parcelas: opcaoJuros.parcelas, total: opcaoJuros.total } : undefined, descontoAVista: desconto, noCartao, forma, debitoDisponivel },
             ctx,
           )
         : undefined,
-    [pronto, valor, importancia, maxSemJuros, temJuros, opcaoJuros, desconto, noCartao, ctx],
+    [pronto, valor, importancia, maxSemJuros, temJuros, opcaoJuros, desconto, noCartao, forma, debitoDisponivel, ctx],
   );
 
   async function registrar() {
     if (!rec) return;
+    // Pago todo no débito/Pix: não há parcela nem fatura para acompanhar.
+    if ((rec.debito ?? 0) >= rec.totalPago) {
+      setSalvo(`Combinado: ${reais(rec.totalPago)} no débito ou Pix. O gasto entra quando o banco avisar (ou anote em Gastos).`);
+      setDescricao('');
+      setValor(undefined);
+      setImportancia(undefined);
+      return;
+    }
+    const credito = rec.decisao === 'dividir' ? rec.valorParcela * rec.parcelas : valor!;
     await db.compras.add({
-      descricao: descricao.trim(),
+      descricao: rec.decisao === 'dividir' ? `${descricao.trim()} (parte no crédito)` : descricao.trim(),
       importancia: importancia!,
-      valor: valor!,
+      valor: credito,
       parcelas: rec.parcelas,
       juros: rec.juros,
       ...(rec.decisao === 'com-juros' ? { totalComJuros: rec.totalPago } : {}),
@@ -63,7 +74,7 @@ export default function Compra() {
       inicio: inicioParcelas(noCartao, new Date(), perfil),
       criadaEm: new Date().toISOString(),
     });
-    setSalvo(`Compra registrada: ${rec.parcelas}x de ${reais(rec.valorParcela)}.`);
+    setSalvo(rec.decisao === 'dividir' ? `Registrado: ${reais(rec.debito ?? 0)} no débito e ${rec.parcelas}x de ${reais(rec.valorParcela)} no crédito.` : `Compra registrada: ${rec.parcelas}x de ${reais(rec.valorParcela)}.`);
     if (noCartao) conferirLimiteCartao().catch(() => undefined);
     setDescricao('');
     setValor(undefined);
@@ -140,14 +151,31 @@ export default function Compra() {
               <span>%</span>
             </div>
           </label>
-          <div className="campo">
-            No cartão de crédito?
-            <div className="chips">
-              <button type="button" className="chip" aria-pressed={noCartao} onClick={() => setNoCartao(true)}>Sim</button>
-              <button type="button" className="chip" aria-pressed={!noCartao} onClick={() => setNoCartao(false)}>Não</button>
-            </div>
-          </div>
         </div>
+        <div className="campo">
+          Como você pode pagar?
+          <Segmentado
+            rotulo="Como você pode pagar"
+            valor={forma}
+            aoMudar={setForma}
+            opcoes={[
+              { valor: 'debito', rotulo: 'Débito ou Pix' },
+              { valor: 'credito', rotulo: 'Crédito' },
+              { valor: 'ambos', rotulo: 'Os dois' },
+            ]}
+          />
+          <span className="mini suave">
+            {forma === 'ambos' ? 'O app vê se dá para pagar tudo no débito ou quanto pagar no débito e o necessário no crédito.' : forma === 'debito' ? 'Sem fatura e sem parcela.' : 'Tudo no cartão, à vista ou parcelado.'}
+          </span>
+        </div>
+        {forma !== 'credito' && (
+          <CampoDinheiro
+            rotulo="Quanto dá para pagar no débito ou Pix agora? (opcional)"
+            valor={debitoDisponivel}
+            aoMudar={setDebitoDisponivel}
+            dica={`Sem apertar as contas do mês. Vazio = o app usa até ${reaisCurto(Math.max(0, livre * 0.3))} (30% do que sobra no seu mês).`}
+          />
+        )}
         <label className="linha pequeno" style={{ gap: 10 }}>
           <input type="checkbox" checked={temJuros} onChange={(e) => setTemJuros(e.target.checked)} style={{ width: 20, height: 20, accentColor: 'var(--terracota)' }} />
           A loja também oferece parcelamento COM juros
@@ -171,6 +199,18 @@ export default function Compra() {
           <motion.section key={rec.titulo} className={`cartao ${cor}`} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} aria-live="polite">
             <span className="mini" style={{ opacity: 0.85 }}>Recomendação</span>
             <strong style={{ fontSize: 20 }}>{rec.titulo}</strong>
+            {rec.decisao === 'dividir' && (
+              <div className="grade-2" style={{ gap: 8 }}>
+                <div className="coluna" style={{ gap: 0, background: 'rgba(255,255,255,0.14)', borderRadius: 14, padding: 10 }}>
+                  <span className="mini" style={{ opacity: 0.85 }}>Débito ou Pix, agora</span>
+                  <strong className="num">{reais(rec.debito ?? 0)}</strong>
+                </div>
+                <div className="coluna" style={{ gap: 0, background: 'rgba(255,255,255,0.14)', borderRadius: 14, padding: 10 }}>
+                  <span className="mini" style={{ opacity: 0.85 }}>No crédito</span>
+                  <strong className="num">{rec.parcelas > 1 ? `${rec.parcelas}x de ${reais(rec.valorParcela)}` : reais(rec.valorParcela)}</strong>
+                </div>
+              </div>
+            )}
             {rec.explicacao.map((t) => <p key={t} className="pequeno">{t}</p>)}
             {rec.atrasoPlanos > 0 && <p className="pequeno">Impacto: seus planos podem atrasar cerca de {rec.atrasoPlanos} {rec.atrasoPlanos === 1 ? 'mês' : 'meses'}.</p>}
             {rec.alertas.map((t) => (

@@ -319,7 +319,7 @@ function CartaoAcao({ acao, feita, aoFazer, equipe }: { acao: Acao; feita?: bool
     const importancia: Importancia = acao.importancia === 'necessidade' || acao.importancia === 'util' ? acao.importancia : 'desejo';
     const aportePlanos = equipe.planos.reduce((a, p) => a + situacaoPlano(p, equipe.investimentos, equipe.livre, equipe.selic).meuAporte, 0);
     const rec = recomendar(
-      { valor: acao.valor, importancia, maxSemJuros: Math.max(1, acao.maxSemJuros ?? 1), noCartao: acao.noCartao ?? true },
+      { valor: acao.valor, importancia, maxSemJuros: Math.max(1, acao.maxSemJuros ?? 1), noCartao: acao.noCartao ?? true, forma: acao.noCartao === false ? 'debito' : 'ambos' },
       contextoDeCompra({ perfil: equipe.perfil, compras: equipe.compras, movimentos: equipe.movimentos, renda: equipe.renda.mensal, livre: equipe.livre, aportePlanos }),
     );
     return (

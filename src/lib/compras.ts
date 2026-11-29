@@ -39,9 +39,16 @@ export interface Pedido {
   /** Desconto à vista em % (opcional). */
   descontoAVista?: number;
   noCartao: boolean;
+  /**
+   * Como a pessoa pode pagar: só débito/Pix, só crédito ou os dois (parte no débito e o resto no crédito).
+   * Vazio = como antes (decide só pelo noCartao).
+   */
+  forma?: 'debito' | 'credito' | 'ambos';
+  /** Quanto dá para pagar no débito agora (vazio = até 30% do que sobra no mês). */
+  debitoDisponivel?: number;
 }
 
-export type Decisao = 'avista' | 'sem-juros' | 'com-juros' | 'adiar' | 'nao-cabe';
+export type Decisao = 'avista' | 'dividir' | 'sem-juros' | 'com-juros' | 'adiar' | 'nao-cabe';
 
 export interface Recomendacao {
   decisao: Decisao;
@@ -58,6 +65,8 @@ export interface Recomendacao {
   mesesParaJuntar?: number;
   /** Quantos meses os planos atrasam, aproximadamente. */
   atrasoPlanos: number;
+  /** Parte paga no débito/Pix (à vista). O resto (parcelas × valorParcela) vai no crédito. */
+  debito?: number;
 }
 
 const r$ = (v: number) => reaisCurto(v);
@@ -106,7 +115,8 @@ export function contextoDeCompra(d: { perfil?: Perfil; compras: Compra[]; movime
 
 export function recomendar(p: Pedido, ctx: Contexto): Recomendacao {
   const r = recomendarBase(p, ctx);
-  if (!p.noCartao || ctx.faturaAtual === undefined || r.decisao === 'adiar') return r;
+  // Pago todo no débito/Pix: nada entra na fatura.
+  if (!p.noCartao || ctx.faturaAtual === undefined || r.decisao === 'adiar' || (r.debito ?? 0) >= r.totalPago) return r;
   // Olha a fatura: a 1ª parcela entra nela. Se a fatura passar da renda, não dá para pagar sem dívida.
   const nova = ctx.faturaAtual + r.valorParcela;
   if (ctx.renda > 0 && nova > ctx.renda) {
@@ -147,11 +157,24 @@ function recomendarBase(p: Pedido, ctx: Contexto): Recomendacao {
       alertas.push('Depois desta compra, mais de 80% do limite do cartão fica comprometido. Cuidado com novas compras até a fatura baixar.');
   }
 
+  // Débito: até quanto dá para pagar agora sem apertar o mês.
+  const forma = p.forma;
+  const limiteDebito = Math.max(0, p.debitoDisponivel ?? ctx.livre * 0.3);
+  // Parte no débito + o necessário no crédito: menor número de parcelas sem juros que cabe.
+  const divisao = (() => {
+    if (forma !== 'ambos' || limiteDebito <= 0 || p.valor <= limiteDebito) return undefined;
+    const debito = Math.floor(limiteDebito);
+    const resto = p.valor - debito;
+    const n = Array.from({ length: Math.max(1, p.maxSemJuros) }, (_, i) => i + 1).find((k) => resto / k <= espacoMensal + 0.01);
+    return n ? { debito, resto, n } : undefined;
+  })();
+
   // 1) Desejo que pesa demais: adiar e juntar antes.
   const pesado = valorAVista > ctx.livre * 0.5;
   const semJurosCabe = (n: number) => p.valor / n <= espacoMensal + 0.01;
-  const melhorSemJuros = Array.from({ length: Math.max(1, p.maxSemJuros) }, (_, i) => i + 1).find(semJurosCabe);
-  if (p.importancia === 'desejo' && (pesado || melhorSemJuros === undefined)) {
+  const melhorSemJuros = forma === 'debito' ? undefined : Array.from({ length: Math.max(1, p.maxSemJuros) }, (_, i) => i + 1).find(semJurosCabe);
+  const cabeNoDebito = forma !== 'credito' && forma !== undefined && valorAVista <= limiteDebito;
+  if (p.importancia === 'desejo' && (pesado || (melhorSemJuros === undefined && !divisao && !cabeNoDebito))) {
     const mensal = Math.max(espacoMensal, ctx.livre * 0.2, 1);
     const meses = Math.ceil(valorAVista / mensal);
     return {
@@ -161,6 +184,62 @@ function recomendarBase(p: Pedido, ctx: Contexto): Recomendacao {
       explicacao: [
         `É um desejo e custa ${r$(valorAVista)}, ${pesado ? 'mais da metade do que sobra no seu mês' : 'e as parcelas não cabem no seu orçamento'}.`,
         `Juntando ${r$(mensal)}/mês, você compra à vista em ${meses} ${meses === 1 ? 'mês' : 'meses'}, sem dívida e sem juros.`,
+      ],
+      parcelas: 1,
+      valorParcela: valorAVista,
+      totalPago: valorAVista,
+      mesesParaJuntar: meses,
+      atrasoPlanos: atraso(valorAVista),
+    };
+  }
+
+  // 2a) Débito ou Pix: cabe no que dá para pagar agora? Então à vista, sem parcela nenhuma.
+  if (cabeNoDebito) {
+    return {
+      ...base,
+      decisao: 'avista',
+      titulo: (p.descontoAVista ?? 0) > 0 ? `Pague no débito ou Pix, com ${p.descontoAVista}% de desconto` : 'Pague no débito ou Pix',
+      explicacao: [`${r$(valorAVista)} cabem no que dá para pagar agora (${r$(limiteDebito)}).`, 'Sem fatura e sem parcela: os próximos meses ficam livres.'],
+      parcelas: 1,
+      valorParcela: valorAVista,
+      totalPago: valorAVista,
+      debito: valorAVista,
+      atrasoPlanos: atraso(valorAVista),
+    };
+  }
+
+  // 2b) Parte no débito e o necessário no crédito.
+  if (divisao) {
+    const { debito, resto, n } = divisao;
+    return {
+      ...base,
+      decisao: 'dividir',
+      titulo: `Pague ${r$(debito)} no débito e ${r$(resto)} no crédito${n > 1 ? ` em ${n}x sem juros` : ' à vista'}`,
+      explicacao: [
+        `No débito vai o que dá para pagar agora (${r$(debito)}); no crédito, só o necessário: ${n > 1 ? `${n}x de ${r$(resto / n)}` : `${r$(resto)} na próxima fatura`}.`,
+        n > 1 && p.maxSemJuros > n
+          ? `Dá para parcelar tudo em até ${p.maxSemJuros}x, mas assim a dívida é menor e termina antes.`
+          : 'Assim a fatura fica menor e o limite do cartão sobra para imprevistos.',
+      ],
+      parcelas: n,
+      valorParcela: resto / n,
+      totalPago: p.valor,
+      debito,
+      atrasoPlanos: atraso(p.valor),
+    };
+  }
+
+  // 2c) Só débito, e não cabe agora.
+  if (forma === 'debito') {
+    const mensal = Math.max(limiteDebito, ctx.livre * 0.2, 1);
+    const meses = Math.ceil(valorAVista / mensal);
+    return {
+      ...base,
+      decisao: 'nao-cabe',
+      titulo: 'No débito, ainda não dá',
+      explicacao: [
+        `${r$(valorAVista)} passa do que dá para pagar agora sem apertar o mês (${r$(limiteDebito)}).`,
+        `Juntando ${r$(mensal)}/mês, você paga à vista em ${meses} ${meses === 1 ? 'mês' : 'meses'}. Ou escolha "Os dois" para ver quanto iria no crédito.`,
       ],
       parcelas: 1,
       valorParcela: valorAVista,
