@@ -43,7 +43,9 @@ const capas = Object.fromEntries(VIDEOS.map((v) => {
   return [v.id, dataURI(p, "image/jpeg")];
 }));
 // Capa do vídeo de abertura (assets/videos/abertura.mp4)
-if (existsSync(join(raiz, "assets/capas/abertura.jpg"))) capas.abertura = dataURI("assets/capas/abertura.jpg", "image/jpeg");
+// Imagens de apoio: abertura, vídeo do feed, antes/depois de cor e visor de fotografia
+for (const nome of ["abertura", "feed", "cor", "foto"])
+  if (existsSync(join(raiz, `assets/capas/${nome}.jpg`))) capas[nome] = dataURI(`assets/capas/${nome}.jpg`, "image/jpeg");
 const tipos = { ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp" };
 const fotos = Object.fromEntries(FOTOS.filter((f) => existsSync(join(raiz, `assets/fotos/${f.arquivo}`)))
   .map((f) => [f.arquivo, dataURI(`assets/fotos/${f.arquivo}`, tipos[extname(f.arquivo).toLowerCase()] || "image/jpeg")]));
