@@ -1,12 +1,12 @@
 # Portfólio Audiovisual — Giovanna Hadama
 
 Site interativo em preto e vermelho cinema: título gigante com brilho, carrossel de vídeos em arco
-(verticais em 9:16, horizontais em 16:9), bolhas de vidro em 3D, rolagem suave e animações.
+(verticais em 9:16, horizontais em 16:9), rolagem suave e animações.
 Os Reels do Instagram tocam direto no site.
 
 ## Ver o resultado
 Abra o arquivo **`portfolio.html`** no navegador. Ele é um arquivo único, com tudo embutido
-(estilo, código, foto e capas dos vídeos), e é gerado de novo a cada atualização.
+(estilo, código e capas dos vídeos), e é gerado de novo a cada atualização.
 Para os vídeos e as fontes carregarem, é preciso estar conectado à internet.
 
 ## Como editar
@@ -28,6 +28,5 @@ npm run build    # gera dist/app.js e portfolio.html
 - `portfolio.html`: arquivo único para visualizar (gerado automaticamente, não edite)
 - `css/style.css`: identidade visual
 - `js/main.js`: interações (carrossel, rolagem, cursor, animações)
-- `js/bolhas.js`: bolhas de vidro em 3D (Three.js)
 - `ferramentas/build.mjs`: gerador do site e do `portfolio.html`
-- `assets/`: foto recortada (`giovanna.webp`) e capas dos vídeos (`thumbs/`)
+- `assets/thumbs/`: capas dos vídeos

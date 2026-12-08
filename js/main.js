@@ -3,7 +3,6 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import { PROFILE, VIDEOS, ROLE_LABELS, SERVICES } from "./data.js";
-import { iniciarBolhas } from "./bolhas.js";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -106,13 +105,13 @@ function montarCarrossel() {
     card.innerHTML = `
       <img src="${capa(v.id)}" alt="Capa: ${v.title}" draggable="false" />
       <div class="card__topo">
-        <span class="chip mono">▶ ${doisDig(v.n)} · ${v.format === "h" ? "16:9" : "9:16"}</span>
+        <span class="chip mono">▶ ${funcao}</span>
         <span class="chip chip--redondo">★</span>
       </div>
       <div class="card__play">▶</div>
       <div class="card__base">
         <span class="avatar">${iniciais(v.client)}</span>
-        <span><b>${v.short || v.title}</b><small class="mono">${funcao}</small></span>
+        <span><b>${v.short || v.title}</b><small class="mono">${v.client}</small></span>
       </div>`;
     card.addEventListener("click", () => {
       if (car.arrastou) return;
@@ -323,7 +322,6 @@ function abertura() {
     .from(".palco__brilho", { opacity: 0, scale: 0.6, duration: 1.6, ease: "expo.out" }, "<")
     .from(letras, { yPercent: 110, opacity: 0, duration: 1.1, stagger: 0.03, ease: "expo.out" }, "<.1")
     .from(cards, { yPercent: 80, opacity: 0, rotationX: -40, duration: 1.2, stagger: { each: 0.05, from: "center" }, ease: "expo.out" }, "<.3")
-    .from(".palco__bolhas", { opacity: 0, scale: 0.7, duration: 1.5, ease: "expo.out" }, "<.2")
     .from(".rotulo, .palco__info, .palco__controles, .nav", { opacity: 0, y: 12, duration: 0.7, stagger: 0.06 }, "<.4");
 }
 
@@ -347,9 +345,6 @@ function efeitos() {
   $$(".titulo-secao, .contato__grande").forEach((el) =>
     gsap.from(el, { filter: "blur(20px)", opacity: 0, y: 50, duration: 1.3, ease: "expo.out", scrollTrigger: { trigger: el, start: "top 85%" } }));
 
-  gsap.fromTo(".card--perfil", { rotationY: -25, rotationX: 10, transformPerspective: 1000 },
-    { rotationY: 0, rotationX: 0, ease: "none", scrollTrigger: { trigger: ".sobre", start: "top 90%", end: "top 20%", scrub: true } });
-
   $$("[data-ate]").forEach((el) => {
     const o = { v: 0 };
     gsap.to(o, { v: +el.dataset.ate, duration: 1.8, ease: "power2.out", scrollTrigger: { trigger: el, start: "top 90%" },
@@ -372,7 +367,6 @@ preencherPerfil();
 iniciarRolagem();
 iniciarCursor();
 montarCarrossel();
-iniciarBolhas($(".palco__bolhas"));
 efeitos();
 abertura();
 
