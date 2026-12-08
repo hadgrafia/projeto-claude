@@ -13,6 +13,7 @@ import { MotionPathPlugin } from "gsap/MotionPathPlugin";
 import { useGSAP } from "@gsap/react";
 import { X } from "lucide-react";
 import "@/fontes.css";
+import { FotografiaPainel } from "@/components/ui/fotografia-painel";
 import "@fontsource/instrument-serif/latin-400.css";
 import "@fontsource/instrument-serif/latin-400-italic.css";
 
@@ -574,30 +575,6 @@ body { background: var(--outer); overflow-x: clip; }
 .daytake-tab[aria-selected="true"] { background: var(--ink); color: #0a0a0a; }
 .daytake-tab-panel[hidden] { display: none; }
 
-.daytake-photo-grid { columns: 3; column-gap: 18px; padding-block: 18px 6px; }
-.daytake-photo-item {
-  position: relative; display: block; width: 100%; margin: 0 0 18px; padding: 0; border: 0;
-  border-radius: 20px; overflow: hidden; break-inside: avoid; background: #101010;
-  box-shadow: 0 0 0 1px rgb(255 255 255 / .08);
-  animation: daytake-foto-entra .7s cubic-bezier(.2, .7, .2, 1) both;
-  animation-delay: calc(var(--i) * 70ms);
-}
-.daytake-photo-item img { width: 100%; height: 100%; aspect-ratio: var(--ar); object-fit: cover; transition: scale .6s cubic-bezier(.2, .7, .2, 1); }
-.daytake-photo-item:is(:hover, :focus-visible) img { scale: 1.04; }
-.daytake-photo-item figcaption {
-  position: absolute; left: 12px; right: 12px; bottom: 12px; display: flex; align-items: center;
-  justify-content: space-between; gap: 10px; padding: 10px 14px; border-radius: 14px; text-align: left;
-  border: 1px solid rgb(255 255 255 / .14); background: rgb(12 12 12 / .45);
-  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-  opacity: 0; translate: 0 8px; transition: opacity .35s, translate .35s;
-}
-.daytake-photo-item:is(:hover, :focus-visible) figcaption { opacity: 1; translate: 0 0; }
-.daytake-photo-item figcaption strong {
-  font-family: "Instrument Serif", Georgia, serif; font-style: italic; font-weight: 400;
-  font-size: 1.15rem; letter-spacing: -.01em; color: var(--ink);
-}
-.daytake-photo-item figcaption small { font-size: .64rem; color: #cfcfca; }
-@keyframes daytake-foto-entra { from { opacity: 0; translate: 0 26px; } to { opacity: 1; translate: 0 0; } }
 
 @media (max-width: 1000px) {
   .daytake { width: calc(100% - 32px); margin-block: 16px; }
@@ -656,11 +633,6 @@ body { background: var(--outer); overflow-x: clip; }
   .daytake-library-heading p { font-size: .76rem; margin-top: 12px; }
   .daytake-tabs { margin-top: 20px; }
   .daytake-tab { min-height: 40px; padding: 0 16px; font-size: .74rem; }
-  .daytake-photo-grid { columns: 2; column-gap: 10px; }
-  .daytake-photo-item { margin-bottom: 10px; border-radius: 14px; }
-  .daytake-photo-item figcaption { opacity: 1; translate: 0 0; left: 7px; right: 7px; bottom: 7px; padding: 6px 9px; border-radius: 10px; }
-  .daytake-photo-item figcaption strong { font-size: .9rem; }
-  .daytake-photo-item figcaption small { display: none; }
   .daytake-gallery { --gallery-gap: 12px; --gallery-card: clamp(166px, 48vw, 245px); padding: 17px 0; }
   .daytake-gallery-tilt { gap: 5px; }
   .daytake-photo { border-radius: 11px; }
@@ -725,7 +697,6 @@ body { background: var(--outer); overflow-x: clip; }
   .daytake-gallery-copy { display: none; }
   .daytake-motion-toggle { display: none; }
   .daytake-primary, .daytake-photo > img { transition: none; }
-  .daytake-photo-item { animation: none; }
 }
 `;
 
@@ -780,6 +751,11 @@ export function DaytakeLandingPage({ images, film }: { images: Readonly<Record<s
     { title: "Apresentação Fábrica", photo: photos[11], ar: "3 / 4" },
     { title: "Praia", photo: photos[10], ar: "4 / 5" },
   ].map(item => ({ ...item.photo, title: item.title, description: "Fotografia · " + item.title, ar: item.ar }));
+  // Fotos avulsas do mural e da nuvem: as mesmas imagens provisórias, nomeadas pelos projetos.
+  const photoLoose = photos.map((photo, index) => {
+    const project = photoProjects[index % photoProjects.length];
+    return { ...photo, title: project.title, description: "Fotografia · " + project.title };
+  });
   const categoryIcons = { People: Users, Objects: Shapes, Places: MapPin };
   const features = [
     { title: "Ritmo que segura a atenção.", description: "Cortes no tempo certo, gancho nos primeiros segundos e legendas dinâmicas no ritmo da fala.", icon: Focus },
@@ -1137,17 +1113,7 @@ export function DaytakeLandingPage({ images, film }: { images: Readonly<Record<s
           <div className="daytake-gallery-footer daytake-wrap"><span>Clique em um trabalho para ver de perto.</span>{motionControl}</div>
           </div>
           <div className="daytake-tab-panel daytake-wrap" role="tabpanel" id="painel-fotografia" aria-labelledby="tab-fotografia" hidden={workTab !== "fotografia"}>
-            {workTab === "fotografia" && <div className="daytake-photo-grid">
-              {photoProjects.map((project, index) =>
-                <button type="button" className="daytake-photo-item" key={project.title}
-                  style={{ "--i": index, "--ar": project.ar } as CSSProperties}
-                  aria-label={"Ver " + project.title} onClick={() => setSelected(project)}>
-                  <figure style={{ margin: 0 }}>
-                    <img src={project.src} alt={project.description} width={project.width} height={project.height} loading="lazy" />
-                    <figcaption><strong>{project.title}</strong><small>Fotografia</small></figcaption>
-                  </figure>
-                </button>)}
-            </div>}
+            {workTab === "fotografia" && <FotografiaPainel projetos={photoProjects} fotos={photoLoose} aoAbrir={foto => setSelected(foto as Photo)} />}
           </div>
         </section>
 
