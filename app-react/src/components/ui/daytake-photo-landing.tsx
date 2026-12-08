@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import {
   Aperture, ArrowRight, ArrowUpRight, BadgeCheck, Check,
   Crop, Download, Focus, Headphones, Heart, Image as ImageIcon, MapPin, Maximize,
-  MessageCircle, Pause, Play, Shapes, Sparkles, Users, Film,
+  MessageCircle, Pause, Play, Shapes, Sparkles, Users, Film, Camera,
 } from "lucide-react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -558,6 +558,47 @@ body { background: var(--outer); overflow-x: clip; }
 .preview-icon-button { background: rgb(255 255 255 / .06); border-color: var(--vidro-borda); }
 .preview-icon-button:hover:enabled { background: rgb(255 255 255 / .12); }
 
+/* Subabas de trabalhos: Vídeos e Fotografia */
+.daytake-tabs {
+  display: inline-flex; gap: 4px; margin-top: 24px; padding: 4px; border-radius: 99px;
+  border: 1px solid var(--vidro-borda); background: var(--vidro);
+  backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+}
+.daytake-tab {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 20px;
+  border: 0; border-radius: 99px; background: transparent; color: #cfcfca;
+  font-size: .8rem; font-weight: 500; transition: background .25s, color .25s;
+}
+.daytake-tab svg { width: 15px; height: 15px; }
+.daytake-tab:hover { color: var(--ink); background: rgb(255 255 255 / .06); }
+.daytake-tab[aria-selected="true"] { background: var(--ink); color: #0a0a0a; }
+.daytake-tab-panel[hidden] { display: none; }
+
+.daytake-photo-grid { columns: 3; column-gap: 18px; padding-block: 18px 6px; }
+.daytake-photo-item {
+  position: relative; display: block; width: 100%; margin: 0 0 18px; padding: 0; border: 0;
+  border-radius: 20px; overflow: hidden; break-inside: avoid; background: #101010;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / .08);
+  animation: daytake-foto-entra .7s cubic-bezier(.2, .7, .2, 1) both;
+  animation-delay: calc(var(--i) * 70ms);
+}
+.daytake-photo-item img { width: 100%; height: 100%; aspect-ratio: var(--ar); object-fit: cover; transition: scale .6s cubic-bezier(.2, .7, .2, 1); }
+.daytake-photo-item:is(:hover, :focus-visible) img { scale: 1.04; }
+.daytake-photo-item figcaption {
+  position: absolute; left: 12px; right: 12px; bottom: 12px; display: flex; align-items: center;
+  justify-content: space-between; gap: 10px; padding: 10px 14px; border-radius: 14px; text-align: left;
+  border: 1px solid rgb(255 255 255 / .14); background: rgb(12 12 12 / .45);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  opacity: 0; translate: 0 8px; transition: opacity .35s, translate .35s;
+}
+.daytake-photo-item:is(:hover, :focus-visible) figcaption { opacity: 1; translate: 0 0; }
+.daytake-photo-item figcaption strong {
+  font-family: "Instrument Serif", Georgia, serif; font-style: italic; font-weight: 400;
+  font-size: 1.15rem; letter-spacing: -.01em; color: var(--ink);
+}
+.daytake-photo-item figcaption small { font-size: .64rem; color: #cfcfca; }
+@keyframes daytake-foto-entra { from { opacity: 0; translate: 0 26px; } to { opacity: 1; translate: 0 0; } }
+
 @media (max-width: 1000px) {
   .daytake { width: calc(100% - 32px); margin-block: 16px; }
   .daytake-wrap { width: calc(100% - 64px); }
@@ -613,6 +654,13 @@ body { background: var(--outer); overflow-x: clip; }
   .daytake-library-heading { margin-bottom: 22px; }
   .daytake-library-heading h2 { font-size: clamp(1.9rem, 7.8vw, 2.6rem); }
   .daytake-library-heading p { font-size: .76rem; margin-top: 12px; }
+  .daytake-tabs { margin-top: 20px; }
+  .daytake-tab { min-height: 40px; padding: 0 16px; font-size: .74rem; }
+  .daytake-photo-grid { columns: 2; column-gap: 10px; }
+  .daytake-photo-item { margin-bottom: 10px; border-radius: 14px; }
+  .daytake-photo-item figcaption { opacity: 1; translate: 0 0; left: 7px; right: 7px; bottom: 7px; padding: 6px 9px; border-radius: 10px; }
+  .daytake-photo-item figcaption strong { font-size: .9rem; }
+  .daytake-photo-item figcaption small { display: none; }
   .daytake-gallery { --gallery-gap: 12px; --gallery-card: clamp(166px, 48vw, 245px); padding: 17px 0; }
   .daytake-gallery-tilt { gap: 5px; }
   .daytake-photo { border-radius: 11px; }
@@ -677,6 +725,7 @@ body { background: var(--outer); overflow-x: clip; }
   .daytake-gallery-copy { display: none; }
   .daytake-motion-toggle { display: none; }
   .daytake-primary, .daytake-photo > img { transition: none; }
+  .daytake-photo-item { animation: none; }
 }
 `;
 
@@ -721,6 +770,16 @@ export function DaytakeLandingPage({ images, film }: { images: Readonly<Record<s
     [photos[8], photos[0], photos[10], photos[4]],
     [photos[2], photos[6], photos[9], photos[11]],
   ];
+  // Fotografia: um cartão por projeto. As imagens são provisórias até chegarem as fotos editadas.
+  const photoProjects = [
+    { title: "Caos", photo: photos[2], ar: "4 / 5" },
+    { title: "Kopa", photo: photos[5], ar: "1 / 1" },
+    { title: "NRAS", photo: photos[0], ar: "3 / 4" },
+    { title: "Desfile RM", photo: photos[9], ar: "4 / 5" },
+    { title: "Estúdio", photo: photos[7], ar: "4 / 3" },
+    { title: "Apresentação Fábrica", photo: photos[11], ar: "3 / 4" },
+    { title: "Praia", photo: photos[10], ar: "4 / 5" },
+  ].map(item => ({ ...item.photo, title: item.title, description: "Fotografia · " + item.title, ar: item.ar }));
   const categoryIcons = { People: Users, Objects: Shapes, Places: MapPin };
   const features = [
     { title: "Ritmo que segura a atenção.", description: "Cortes no tempo certo, gancho nos primeiros segundos e legendas dinâmicas no ritmo da fala.", icon: Focus },
@@ -741,6 +800,9 @@ export function DaytakeLandingPage({ images, film }: { images: Readonly<Record<s
   usePreviewTheme("dark");
   const [selected, setSelected] = useState<Photo | null>(null);
   const [showFilm, setShowFilm] = useState(false);
+  const [workTab, setWorkTab] = useState<"videos" | "fotografia">("videos");
+  // A altura da seção muda com a aba; as animações de rolagem abaixo precisam recalcular as posições.
+  useEffect(() => { ScrollTrigger.refresh(); }, [workTab]);
   const [motionPaused, setMotionPaused] = useState(false);
   const [saved, setSaved] = useState(false);
   const [fullFrame, setFullFrame] = useState(false);
@@ -979,6 +1041,15 @@ export function DaytakeLandingPage({ images, film }: { images: Readonly<Record<s
     </button>
   );
 
+  // Setas esquerda/direita alternam entre as subabas, como pede o padrão de abas acessíveis.
+  function trocaAbaPeloTeclado(event: KeyboardEvent<HTMLButtonElement>) {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    event.preventDefault();
+    const proxima = workTab === "videos" ? "fotografia" : "videos";
+    setWorkTab(proxima);
+    document.getElementById("tab-" + proxima)?.focus();
+  }
+
   function photoCard(photo: Photo, copy = false) {
     const Icon = categoryIcons[photo.category];
     return <div className="daytake-photo-arrival" key={photo.id}>
@@ -1040,8 +1111,17 @@ export function DaytakeLandingPage({ images, film }: { images: Readonly<Record<s
         <section className="daytake-library" id="library" ref={library} aria-labelledby="library-title">
           <div className="daytake-library-heading daytake-wrap">
             <h2 id="library-title">Trabalhos <span>recentes.</span></h2>
-            <p>Reels, séries, podcasts, eventos e fotografia.</p>
+            <p>{workTab === "videos" ? "Reels, séries, podcasts e eventos." : "Ensaios e projetos fotográficos."}</p>
+            <div className="daytake-tabs" role="tablist" aria-label="Tipo de trabalho">
+              <button type="button" role="tab" id="tab-videos" className="daytake-tab" aria-controls="painel-videos"
+                aria-selected={workTab === "videos"} tabIndex={workTab === "videos" ? 0 : -1}
+                onClick={() => setWorkTab("videos")} onKeyDown={trocaAbaPeloTeclado}><Film aria-hidden="true" />Vídeos</button>
+              <button type="button" role="tab" id="tab-fotografia" className="daytake-tab" aria-controls="painel-fotografia"
+                aria-selected={workTab === "fotografia"} tabIndex={workTab === "fotografia" ? 0 : -1}
+                onClick={() => setWorkTab("fotografia")} onKeyDown={trocaAbaPeloTeclado}><Camera aria-hidden="true" />Fotografia</button>
+            </div>
           </div>
+          <div className="daytake-tab-panel" role="tabpanel" id="painel-videos" aria-labelledby="tab-videos" hidden={workTab !== "videos"}>
           <div className="daytake-gallery" ref={gallery}>
             <div className="daytake-gallery-tilt">
               {galleryRows.map((row, index) => <div className="daytake-gallery-lane" key={index}
@@ -1055,6 +1135,20 @@ export function DaytakeLandingPage({ images, film }: { images: Readonly<Record<s
             </div>
           </div>
           <div className="daytake-gallery-footer daytake-wrap"><span>Clique em um trabalho para ver de perto.</span>{motionControl}</div>
+          </div>
+          <div className="daytake-tab-panel daytake-wrap" role="tabpanel" id="painel-fotografia" aria-labelledby="tab-fotografia" hidden={workTab !== "fotografia"}>
+            {workTab === "fotografia" && <div className="daytake-photo-grid">
+              {photoProjects.map((project, index) =>
+                <button type="button" className="daytake-photo-item" key={project.title}
+                  style={{ "--i": index, "--ar": project.ar } as CSSProperties}
+                  aria-label={"Ver " + project.title} onClick={() => setSelected(project)}>
+                  <figure style={{ margin: 0 }}>
+                    <img src={project.src} alt={project.description} width={project.width} height={project.height} loading="lazy" />
+                    <figcaption><strong>{project.title}</strong><small>Fotografia</small></figcaption>
+                  </figure>
+                </button>)}
+            </div>}
+          </div>
         </section>
 
         <section className="daytake-editorial daytake-wrap" aria-labelledby="daytake-editorial-title">
