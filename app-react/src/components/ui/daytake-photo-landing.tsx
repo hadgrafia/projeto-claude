@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import {
-  Aperture, ArrowDown, ArrowRight, ArrowUpRight, BadgeCheck, Check,
+  Aperture, ArrowRight, ArrowUpRight, BadgeCheck, Check,
   Crop, Download, Focus, Headphones, Heart, Image as ImageIcon, MapPin, Maximize,
   MessageCircle, Pause, Play, Shapes, Sparkles, Users, Film,
 } from "lucide-react";
@@ -242,7 +242,7 @@ body { background: var(--outer); overflow-x: clip; }
   position: relative; isolation: isolate; display: flex; align-items: center;
   min-height: clamp(500px, 43vw, 630px); overflow: clip; background: var(--page);
 }
-.daytake-hero-content { position: relative; z-index: 2; padding: 30px 0 100px; pointer-events: none; }
+.daytake-hero-content { position: relative; z-index: 2; padding: 30px 0 70px; pointer-events: none; }
 .daytake-hero-content a { pointer-events: auto; }
 .daytake h1, .daytake h2 { margin: 0; font-weight: 800; letter-spacing: -.04em; text-wrap: balance; }
 .daytake h1 { font-size: clamp(3rem, 5.6vw, 5.25rem); line-height: 1.05; }
@@ -282,7 +282,7 @@ body { background: var(--outer); overflow-x: clip; }
 .daytake-mosaic-set { display: grid; gap: var(--mosaic-gap); padding-bottom: var(--mosaic-gap); }
 .daytake-mosaic-tile { width: 100%; aspect-ratio: .87; height: auto; object-fit: cover; border-radius: 13px; background: var(--surface); filter: grayscale(1) contrast(1.08); }
 .daytake-mosaic::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 16%; backdrop-filter: blur(8px); mask-image: linear-gradient(90deg, #000, transparent); }
-.daytake-features { padding-block: clamp(54px, 6.5vw, 94px); }
+.daytake-features { padding-block: clamp(40px, 4.5vw, 64px); }
 .daytake-feature-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 5.8vw, 90px); }
 .daytake-feature { --feature: var(--feature-blue); }
 .daytake-feature:nth-child(2) { --feature: var(--feature-violet); }
@@ -295,7 +295,7 @@ body { background: var(--outer); overflow-x: clip; }
 .daytake .daytake-feature h2 { max-width: 18ch; font-size: 1.15rem; line-height: 1.3; letter-spacing: -.025em; }
 .daytake-feature p { max-width: 32ch; font-size: .82rem; line-height: 1.7; color: var(--muted); margin: 12px 0 0; }
 
-.daytake-library { position: relative; padding: 55px 0 28px; overflow: clip; background: var(--page); }
+.daytake-library { position: relative; padding: 30px 0 20px; overflow: clip; background: var(--page); }
 .daytake-library-heading { text-align: center; margin-bottom: 28px; }
 .daytake-library-heading p { margin: 14px 0 0; font-size: .91rem; color: var(--muted); }
 .daytake-gallery { --gallery-gap: 18px; --gallery-card: clamp(190px, 20vw, 270px); padding: 20px 0; overflow: clip; }
@@ -325,10 +325,10 @@ body { background: var(--outer); overflow-x: clip; }
 .daytake-editorial {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
   align-items: center; column-gap: clamp(32px, 5.5vw, 85px);
-  padding-block: 85px; margin-block: 35px; position: relative;
+  padding-block: 64px; margin-block: 0; position: relative;
 }
 .daytake-editorial::before {
-  content: ""; position: absolute; z-index: 0; top: 80px; bottom: 90px; left: 20%; right: -5%;
+  content: ""; position: absolute; z-index: 0; top: 60px; bottom: 70px; left: 20%; right: -5%;
   background: linear-gradient(90deg, transparent, var(--about) 45%, var(--about));
   border-radius: 16px; pointer-events: none;
 }
@@ -378,7 +378,7 @@ body { background: var(--outer); overflow-x: clip; }
 .daytake-trust-item:nth-child(2) svg { color: var(--accent); }
 .daytake-trust-item:nth-child(3) svg { color: var(--ink); }
 
-.daytake-people { padding: 40px 0 78px; text-align: center; overflow: clip; }
+.daytake-people { padding: 20px 0 60px; text-align: center; overflow: clip; }
 .daytake-people h2 { font-size: clamp(2rem, 3.5vw, 3.4rem); }
 .daytake-people > .daytake-wrap > p { font-size: .91rem; color: var(--muted); margin: 18px 0 0; }
 .daytake-portrait-field { width: min(1120px, 100%); position: relative; isolation: isolate; margin: 20px auto 6px; height: 390px; }
@@ -754,9 +754,8 @@ export function DaytakeLandingPage({ images, film }: { images: Readonly<Record<s
     media.add({
       reduce: "(prefers-reduced-motion: reduce)",
       wide: "(min-width: 760px)",
-      tall: "(min-height: 650px)",
     }, context => {
-      const { reduce, wide, tall } = context.conditions!;
+      const { reduce, wide } = context.conditions!;
       const select = gsap.utils.selector(root);
       if (reduce) return;
       const intro = gsap.timeline({ defaults: { ease: "power2.out" } });
@@ -768,9 +767,8 @@ export function DaytakeLandingPage({ images, film }: { images: Readonly<Record<s
         defaults: { ease: "none" },
         scrollTrigger: {
           trigger: hero.current, start: "top top",
-          end: wide && tall ? () => "+=" + Math.round(innerHeight * .7) : "bottom top",
-          pin: !!(wide && tall), pinSpacing: true, scrub: .65,
-          anticipatePin: 1, invalidateOnRefresh: true,
+          // Sem fixar a seção: a fixação reservava um espaço vazio abaixo do topo.
+          end: "bottom top", scrub: .65, invalidateOnRefresh: true,
         },
       });
       unfurl.addLabel("unfurl", 0)
@@ -810,13 +808,6 @@ export function DaytakeLandingPage({ images, film }: { images: Readonly<Record<s
           { x: () => Math.min(innerWidth, 1300) * .83, autoAlpha: 0 },
           { x: 0, autoAlpha: 1, duration: .65, stagger: .09 }, "photos");
       });
-      if (tall) {
-        ScrollTrigger.create({
-          trigger: library.current, start: "center center",
-          end: () => "+=" + Math.round(innerHeight * (wide ? .66 : .38)),
-          pin: true, pinSpacing: true, anticipatePin: 1, invalidateOnRefresh: true,
-        });
-      }
 
       const editorialTimeline = gsap.timeline({
         defaults: { ease: "power2.out" },
@@ -1036,7 +1027,6 @@ export function DaytakeLandingPage({ images, film }: { images: Readonly<Record<s
               <span><small>Formatos de entrega</small><strong>9:16 · 4:5 · 1:1 · 16:9</strong></span>
             </div>
           </div>
-          <div className="daytake-hero-foot daytake-wrap"><span>Giovanna Hadama · Editora de vídeo</span><a href="#about">Role para ver <ArrowDown aria-hidden="true" /></a></div>
         </section>
 
         <section className="daytake-features daytake-wrap" id="about" aria-label="Como eu trabalho">
