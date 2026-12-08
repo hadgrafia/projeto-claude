@@ -1,26 +1,33 @@
-# Video Editor Portfolio
+# Portfólio Audiovisual — Giovanna Hadama
 
-Interactive site in the "Audiovisual Portfólio" identity: off-white background, condensed red type, depth of field (blur),
-cover with a cutout portrait and the video covers as draggable "icons", smooth scrolling (Lenis),
-GSAP animations, and a **3D stack of cards** where the Instagram Reels play right on the page.
+Site interativo em preto e vermelho cinema: título gigante com brilho, carrossel de vídeos em arco
+(verticais em 9:16, horizontais em 16:9), bolhas de vidro em 3D, rolagem suave e animações.
+Os Reels do Instagram tocam direto no site.
 
-## How to edit
-Everything you need to change is in **`js/data.js`**:
-- `PROFILE`: name, tagline, bio, email, Instagram, WhatsApp, tools and numbers.
-- `VIDEOS`: each video (Reel code, title, client, year, **roles** and **notes**).
-  Available roles: `edicao`, `iluminacao`, `estudio`, `color`, `motion`, `captacao`, `roteiro`, `audio`, `direcao`.
-  The filters above the stack are generated automatically from the roles used.
-- `SERVICES`: the "O que eu faço" list.
+## Ver o resultado
+Abra o arquivo **`portfolio.html`** no navegador. Ele é um arquivo único, com tudo embutido
+(estilo, código, foto e capas dos vídeos), e é gerado de novo a cada atualização.
+Para os vídeos e as fontes carregarem, é preciso estar conectado à internet.
 
-## Run locally
+## Como editar
+Tudo o que você precisa mudar está em **`js/data.js`**:
+- `PROFILE`: nome, bio, e-mail, Instagram, WhatsApp, ferramentas e números.
+- `VIDEOS`: cada vídeo (código do Reel, formato, título, cliente, ano, **funções** e **observações**).
+  Funções disponíveis: `edicao`, `iluminacao`, `estudio`, `color`, `motion`, `captacao`, `roteiro`, `audio`, `direcao`.
+  Os filtros do carrossel são criados automaticamente a partir das funções usadas.
+- `SERVICES`: a lista "O que eu faço".
+
+Depois de editar, gere o site de novo:
 ```
-python3 -m http.server 8000
+npm install      # só na primeira vez
+npm run build    # gera dist/app.js e portfolio.html
 ```
-and open http://localhost:8000
 
-## Structure
-- `index.html`: page structure
-- `css/style.css`: visual identity
-- `js/main.js`: interactions (stack, scroll, cursor, animations)
-- `assets/`: cutout photo (`giovanna.webp`) and video covers (`thumbs/`)
-- `vendor/`: libraries (GSAP, Lenis) bundled, with no CDN dependency
+## Estrutura
+- `index.html`: estrutura da página (versão para publicar, usa `dist/app.js`)
+- `portfolio.html`: arquivo único para visualizar (gerado automaticamente, não edite)
+- `css/style.css`: identidade visual
+- `js/main.js`: interações (carrossel, rolagem, cursor, animações)
+- `js/bolhas.js`: bolhas de vidro em 3D (Three.js)
+- `ferramentas/build.mjs`: gerador do site e do `portfolio.html`
+- `assets/`: foto recortada (`giovanna.webp`) e capas dos vídeos (`thumbs/`)

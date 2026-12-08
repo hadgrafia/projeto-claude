@@ -1,15 +1,18 @@
 /* ==========================================================================
-   PORTFOLIO CONTENT. Edit only this file to change texts and videos.
+   CONTEÚDO DO PORTFÓLIO. Edite só este arquivo para mudar textos e vídeos.
+   Depois rode "npm run build" para gerar o site e o arquivo portfolio.html.
    --------------------------------------------------------------------------
-   For each video:
-     id      → the Reel code in the Instagram link (instagram.com/reel/CODE/)
-     title   → project name
-     client  → client / brand / artist
-     year    → year
-     roles   → what you did. Use any of the keys below (as many as you like):
+   Para cada vídeo:
+     id      → o código do Reel no link do Instagram (instagram.com/reel/CODIGO/)
+     short   → nome curto (aparece no card)
+     format  → "v" = vertical 9:16 (padrão) | "h" = horizontal 16:9
+     title   → nome do projeto
+     client  → cliente / marca / artista
+     year    → ano
+     roles   → o que você fez. Use qualquer uma das chaves abaixo (quantas quiser):
                "edicao" | "iluminacao" | "estudio" | "color" | "motion"
                "captacao" | "roteiro" | "audio" | "direcao"
-     notes   → project notes (shown next to the video)
+     notes   → observações do projeto (aparecem junto do vídeo)
    ========================================================================== */
 
 export const PROFILE = {
@@ -17,7 +20,7 @@ export const PROFILE = {
   role: "Editora de Vídeo",
   tagline: "Edição, luz e estúdio para vídeos que prendem nos primeiros 3 segundos.",
   city: "Brasil",
-  instagram: "",                             // ← your profile link, e.g. https://www.instagram.com/your.at/ (empty = hides the button)
+  instagram: "",                             // ← link do seu perfil, ex.: https://www.instagram.com/seu.arroba/ (vazio = esconde o botão)
   email: "hadgrafia.profissional@gmail.com",
   whatsapp: "5511989135902",                 // (11) 98913-5902
   whatsappLabel: "(11) 98913-5902",
@@ -45,11 +48,9 @@ export const ROLE_LABELS = {
   direcao:    "Direção"
 };
 
-// Order = order the videos appear in the card stack.
-// short: short label under the thumbnail on the cover
-// format: "v" = vertical 9:16 (default) | "h" = horizontal 16:9
-// ⚠ "roles": so far only "edicao" is set on all of them. Add "iluminacao", "estudio" etc. where you did them.
-// ⚠ "notes": the first sentence describes the project (taken from the post); fill in what YOU did after it.
+// Ordem = ordem em que os vídeos aparecem no carrossel.
+// ⚠ "roles": por enquanto todos estão só com "edicao". Acrescente "iluminacao", "estudio" etc. onde você fez.
+// ⚠ "notes": a primeira frase descreve o projeto (tirada da legenda do post); complete com o que VOCÊ fez.
 export const VIDEOS = [
   { id: "DfpRpTDMC-C", short: "Lessa · Eco", format: "h", title: "Curso de Ecocardiografia", client: "Lessa Cardiologia Veterinária", year: "2026", roles: ["edicao"],
     notes: "Cobertura do primeiro fim de semana prático do curso Intermediário-Avançado de Ecocardiografia: teoria na prática, alunos e professores em ação." },

@@ -1,470 +1,383 @@
+// Interações do site: carrossel de vídeos em arco, rolagem suave, cursor e animações.
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import Lenis from "lenis";
 import { PROFILE, VIDEOS, ROLE_LABELS, SERVICES } from "./data.js";
+import { iniciarBolhas } from "./bolhas.js";
+
+gsap.registerPlugin(ScrollTrigger);
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
-const gsap = window.gsap;
-const ScrollTrigger = window.ScrollTrigger;
-gsap.registerPlugin(ScrollTrigger);
-
-const isDesktop = () => matchMedia("(min-width: 981px) and (hover: hover)").matches;
-const isSmall = () => matchMedia("(max-width: 820px)").matches;
-const canHover = matchMedia("(hover: hover)").matches;
-const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const pad = (n) => String(n).padStart(2, "0");
-const thumbSrc = (id) => `assets/thumbs/${id}.jpg`;
+const ehDesktop = () => matchMedia("(min-width: 981px) and (hover: hover)").matches;
+const temMouse = matchMedia("(hover: hover)").matches;
+const reduzir = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const doisDig = (n) => String(n).padStart(2, "0");
+// As capas podem vir embutidas (arquivo .html único) ou da pasta assets/thumbs
+const capa = (id) => (window.CAPAS && window.CAPAS[id]) || `assets/thumbs/${id}.jpg`;
+const iniciais = (txt) => txt.replace(/[^\p{L}\s]/gu, " ").split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]).join("").toUpperCase();
 
 /* ------------------------------------------------------------------ */
-/* 1. Content                                                          */
+/* 1. Conteúdo                                                         */
 /* ------------------------------------------------------------------ */
-function fillProfile() {
-  $$("[data-name]").forEach((el) => (el.textContent = PROFILE.name));
-  $("[data-year]").textContent = new Date().getFullYear();
+function preencherPerfil() {
+  $$("[data-nome]").forEach((el) => (el.textContent = PROFILE.name));
+  $("[data-ano]").textContent = new Date().getFullYear();
   $("[data-bio]").innerHTML = PROFILE.bio.map((p) => `<p>${p}</p>`).join("");
-  $("[data-tools]").innerHTML = PROFILE.tools.map((t) => `<li>${t}</li>`).join("");
-  $("[data-stats]").innerHTML = PROFILE.stats
-    .map((s) => `<div class="stat"><b data-to="${s.value}" data-suffix="${s.suffix}">0${s.suffix}</b><span>${s.label}</span></div>`)
+  $("[data-ferramentas]").innerHTML = PROFILE.tools.map((t) => `<li>${t}</li>`).join("");
+  $("[data-numeros]").innerHTML = PROFILE.stats
+    .map((s) => `<div class="numero"><b data-ate="${s.value}" data-sufixo="${s.suffix}">0${s.suffix}</b><span>${s.label}</span></div>`)
     .join("");
-
-  const big = `Eu não só edito. Eu monto a luz, preparo o estúdio e entrego o vídeo pronto para prender a atenção do primeiro ao último frame.`;
-  const redWords = new Set(["luz,", "estúdio", "atenção"]);
-  $("[data-reveal-text]").innerHTML = big
-    .split(" ")
-    .map((w) => `<span class="w${redWords.has(w) ? " red" : ""}">${w}</span>`)
-    .join(" ");
-
-  $("[data-services]").innerHTML = SERVICES.map(
-    (s, i) => `<li class="service"><span>${pad(i + 1)}</span><h4>${s.title}</h4><p>${s.text}</p></li>`
+  $("[data-servicos]").innerHTML = SERVICES.map(
+    (s, i) => `<li class="servico"><span>${doisDig(i + 1)}</span><h4>${s.title}</h4><p>${s.text}</p></li>`
   ).join("");
 
   $$("[data-email]").forEach((el) => (el.textContent = PROFILE.email));
-  $$("[data-email-link]").forEach((el) => (el.href = `mailto:${PROFILE.email}`));
-  $$("[data-wa-label]").forEach((el) => (el.textContent = PROFILE.whatsappLabel || ""));
-  $$("[data-wa-link]").forEach((el) => {
-    if (PROFILE.whatsapp) el.href = `https://wa.me/${PROFILE.whatsapp}?text=${encodeURIComponent("Oi, Giovanna! Vi seu portfólio e quero conversar sobre um projeto.")}`;
-    else if (el.classList.contains("contact__big")) el.href = `mailto:${PROFILE.email}`;
+  $$("[data-link-email]").forEach((el) => (el.href = `mailto:${PROFILE.email}`));
+  $$("[data-wa-texto]").forEach((el) => (el.textContent = PROFILE.whatsappLabel || ""));
+  const msg = encodeURIComponent("Oi, Giovanna! Vi seu portfólio e quero conversar sobre um projeto.");
+  $$("[data-link-wa]").forEach((el) => {
+    if (PROFILE.whatsapp) el.href = `https://wa.me/${PROFILE.whatsapp}?text=${msg}`;
+    else if (el.classList.contains("contato__grande")) el.href = `mailto:${PROFILE.email}`;
     else el.remove();
   });
-  $$("[data-insta-link]").forEach((el) => (PROFILE.instagram ? (el.href = PROFILE.instagram) : el.remove()));
+  $$("[data-link-insta]").forEach((el) => (PROFILE.instagram ? (el.href = PROFILE.instagram) : el.remove()));
 }
 
 /* ------------------------------------------------------------------ */
-/* 2. Smooth scroll                                                    */
+/* 2. Rolagem suave                                                    */
 /* ------------------------------------------------------------------ */
 let lenis = null;
-function initSmoothScroll() {
-  if (!reduceMotion && window.Lenis) {
-    lenis = new window.Lenis({ lerp: 0.1, smoothWheel: true });
+function iniciarRolagem() {
+  if (!reduzir) {
+    lenis = new Lenis({ lerp: 0.1, smoothWheel: true });
     lenis.on("scroll", ScrollTrigger.update);
     gsap.ticker.add((t) => lenis.raf(t * 1000));
     gsap.ticker.lagSmoothing(0);
   }
   $$('a[href^="#"]').forEach((a) =>
     a.addEventListener("click", (e) => {
-      const target = a.getAttribute("href");
       e.preventDefault();
-      scrollToTarget(target === "#top" ? 0 : target);
+      const alvo = a.getAttribute("href");
+      rolarPara(alvo === "#topo" || alvo === "#trabalhos" ? 0 : alvo);
     })
   );
   const nav = $(".nav");
-  addEventListener("scroll", () => nav.classList.toggle("is-scrolled", scrollY > innerHeight * 0.6), { passive: true });
+  addEventListener("scroll", () => nav.classList.toggle("rolou", scrollY > 40), { passive: true });
 }
-const scrollToTarget = (t, duration = 1.4) =>
-  lenis ? lenis.scrollTo(t, { duration }) : (typeof t === "number" ? scrollTo({ top: t, behavior: "smooth" }) : $(t).scrollIntoView({ behavior: "smooth" }));
+const rolarPara = (alvo, duracao = 1.4) =>
+  lenis ? lenis.scrollTo(alvo, { duration: duracao })
+    : typeof alvo === "number" ? scrollTo({ top: alvo, behavior: "smooth" }) : $(alvo).scrollIntoView({ behavior: "smooth" });
 
 /* ------------------------------------------------------------------ */
-/* 3. Cursor + magnetic buttons                                        */
+/* 3. Cursor                                                           */
 /* ------------------------------------------------------------------ */
-function initCursor() {
-  if (!canHover) return;
+function iniciarCursor() {
+  if (!temMouse) return;
   const cursor = $(".cursor");
-  const label = $(".cursor__label");
-  const xTo = gsap.quickTo(cursor, "x", { duration: 0.35, ease: "power3" });
-  const yTo = gsap.quickTo(cursor, "y", { duration: 0.35, ease: "power3" });
-  addEventListener("pointermove", (e) => { xTo(e.clientX); yTo(e.clientY); });
+  const txt = $(".cursor__txt");
+  const xPara = gsap.quickTo(cursor, "x", { duration: 0.35, ease: "power3" });
+  const yPara = gsap.quickTo(cursor, "y", { duration: 0.35, ease: "power3" });
+  addEventListener("pointermove", (e) => { xPara(e.clientX); yPara(e.clientY); });
   document.addEventListener("pointerover", (e) => {
-    const lab = e.target.closest("[data-cursor]");
-    const hov = e.target.closest("a, button, .filter, .thumb, label, .icon");
-    cursor.classList.toggle("is-label", !!lab && !hov);
-    cursor.classList.toggle("is-hover", !!hov);
-    label.textContent = lab ? lab.dataset.cursor : "";
+    const ativo = e.target.closest(".card.ativo:not(.carregado)");
+    const rot = ativo ? { dataset: { cursor: "Play" } } : e.target.closest("[data-cursor]");
+    const link = !ativo && e.target.closest("a, button, label, .card");
+    cursor.classList.toggle("com-texto", !!rot && !link);
+    cursor.classList.toggle("sobre-link", !!link);
+    txt.textContent = rot ? rot.dataset.cursor : "";
     gsap.to(cursor, { opacity: 1, duration: 0.2 });
   });
   document.addEventListener("pointerout", (e) => { if (!e.relatedTarget) gsap.to(cursor, { opacity: 0, duration: 0.2 }); });
-
-  $$("[data-magnetic]").forEach((el) => {
-    el.addEventListener("pointermove", (e) => {
-      const r = el.getBoundingClientRect();
-      gsap.to(el, { x: (e.clientX - r.left - r.width / 2) * 0.3, y: (e.clientY - r.top - r.height / 2) * 0.3, duration: 0.4, ease: "power3" });
-    });
-    el.addEventListener("pointerleave", () => gsap.to(el, { x: 0, y: 0, duration: 0.7, ease: "elastic.out(1, .4)" }));
-  });
-}
-
-function initTimecode() {
-  const el = $("[data-timecode]");
-  const start = performance.now();
-  const loop = () => {
-    const f = Math.floor((performance.now() - start) / (1000 / 24));
-    el.textContent = `${pad(Math.floor(f / 86400))}:${pad(Math.floor(f / 1440) % 60)}:${pad(Math.floor(f / 24) % 60)}:${pad(f % 24)}`;
-    requestAnimationFrame(loop);
-  };
-  loop();
 }
 
 /* ------------------------------------------------------------------ */
-/* 4. COVER: red type + blurred portrait + video icons                 */
+/* 4. Carrossel de vídeos em arco                                      */
 /* ------------------------------------------------------------------ */
-// Positions in % of the cover (x, y): scattered like desktop icons
-const ICON_POS_DESK = [
-  [66, 12], [76, 8], [86, 13], [94, 7], [71, 27], [82, 25], [92, 29],
-  [67, 45], [77, 41], [88, 46], [95, 57], [72, 62], [84, 63], [93, 76],
-];
-const ICON_POS_MOB = [
-  [3, 46], [24, 44], [45, 47], [6, 58], [27, 57], [48, 60], [3, 70],
-  [25, 69], [46, 72], [70, 75], [6, 83], [27, 82], [48, 85], [72, 87],
-];
+const car = { todos: VIDEOS.map((v, i) => ({ ...v, n: i + 1 })), lista: [], idx: 0, cards: new Map(), gatilho: null, timerAuto: null, AUTO_MS: 30000 };
+const urlEmbed = (id) => `https://www.instagram.com/reel/${id}/embed/`;
 
-function buildIcons() {
-  const wrap = $(".hero__icons");
-  const pos = isSmall() ? ICON_POS_MOB : ICON_POS_DESK;
-  VIDEOS.forEach((v, i) => {
-    const el = document.createElement("button");
-    el.className = `icon${v.format === "h" ? " icon--h" : ""}`;
-    el.style.left = `${pos[i % pos.length][0]}%`;
-    el.style.top = `${pos[i % pos.length][1]}%`;
-    el.setAttribute("aria-label", `Assistir: ${v.title}`);
-    el.innerHTML = `<img class="icon__img" src="${thumbSrc(v.id)}" alt="" draggable="false" /><span class="icon__label">${v.short || v.title}</span>`;
-    wrap.appendChild(el);
-
-    // Drag (like on a desktop) — a click without dragging opens the video
-    let sx = 0, sy = 0, ox = 0, oy = 0, moved = false, down = false;
-    el.addEventListener("pointerdown", (e) => {
-      down = true; moved = false; sx = e.clientX; sy = e.clientY;
-      ox = gsap.getProperty(el, "x"); oy = gsap.getProperty(el, "y");
-      el.setPointerCapture(e.pointerId);
-      gsap.to(el, { scale: 1.15, zIndex: 10, duration: 0.25 });
-    });
-    el.addEventListener("pointermove", (e) => {
-      if (!down) return;
-      const dx = e.clientX - sx, dy = e.clientY - sy;
-      if (Math.abs(dx) + Math.abs(dy) > 6) moved = true;
-      if (moved) gsap.set(el, { x: ox + dx, y: oy + dy, rotation: gsap.utils.clamp(-12, 12, (e.movementX || 0) * 1.5) });
-    });
-    el.addEventListener("pointerup", () => {
-      down = false;
-      gsap.to(el, { scale: 1, rotation: 0, duration: 0.6, ease: "elastic.out(1, .5)" });
-      if (!moved) openVideo(v.id);
-    });
-  });
-}
-
-function openVideo(id) {
-  if (!stack.list.some((x) => x.id === id)) $$(".filter")[0]?.click();
-  const j = stack.list.findIndex((x) => x.id === id);
-  if (stack.trigger) goTo(j);
-  else { setIndex(j); scrollToTarget("#trabalhos"); }
-}
-
-// "Focus": the cursor's position decides what is in focus (portrait or type)
-function initFocus() {
-  const hero = $(".hero");
-  const type = $(".hero__type");
-  const photo = $(".hero__photo");
-  const state = { f: 0 }; // 0 = type in focus · 1 = portrait in focus
-  const apply = () => {
-    type.style.setProperty("--type-blur", `${(1.2 + state.f * 5).toFixed(2)}px`);
-    photo.style.setProperty("--photo-blur", `${(3 - state.f * 3).toFixed(2)}px`);
-  };
-  apply();
-  if (!canHover) return;
-  const xT = gsap.quickTo(type, "x", { duration: 1, ease: "power3" });
-  const yT = gsap.quickTo(type, "y", { duration: 1, ease: "power3" });
-  const xP = gsap.quickTo(photo, "x", { duration: 1.2, ease: "power3" });
-  const xI = gsap.quickTo(".hero__icons", "x", { duration: 1.4, ease: "power3" });
-  const yI = gsap.quickTo(".hero__icons", "y", { duration: 1.4, ease: "power3" });
-  hero.addEventListener("pointermove", (e) => {
-    const nx = e.clientX / innerWidth - 0.5, ny = e.clientY / innerHeight - 0.5;
-    xT(nx * -30); yT(ny * -16); xP(nx * 24); xI(nx * -14); yI(ny * -10);
-    const r = photo.getBoundingClientRect();
-    const cx = r.left + r.width / 2, cy = r.top + r.height * 0.35;
-    const d = Math.hypot((e.clientX - cx) / (r.width * 0.6), (e.clientY - cy) / (r.height * 0.45));
-    gsap.to(state, { f: gsap.utils.clamp(0, 1, 1.3 - d), duration: 0.6, ease: "power2.out", onUpdate: apply, overwrite: true });
-  });
-  hero.addEventListener("pointerleave", () => gsap.to(state, { f: 0, duration: 0.8, onUpdate: apply, overwrite: true }));
-}
-
-/* ------------------------------------------------------------------ */
-/* 5. Preloader (rack focus) + cover intro                             */
-/* ------------------------------------------------------------------ */
-function splitChars(el) {
-  const text = el.textContent;
-  el.innerHTML = [...text].map((c) => `<span class="char">${c}</span>`).join("");
-  return $$(".char", el);
-}
-
-function intro() {
-  const chars = $$("[data-split]").flatMap(splitChars);
-  const counter = { v: 0 };
-  const d = reduceMotion ? 0.2 : 1.5;
-  gsap.timeline()
-    .to(counter, { v: 100, duration: d, ease: "power2.inOut", onUpdate: () => ($("[data-count]").textContent = pad(Math.round(counter.v))) })
-    .to(".loader__count", { filter: "blur(0px)", duration: d, ease: "power2.inOut" }, 0)
-    .to(".loader", { yPercent: -100, duration: 0.9, ease: "expo.inOut" })
-    .add(() => document.body.classList.remove("is-loading"))
-    .from(chars, { yPercent: 110, duration: 1, stagger: 0.025, ease: "expo.out" }, "-=.4")
-    .from(".hero__photo", { y: 120, opacity: 0, duration: 1.6, ease: "expo.out" }, "<.1")
-    .from(".icon", { scale: 0, opacity: 0, duration: 0.6, stagger: { each: 0.05, from: "random" }, ease: "back.out(2)" }, "-=1.1")
-    .from(".hero__meta, .hero__hint, .nav", { opacity: 0, y: 14, duration: 0.6, stagger: 0.08 }, "-=.6")
-    .add(() => {
-      // icons "breathing" gently
-      if (!reduceMotion) $$(".icon__img").forEach((im, i) =>
-        gsap.to(im, { y: -4 - (i % 3) * 2, duration: 1.8 + (i % 4) * 0.3, yoyo: true, repeat: -1, ease: "sine.inOut", delay: i * 0.1 }));
-    });
-}
-
-/* ------------------------------------------------------------------ */
-/* 6. Video stack                                                      */
-/* ------------------------------------------------------------------ */
-const stack = { all: VIDEOS.map((v, i) => ({ ...v, n: i + 1 })), list: [], idx: 0, cards: new Map(), trigger: null, autoTimer: null, AUTO_MS: 30000 };
-const embedURL = (id) => `https://www.instagram.com/reel/${id}/embed/`;
-
-function buildStack() {
-  const wrap = $(".stack__cards");
-  stack.all.forEach((v) => {
+function montarCarrossel() {
+  const trilho = $(".carrossel__trilho");
+  car.todos.forEach((v) => {
     const card = document.createElement("article");
-    card.className = v.format === "h" ? "card card--h" : "card";
+    card.className = `card ${v.format === "h" ? "card--h" : "card--v"}`;
+    const funcao = ROLE_LABELS[v.roles[0]] || "Edição";
     card.innerHTML = `
-      <div class="card__poster">
-        ${v.format === "h" ? `<img class="card__bg" src="${thumbSrc(v.id)}" alt="" loading="lazy" />` : ""}
-        <img src="${thumbSrc(v.id)}" alt="Capa: ${v.title}" loading="lazy" />
-        <div class="card__play">▶</div>
-        <div class="card__label">${pad(v.n)} · ${v.short || v.title}</div>
+      <img src="${capa(v.id)}" alt="Capa: ${v.title}" draggable="false" />
+      <div class="card__topo">
+        <span class="chip mono">▶ ${doisDig(v.n)} · ${v.format === "h" ? "16:9" : "9:16"}</span>
+        <span class="chip chip--redondo">★</span>
+      </div>
+      <div class="card__play">▶</div>
+      <div class="card__base">
+        <span class="avatar">${iniciais(v.client)}</span>
+        <span><b>${v.short || v.title}</b><small class="mono">${funcao}</small></span>
       </div>`;
     card.addEventListener("click", () => {
-      const i = stack.list.findIndex((x) => x.id === v.id);
-      if (i !== -1 && i !== stack.idx) goTo(i);
+      if (car.arrastou) return;
+      const i = car.lista.findIndex((x) => x.id === v.id);
+      if (i === -1) return;
+      if (i !== car.idx) irPara(i);
+      else tocar(v, card);
     });
-    wrap.appendChild(card);
-    stack.cards.set(v.id, card);
+    trilho.appendChild(card);
+    car.cards.set(v.id, card);
   });
 
-  const used = [...new Set(stack.all.flatMap((v) => v.roles))];
-  const filters = $(".filters");
-  filters.innerHTML = `<button class="filter is-active" data-filter="all">Todos</button>` +
-    used.map((r) => `<button class="filter" data-filter="${r}">${ROLE_LABELS[r] || r}</button>`).join("");
-  filters.addEventListener("click", (e) => {
-    const b = e.target.closest(".filter");
+  // Filtros por função
+  const usados = [...new Set(car.todos.flatMap((v) => v.roles))];
+  const filtros = $(".filtros");
+  filtros.innerHTML = `<button class="filtro ativo" data-f="todos">Todos</button>` +
+    usados.map((r) => `<button class="filtro" data-f="${r}">${ROLE_LABELS[r] || r}</button>`).join("");
+  filtros.addEventListener("click", (e) => {
+    const b = e.target.closest(".filtro");
     if (!b) return;
-    $$(".filter", filters).forEach((x) => x.classList.toggle("is-active", x === b));
-    applyFilter(b.dataset.filter);
+    $$(".filtro", filtros).forEach((x) => x.classList.toggle("ativo", x === b));
+    aplicarFiltro(b.dataset.f);
   });
 
-  const thumbs = $(".thumbs");
-  thumbs.innerHTML = stack.all
-    .map((v) => `<button class="thumb" role="tab" data-id="${v.id}" aria-label="${v.title}"><img src="${thumbSrc(v.id)}" alt="" loading="lazy" /><span>${pad(v.n)}</span></button>`)
-    .join("");
-  thumbs.addEventListener("click", (e) => {
-    const b = e.target.closest(".thumb");
-    if (!b) return;
-    const i = stack.list.findIndex((x) => x.id === b.dataset.id);
-    if (i !== -1) goTo(i);
-  });
-
-  $("[data-prev]").addEventListener("click", () => goTo(stack.idx - 1));
-  $("[data-next]").addEventListener("click", () => goTo(stack.idx + 1));
+  $("[data-ant]").addEventListener("click", () => irPara(car.idx - 1));
+  $("[data-prox]").addEventListener("click", () => irPara(car.idx + 1));
   addEventListener("keydown", (e) => {
-    const r = $("#trabalhos").getBoundingClientRect();
-    if (r.top > innerHeight * 0.5 || r.bottom < innerHeight * 0.5) return;
-    if (["ArrowDown", "ArrowRight"].includes(e.key)) { e.preventDefault(); goTo(stack.idx + 1); }
-    if (["ArrowUp", "ArrowLeft"].includes(e.key)) { e.preventDefault(); goTo(stack.idx - 1); }
+    const r = $(".palco").getBoundingClientRect();
+    if (r.bottom < innerHeight * 0.5) return;
+    if (e.key === "ArrowRight") { e.preventDefault(); irPara(car.idx + 1); }
+    if (e.key === "ArrowLeft") { e.preventDefault(); irPara(car.idx - 1); }
   });
 
-  let sx = 0, sy = 0, dragging = false;
-  $(".stack").addEventListener("pointerdown", (e) => { dragging = true; sx = e.clientX; sy = e.clientY; });
+  // Arrastar para os lados
+  const area = $(".carrossel");
+  let x0 = 0, y0 = 0, arrastando = false;
+  area.addEventListener("pointerdown", (e) => { arrastando = true; car.arrastou = false; x0 = e.clientX; y0 = e.clientY; });
+  addEventListener("pointermove", (e) => {
+    if (!arrastando) return;
+    const dx = e.clientX - x0;
+    if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(e.clientY - y0)) {
+      car.arrastou = true;
+      gsap.to(trilho, { x: dx * 0.6, duration: 0.3, overwrite: true });
+    }
+  });
   addEventListener("pointerup", (e) => {
-    if (!dragging) return;
-    dragging = false;
-    const dx = e.clientX - sx, dy = e.clientY - sy;
-    const d = Math.abs(dx) > Math.abs(dy) ? dx : dy;
-    if (Math.abs(d) > 50) goTo(stack.idx + (d < 0 ? 1 : -1));
+    if (!arrastando) return;
+    arrastando = false;
+    const dx = e.clientX - x0;
+    gsap.to(trilho, { x: 0, duration: 0.6, ease: "expo.out", overwrite: true });
+    if (car.arrastou) irPara(car.idx - Math.sign(dx) * Math.max(1, Math.round(Math.abs(dx) / 220)));
+    setTimeout(() => (car.arrastou = false), 50);
   });
 
   $("[data-auto]").addEventListener("change", (e) => {
-    clearInterval(stack.autoTimer);
-    if (e.target.checked) stack.autoTimer = setInterval(() => goTo((stack.idx + 1) % stack.list.length), stack.AUTO_MS);
+    clearInterval(car.timerAuto);
+    if (e.target.checked) car.timerAuto = setInterval(() => irPara((car.idx + 1) % car.lista.length), car.AUTO_MS);
   });
 
-  applyFilter("all");
+  aplicarFiltro("todos");
 }
 
-function applyFilter(role) {
-  stack.list = role === "all" ? stack.all : stack.all.filter((v) => v.roles.includes(role));
-  stack.idx = 0;
-  $$(".thumb").forEach((t) => t.classList.toggle("is-hidden", !stack.list.some((v) => v.id === t.dataset.id)));
-  $("[data-total]").textContent = pad(stack.list.length);
-  setupScrollPin();
-  layout(true);
-  renderNotes(true);
+function aplicarFiltro(funcao) {
+  car.lista = funcao === "todos" ? car.todos : car.todos.filter((v) => v.roles.includes(funcao));
+  car.idx = 0;
+  $("[data-total]").textContent = doisDig(car.lista.length);
+  configurarFixacao();
+  posicionar(true);
+  mostrarInfo(true);
 }
 
-function layout(instant = false) {
-  const live = new Set();
-  stack.all.forEach((v) => {
-    const card = stack.cards.get(v.id);
-    const i = stack.list.findIndex((x) => x.id === v.id);
+// Calcula a posição de cada card: o ativo no centro e maior, os outros em arco, menores e desfocados
+function posicionar(instantaneo = false) {
+  const n = car.lista.length;
+  const larg = car.lista.map((v) => car.cards.get(v.id).offsetWidth);
+  const esc = (d) => Math.max(0.5, 1 - Math.abs(d) * 0.14);
+  const vao = 22;
+  const xs = new Array(n).fill(0);
+  for (let i = car.idx + 1; i < n; i++) {
+    const d = i - car.idx;
+    xs[i] = xs[i - 1] + (larg[i - 1] * esc(d - 1) + larg[i] * esc(d)) / 2 + vao * esc(d);
+  }
+  for (let i = car.idx - 1; i >= 0; i--) {
+    const d = i - car.idx;
+    xs[i] = xs[i + 1] - (larg[i + 1] * esc(d + 1) + larg[i] * esc(d)) / 2 - vao * esc(d);
+  }
+
+  car.todos.forEach((v) => {
+    const card = car.cards.get(v.id);
+    const i = car.lista.findIndex((x) => x.id === v.id);
+    const w = card.offsetWidth, h = card.offsetHeight;
     let p;
     if (i === -1) {
-      p = { opacity: 0, y: 0, z: -600, scale: 0.6, rotateX: 0, rotateZ: 0, filter: "blur(10px)", zIndex: 0, pointerEvents: "none" };
+      p = { x: -w / 2, y: 200, scale: 0.3, opacity: 0, rotationY: 0, z: -300, filter: "blur(10px)", zIndex: 0, pointerEvents: "none" };
     } else {
-      const d = i - stack.idx;
-      if (d < 0) p = { y: "115%", z: 120, rotateX: -28, rotateZ: d % 2 ? -6 : 6, scale: 1.05, opacity: 0, filter: "blur(8px)", zIndex: 100 + d, pointerEvents: "none" };
-      else if (d === 0) p = { y: 0, z: 0, rotateX: 0, rotateZ: 0, scale: 1, opacity: 1, filter: "blur(0px)", zIndex: 100, pointerEvents: "auto" };
-      else {
-        const k = Math.min(d, 5);
-        // depth of field: cards further back are more out of focus
-        p = { y: -k * 20, z: -k * 80, rotateX: 6 + k * 2, rotateZ: 0, scale: 1 - k * 0.04, opacity: d > 4 ? 0 : 1 - k * 0.1,
-          filter: `blur(${k * 1.6}px)`, zIndex: 100 - d, pointerEvents: d > 4 ? "none" : "auto" };
-      }
-      if (d === 0 || d === 1) live.add(v.id);
+      const d = i - car.idx, ad = Math.abs(d);
+      p = {
+        x: xs[i] - w / 2,
+        y: -h / 2 + ad * 26 + (d % 2 ? 8 : 0) - (d === 0 ? 14 : 0),
+        scale: esc(d),
+        rotationY: gsap.utils.clamp(-30, 30, -d * 7),
+        z: -ad * 60,
+        filter: `blur(${Math.max(0, ad - 1.5) * 2.2}px) brightness(${d === 0 ? 1 : 1 - Math.min(ad, 4) * 0.12})`,
+        opacity: ad > 6 ? 0 : 1,
+        zIndex: 100 - ad,
+        pointerEvents: ad > 6 ? "none" : "auto",
+      };
     }
-    gsap.to(card, { ...p, duration: instant ? 0 : 1.05, ease: "expo.out", overwrite: true });
-    card.classList.toggle("is-active", i !== -1 && i === stack.idx);
+    gsap.to(card, { ...p, duration: instantaneo ? 0 : 1, ease: "expo.out", overwrite: true });
+    card.classList.toggle("ativo", i !== -1 && i === car.idx);
+    // Saiu do centro: para o vídeo
+    if (i !== car.idx && card.classList.contains("tocando")) parar(card);
   });
-
-  stack.all.forEach((v) => {
-    const card = stack.cards.get(v.id);
-    const media = $(".card__media", card);
-    if (live.has(v.id) && !media) {
-      const f = document.createElement("iframe");
-      f.src = embedURL(v.id);
-      f.title = `Vídeo: ${v.title}`;
-      f.loading = "lazy";
-      f.allow = "autoplay; encrypted-media; picture-in-picture; clipboard-write";
-      f.setAttribute("allowfullscreen", "");
-      f.setAttribute("scrolling", "no");
-      f.addEventListener("load", () => card.classList.add("is-loaded"));
-      const m = document.createElement("div");
-      m.className = "card__media";
-      m.appendChild(f);
-      card.appendChild(m);
-    } else if (!live.has(v.id) && media) {
-      card.classList.remove("is-loaded");
-      setTimeout(() => { if (!card.classList.contains("is-loaded")) media.remove(); }, 400);
-    }
-  });
-
-  const pr = stack.list.length > 1 ? (stack.idx / (stack.list.length - 1)) * 100 : 100;
-  $("[data-progress]").style.height = `${pr}%`;
-  $(".progress").style.setProperty("--p", `${pr}%`);
-  const cur = stack.list[stack.idx];
-  $$(".thumb").forEach((t) => t.classList.toggle("is-active", !!cur && t.dataset.id === cur.id));
+  $("[data-atual]").textContent = doisDig(car.idx + 1);
 }
 
-function renderNotes(instant = false) {
-  const v = stack.list[stack.idx];
+// Toca o vídeo dentro do card (player oficial do Instagram, recortado)
+function tocar(v, card) {
+  if (card.classList.contains("tocando")) return;
+  card.classList.add("tocando");
+  const midia = document.createElement("div");
+  midia.className = "card__midia";
+  const f = document.createElement("iframe");
+  f.src = urlEmbed(v.id);
+  f.title = `Vídeo: ${v.title}`;
+  f.allow = "autoplay; encrypted-media; picture-in-picture; clipboard-write";
+  f.setAttribute("allowfullscreen", "");
+  f.setAttribute("scrolling", "no");
+  f.addEventListener("load", () => card.classList.add("carregado"));
+  midia.appendChild(f);
+  const fechar = document.createElement("button");
+  fechar.className = "card__fechar";
+  fechar.setAttribute("aria-label", "Fechar vídeo");
+  fechar.textContent = "✕";
+  fechar.addEventListener("click", (e) => { e.stopPropagation(); parar(card); });
+  card.append(midia, fechar);
+}
+function parar(card) {
+  card.classList.remove("tocando", "carregado");
+  $(".card__midia", card)?.remove();
+  $(".card__fechar", card)?.remove();
+}
+
+function mostrarInfo(instantaneo = false) {
+  const v = car.lista[car.idx];
   if (!v) return;
-  const els = $$(".notes > *");
-  const fill = () => {
-    $("[data-cur]").textContent = pad(stack.idx + 1);
-    $("[data-title]").textContent = v.title;
-    $("[data-client]").textContent = `${v.client} · ${v.year}`;
-    $("[data-roles]").innerHTML = v.roles.map((r) => `<li>${ROLE_LABELS[r] || r}</li>`).join("");
-    $("[data-notes]").textContent = v.notes;
-    $("[data-link]").href = `https://www.instagram.com/reel/${v.id}/`;
+  const els = $$(".palco__info > *");
+  const preencher = () => {
+    $("[data-titulo]").textContent = v.title;
+    $("[data-cliente]").textContent = `${v.client} · ${v.year}`;
+    $("[data-funcoes]").innerHTML = v.roles.map((r) => `<li>${ROLE_LABELS[r] || r}</li>`).join("");
+    $("[data-notas]").textContent = v.notes;
   };
-  if (instant) return fill();
+  if (instantaneo) return preencher();
   gsap.timeline()
-    .to(els, { opacity: 0, filter: "blur(8px)", y: -10, duration: 0.25, stagger: 0.03, ease: "power2.in" })
-    .add(fill)
-    .fromTo(els, { y: 18, opacity: 0, filter: "blur(10px)" }, { y: 0, opacity: 1, filter: "blur(0px)", duration: 0.6, stagger: 0.05, ease: "expo.out" });
+    .to(els, { opacity: 0, filter: "blur(6px)", y: -6, duration: 0.2, stagger: 0.02 })
+    .add(preencher)
+    .fromTo(els, { opacity: 0, filter: "blur(8px)", y: 10 }, { opacity: 1, filter: "blur(0px)", y: 0, duration: 0.5, stagger: 0.04, ease: "expo.out" });
 }
 
-function setIndex(i) {
-  i = Math.max(0, Math.min(stack.list.length - 1, i));
-  if (i === stack.idx) return;
-  stack.idx = i;
-  layout();
-  renderNotes();
+function definirIndice(i) {
+  i = gsap.utils.clamp(0, car.lista.length - 1, i);
+  if (i === car.idx) return;
+  car.idx = i;
+  posicionar();
+  mostrarInfo();
 }
 
-function setupScrollPin() {
-  if (stack.trigger) { stack.trigger.kill(); stack.trigger = null; }
-  if (!isDesktop() || stack.list.length < 2) return;
-  stack.trigger = ScrollTrigger.create({
-    trigger: "#trabalhos", start: "top top",
-    end: () => `+=${innerHeight * 0.6 * (stack.list.length - 1)}`,
+// No computador o palco fica fixo e a rolagem da página passa os vídeos
+function configurarFixacao() {
+  if (car.gatilho) { car.gatilho.kill(); car.gatilho = null; }
+  if (!ehDesktop() || car.lista.length < 2) return;
+  car.gatilho = ScrollTrigger.create({
+    trigger: ".palco", start: "top top",
+    end: () => `+=${innerHeight * 0.45 * (car.lista.length - 1)}`,
     pin: true, anticipatePin: 1,
-    onUpdate: (self) => setIndex(Math.round(self.progress * (stack.list.length - 1))),
+    onUpdate: (self) => definirIndice(Math.round(self.progress * (car.lista.length - 1))),
   });
   ScrollTrigger.refresh();
 }
 
-function goTo(i) {
-  i = Math.max(0, Math.min(stack.list.length - 1, i));
-  if (stack.trigger) {
-    const t = stack.trigger;
-    scrollToTarget(t.start + (t.end - t.start) * (stack.list.length > 1 ? i / (stack.list.length - 1) : 0) + 1, 1.1);
-  } else setIndex(i);
+function irPara(i) {
+  i = gsap.utils.clamp(0, car.lista.length - 1, i);
+  const g = car.gatilho;
+  if (g) rolarPara(g.start + (g.end - g.start) * (car.lista.length > 1 ? i / (car.lista.length - 1) : 0) + 1, 1);
+  else definirIndice(i);
 }
 
 /* ------------------------------------------------------------------ */
-/* 7. Scroll                                                           */
+/* 5. Abertura                                                         */
 /* ------------------------------------------------------------------ */
-function initScrollFX() {
-  // Cover: on scroll the type rises and loses focus; the portrait comes forward; the icons scatter
-  const st = { trigger: ".hero", start: "top top", end: "bottom top", scrub: true };
-  gsap.to(".hero__type", { yPercent: -25, filter: "blur(10px)", ease: "none", scrollTrigger: st });
-  gsap.to(".hero__photo img", { scale: 1.12, yPercent: 6, ease: "none", scrollTrigger: st });
-  $$(".icon").forEach((el, i) =>
-    gsap.to(el, { yPercent: -(80 + (i % 5) * 60), xPercent: ((i % 3) - 1) * 60, autoAlpha: 0, ease: "none", scrollTrigger: st }));
+function separarLetras(el) {
+  el.innerHTML = [...el.textContent].map((c) => `<span class="letra">${c}</span>`).join("");
+  return $$(".letra", el);
+}
 
-  // Titles: from blurred to sharp (rack focus)
-  $$("[data-blur-in]").forEach((el) =>
-    gsap.from(el, { filter: "blur(24px)", opacity: 0, y: 40, duration: 1.3, ease: "expo.out", scrollTrigger: { trigger: el, start: "top 85%" } }));
+function abertura() {
+  const letras = $$("[data-split]").flatMap(separarLetras);
+  const cont = { v: 0 };
+  const d = reduzir ? 0.2 : 1.4;
+  const cards = car.lista.map((v) => car.cards.get(v.id));
+  gsap.timeline()
+    .to(cont, { v: 100, duration: d, ease: "power2.inOut", onUpdate: () => ($("[data-contagem]").textContent = doisDig(Math.round(cont.v))) })
+    .to(".loader__barra i", { width: "100%", duration: d, ease: "power2.inOut" }, 0)
+    .to(".loader", { opacity: 0, duration: 0.6, ease: "power2.out" })
+    .set(".loader", { display: "none" })
+    .add(() => document.body.classList.remove("carregando"))
+    .from(".palco__brilho", { opacity: 0, scale: 0.6, duration: 1.6, ease: "expo.out" }, "<")
+    .from(letras, { yPercent: 110, opacity: 0, duration: 1.1, stagger: 0.03, ease: "expo.out" }, "<.1")
+    .from(cards, { yPercent: 80, opacity: 0, rotationX: -40, duration: 1.2, stagger: { each: 0.05, from: "center" }, ease: "expo.out" }, "<.3")
+    .from(".palco__bolhas", { opacity: 0, scale: 0.7, duration: 1.5, ease: "expo.out" }, "<.2")
+    .from(".rotulo, .palco__info, .palco__controles, .nav", { opacity: 0, y: 12, duration: 0.7, stagger: 0.06 }, "<.4");
+}
 
-  gsap.to(".about__big .w", { opacity: 1, stagger: 0.1, ease: "none", scrollTrigger: { trigger: ".about__big", start: "top 80%", end: "bottom 50%", scrub: true } });
-  gsap.fromTo(".about__photo img", { filter: "blur(14px)", scale: 1.1 }, { filter: "blur(0px)", scale: 1, ease: "none", scrollTrigger: { trigger: ".about__photo", start: "top 90%", end: "top 30%", scrub: true } });
-
-  $$("[data-to]").forEach((el) => {
-    const o = { v: 0 };
-    gsap.to(o, { v: +el.dataset.to, duration: 1.8, ease: "power2.out", scrollTrigger: { trigger: el, start: "top 90%" },
-      onUpdate: () => (el.textContent = Math.round(o.v) + el.dataset.suffix) });
-  });
-
-  gsap.from(".service", { x: -60, opacity: 0, stagger: 0.1, duration: 1, ease: "expo.out", scrollTrigger: { trigger: ".services__list", start: "top 80%" } });
-
-  const track = $(".process__track");
-  if (isDesktop()) {
-    gsap.to(track, { x: () => -(track.scrollWidth - innerWidth), ease: "none",
-      scrollTrigger: { trigger: ".process", start: "top top", end: () => `+=${track.scrollWidth - innerWidth}`, scrub: 1, pin: true, invalidateOnRefresh: true } });
-  } else {
-    Object.assign(track.style, { width: "auto", overflowX: "auto", scrollSnapType: "x mandatory" });
-  }
-
-  gsap.from(".contact__row", { yPercent: 100, filter: "blur(16px)", stagger: 0.12, duration: 1.2, ease: "expo.out", scrollTrigger: { trigger: ".contact", start: "top 70%" } });
-
-  if (canHover) {
-    const rx = gsap.quickTo(".stack__cards", "rotationX", { duration: 0.8, ease: "power3" });
-    const ry = gsap.quickTo(".stack__cards", "rotationY", { duration: 0.8, ease: "power3" });
-    const st2 = $(".stack");
-    $("#trabalhos").addEventListener("pointermove", (e) => {
-      const r = st2.getBoundingClientRect();
-      ry(((e.clientX - (r.left + r.width / 2)) / innerWidth) * 14);
-      rx((-(e.clientY - (r.top + r.height / 2)) / innerHeight) * 8);
+/* ------------------------------------------------------------------ */
+/* 6. Efeitos de rolagem e mouse                                       */
+/* ------------------------------------------------------------------ */
+function efeitos() {
+  // Paralaxe do palco com o mouse
+  if (temMouse) {
+    const tx = gsap.quickTo(".palco__titulo", "x", { duration: 1.2, ease: "power3" });
+    const ty = gsap.quickTo(".palco__titulo", "y", { duration: 1.2, ease: "power3" });
+    const ry = gsap.quickTo(".carrossel__trilho", "rotationY", { duration: 1, ease: "power3" });
+    const rx = gsap.quickTo(".carrossel__trilho", "rotationX", { duration: 1, ease: "power3" });
+    const bx = gsap.quickTo(".palco__brilho", "x", { duration: 1.6, ease: "power3" });
+    $(".palco").addEventListener("pointermove", (e) => {
+      const nx = e.clientX / innerWidth - 0.5, ny = e.clientY / innerHeight - 0.5;
+      tx(nx * -40); ty(ny * -20); ry(nx * 10); rx(-ny * 6); bx(nx * 60);
     });
   }
+
+  $$(".titulo-secao, .contato__grande").forEach((el) =>
+    gsap.from(el, { filter: "blur(20px)", opacity: 0, y: 50, duration: 1.3, ease: "expo.out", scrollTrigger: { trigger: el, start: "top 85%" } }));
+
+  gsap.fromTo(".card--perfil", { rotationY: -25, rotationX: 10, transformPerspective: 1000 },
+    { rotationY: 0, rotationX: 0, ease: "none", scrollTrigger: { trigger: ".sobre", start: "top 90%", end: "top 20%", scrub: true } });
+
+  $$("[data-ate]").forEach((el) => {
+    const o = { v: 0 };
+    gsap.to(o, { v: +el.dataset.ate, duration: 1.8, ease: "power2.out", scrollTrigger: { trigger: el, start: "top 90%" },
+      onUpdate: () => (el.textContent = Math.round(o.v) + el.dataset.sufixo) });
+  });
+
+  gsap.from(".servico", { x: -60, opacity: 0, stagger: 0.1, duration: 1, ease: "expo.out", scrollTrigger: { trigger: ".servicos__lista", start: "top 80%" } });
+
+  const trilho = $(".processo__trilho");
+  if (ehDesktop()) {
+    gsap.to(trilho, { x: () => -(trilho.scrollWidth - innerWidth), ease: "none",
+      scrollTrigger: { trigger: ".processo", start: "top top", end: () => `+=${trilho.scrollWidth - innerWidth}`, scrub: 1, pin: true, invalidateOnRefresh: true } });
+  } else {
+    Object.assign(trilho.style, { width: "auto", overflowX: "auto", scrollSnapType: "x mandatory" });
+  }
 }
 
 /* ------------------------------------------------------------------ */
-fillProfile();
-initSmoothScroll();
-initCursor();
-initTimecode();
-buildIcons();
-initFocus();
-buildStack();
-initScrollFX();
-intro();
+preencherPerfil();
+iniciarRolagem();
+iniciarCursor();
+montarCarrossel();
+iniciarBolhas($(".palco__bolhas"));
+efeitos();
+abertura();
 
-let wasDesktop = isDesktop();
-addEventListener("resize", () => { if (isDesktop() !== wasDesktop) location.reload(); });
+let eraDesktop = ehDesktop();
+addEventListener("resize", () => {
+  if (ehDesktop() !== eraDesktop) return location.reload();
+  posicionar(true);
+});

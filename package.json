@@ -1,0 +1,17 @@
+{
+  "name": "portfolio-giovanna-hadama",
+  "private": true,
+  "description": "Portfólio audiovisual de Giovanna Hadama",
+  "type": "module",
+  "scripts": {
+    "build": "node ferramentas/build.mjs"
+  },
+  "dependencies": {
+    "gsap": "3.12.5",
+    "lenis": "1.1.18",
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.24.0"
+  }
+}
