@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import {
   Aperture, ArrowRight, ArrowUpRight, BadgeCheck, Check,
   Crop, Download, Focus, Headphones, Heart, Image as ImageIcon, MapPin, Maximize,
-  MessageCircle, Pause, Play, Shapes, Sparkles, Users, Film, Camera,
+  MessageCircle, Pause, Play, Shapes, Sparkles, Users, Film,
 } from "lucide-react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -13,8 +13,6 @@ import { MotionPathPlugin } from "gsap/MotionPathPlugin";
 import { useGSAP } from "@gsap/react";
 import { X } from "lucide-react";
 import "@/fontes.css";
-import { FotografiaPainel } from "@/components/ui/fotografia-painel";
-import { projetosFoto } from "@/dados/fotografias";
 import "@fontsource/instrument-serif/latin-400.css";
 import "@fontsource/instrument-serif/latin-400-italic.css";
 
@@ -560,22 +558,6 @@ body { background: var(--outer); overflow-x: clip; }
 .preview-icon-button { background: rgb(255 255 255 / .06); border-color: var(--vidro-borda); }
 .preview-icon-button:hover:enabled { background: rgb(255 255 255 / .12); }
 
-/* Subabas de trabalhos: Vídeos e Fotografia */
-.daytake-tabs {
-  display: inline-flex; gap: 4px; margin-top: 24px; padding: 4px; border-radius: 99px;
-  border: 1px solid var(--vidro-borda); background: var(--vidro);
-  backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-}
-.daytake-tab {
-  display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 20px;
-  border: 0; border-radius: 99px; background: transparent; color: #cfcfca;
-  font-size: .8rem; font-weight: 500; transition: background .25s, color .25s;
-}
-.daytake-tab svg { width: 15px; height: 15px; }
-.daytake-tab:hover { color: var(--ink); background: rgb(255 255 255 / .06); }
-.daytake-tab[aria-selected="true"] { background: var(--ink); color: #0a0a0a; }
-.daytake-tab-panel[hidden] { display: none; }
-.daytake section[hidden] { display: none !important; }
 
 
 @media (max-width: 1000px) {
@@ -633,8 +615,6 @@ body { background: var(--outer); overflow-x: clip; }
   .daytake-library-heading { margin-bottom: 22px; }
   .daytake-library-heading h2 { font-size: clamp(1.9rem, 7.8vw, 2.6rem); }
   .daytake-library-heading p { font-size: .76rem; margin-top: 12px; }
-  .daytake-tabs { margin-top: 20px; }
-  .daytake-tab { min-height: 40px; padding: 0 16px; font-size: .74rem; }
   .daytake-gallery { --gallery-gap: 12px; --gallery-card: clamp(166px, 48vw, 245px); padding: 17px 0; }
   .daytake-gallery-tilt { gap: 5px; }
   .daytake-photo { border-radius: 11px; }
@@ -763,9 +743,7 @@ export function DaytakeLandingPage({ images, film }: { images: Readonly<Record<s
   usePreviewTheme("dark");
   const [selected, setSelected] = useState<Photo | null>(null);
   const [showFilm, setShowFilm] = useState(false);
-  const [workTab, setWorkTab] = useState<"videos" | "fotografia">("videos");
   // A altura da seção muda com a aba; as animações de rolagem abaixo precisam recalcular as posições.
-  useEffect(() => { ScrollTrigger.refresh(); }, [workTab]);
   const [motionPaused, setMotionPaused] = useState(false);
   const [saved, setSaved] = useState(false);
   const [fullFrame, setFullFrame] = useState(false);
@@ -1004,15 +982,6 @@ export function DaytakeLandingPage({ images, film }: { images: Readonly<Record<s
     </button>
   );
 
-  // Setas esquerda/direita alternam entre as subabas, como pede o padrão de abas acessíveis.
-  function trocaAbaPeloTeclado(event: KeyboardEvent<HTMLButtonElement>) {
-    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
-    event.preventDefault();
-    const proxima = workTab === "videos" ? "fotografia" : "videos";
-    setWorkTab(proxima);
-    document.getElementById("tab-" + proxima)?.focus();
-  }
-
   function photoCard(photo: Photo, copy = false) {
     const Icon = categoryIcons[photo.category];
     return <div className="daytake-photo-arrival" key={photo.id}>
@@ -1035,7 +1004,7 @@ export function DaytakeLandingPage({ images, film }: { images: Readonly<Record<s
       <header className="daytake-header daytake-wrap">
         <a className="daytake-logo" href="#top"><Aperture aria-hidden="true" />hadgrafia</a>
         <nav aria-label="Navegação principal">
-          <a href="#about">Como trabalho</a><a href="#library">Trabalhos</a><a href="#portraits" onClick={() => setWorkTab("videos")}>Formatos</a>
+          <a href="#about">Como trabalho</a><a href="#library">Trabalhos</a><a href="#portraits">Formatos</a>
         </nav>
         <a className="daytake-header-cta" href="https://wa.me/5511989135902" target="_blank" rel="noreferrer">Fale comigo</a>
       </header>
@@ -1054,7 +1023,7 @@ export function DaytakeLandingPage({ images, film }: { images: Readonly<Record<s
           <div className="daytake-wrap daytake-hero-content">
             <span className="daytake-eyebrow">Giovanna Hadama · Editora de vídeo</span>
             <h1 id="daytake-title">Edição que faz<br /><span>o feed parar.</span></h1>
-            <p>Edição de vídeo e fotografia para quem<br className="daytake-wide-break" /> quer se destacar nas redes.</p>
+            <p>Edição de vídeo para quem<br className="daytake-wide-break" /> quer se destacar nas redes.</p>
             <a href="#library" className="daytake-primary daytake-hero-cta">Ver trabalhos <ArrowRight aria-hidden="true" /></a>
             <div className="daytake-counter">
               <span className="daytake-counter-icon"><Film aria-hidden="true" /></span>
@@ -1074,17 +1043,8 @@ export function DaytakeLandingPage({ images, film }: { images: Readonly<Record<s
         <section className="daytake-library" id="library" ref={library} aria-labelledby="library-title">
           <div className="daytake-library-heading daytake-wrap">
             <h2 id="library-title">Trabalhos <span>recentes.</span></h2>
-            <p>{workTab === "videos" ? "Reels, séries, podcasts e eventos." : "Ensaios e projetos fotográficos."}</p>
-            <div className="daytake-tabs" role="tablist" aria-label="Tipo de trabalho">
-              <button type="button" role="tab" id="tab-videos" className="daytake-tab" aria-controls="painel-videos"
-                aria-selected={workTab === "videos"} tabIndex={workTab === "videos" ? 0 : -1}
-                onClick={() => setWorkTab("videos")} onKeyDown={trocaAbaPeloTeclado}><Film aria-hidden="true" />Vídeos</button>
-              <button type="button" role="tab" id="tab-fotografia" className="daytake-tab" aria-controls="painel-fotografia"
-                aria-selected={workTab === "fotografia"} tabIndex={workTab === "fotografia" ? 0 : -1}
-                onClick={() => setWorkTab("fotografia")} onKeyDown={trocaAbaPeloTeclado}><Camera aria-hidden="true" />Fotografia</button>
-            </div>
+            <p>Reels, séries, podcasts e eventos.</p>
           </div>
-          <div className="daytake-tab-panel" role="tabpanel" id="painel-videos" aria-labelledby="tab-videos" hidden={workTab !== "videos"}>
           <div className="daytake-gallery" ref={gallery}>
             <div className="daytake-gallery-tilt">
               {galleryRows.map((row, index) => <div className="daytake-gallery-lane" key={index}
@@ -1098,14 +1058,9 @@ export function DaytakeLandingPage({ images, film }: { images: Readonly<Record<s
             </div>
           </div>
           <div className="daytake-gallery-footer daytake-wrap"><span>Clique em um trabalho para ver de perto.</span>{motionControl}</div>
-          </div>
-          <div className="daytake-tab-panel daytake-wrap" role="tabpanel" id="painel-fotografia" aria-labelledby="tab-fotografia" hidden={workTab !== "fotografia"}>
-            {workTab === "fotografia" && <FotografiaPainel projetos={projetosFoto} aoAbrir={foto => setSelected(foto as unknown as Photo)} />}
-          </div>
         </section>
 
-        {/* As duas seções a seguir falam de vídeo: somem enquanto a aba Fotografia está aberta. */}
-        <section className="daytake-editorial daytake-wrap" aria-labelledby="daytake-editorial-title" hidden={workTab === "fotografia"}>
+        <section className="daytake-editorial daytake-wrap" aria-labelledby="daytake-editorial-title">
           <figure className="daytake-editorial-figure">
             <div className="daytake-editorial-stage">
               <div className="daytake-editorial-media">
@@ -1157,7 +1112,7 @@ export function DaytakeLandingPage({ images, film }: { images: Readonly<Record<s
           </div>
         </section>
 
-        <section className="daytake-people" id="portraits" aria-labelledby="daytake-people-title" hidden={workTab === "fotografia"}>
+        <section className="daytake-people" id="portraits" aria-labelledby="daytake-people-title">
           <div className="daytake-wrap">
             <h2 id="daytake-people-title">Um ritmo para<br />cada <span>formato.</span></h2>
             <p>Cada tipo de vídeo pede um jeito de editar.</p>
@@ -1186,8 +1141,8 @@ export function DaytakeLandingPage({ images, film }: { images: Readonly<Record<s
         </section>
       </main>
       <footer className="daytake-footer daytake-wrap">
-        <div><a className="daytake-logo" href="#top"><Aperture aria-hidden="true" />hadgrafia</a><p>Giovanna Hadama · Edição de vídeo e fotografia.</p></div>
-        <nav aria-label="Navegação do rodapé"><a href="#about">Como trabalho</a><a href="#library">Trabalhos</a><a href="#portraits" onClick={() => setWorkTab("videos")}>Formatos</a></nav>
+        <div><a className="daytake-logo" href="#top"><Aperture aria-hidden="true" />hadgrafia</a><p>Giovanna Hadama · Edição de vídeo.</p></div>
+        <nav aria-label="Navegação do rodapé"><a href="#about">Como trabalho</a><a href="#library">Trabalhos</a><a href="#portraits">Formatos</a></nav>
         <small className="daytake-demo-note">hadgrafia.profissional@gmail.com · WhatsApp (11) 98913-5902 · behance.net/hadgrafia</small>
       </footer>
       {selected && <PreviewDialog label={selected.title} onClose={() => setSelected(null)}>
