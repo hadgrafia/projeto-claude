@@ -1,6 +1,7 @@
 # Video Editor Portfolio
 
-Interactive site: dark cinematic look with cinema red, a 3D hero (Three.js), smooth scrolling (Lenis),
+Interactive site in the "Audiovisual Portfólio" identity: off-white background, condensed red type, depth of field (blur),
+cover with a cutout portrait and the video covers as draggable "icons", smooth scrolling (Lenis),
 GSAP animations, and a **3D stack of cards** where the Instagram Reels play right on the page.
 
 ## How to edit
@@ -21,5 +22,5 @@ and open http://localhost:8000
 - `index.html`: page structure
 - `css/style.css`: visual identity
 - `js/main.js`: interactions (stack, scroll, cursor, animations)
-- `js/hero3d.js`: 3D scene in the hero
-- `vendor/`: libraries (Three.js, GSAP, Lenis) bundled, with no CDN dependency
+- `assets/`: cutout photo (`giovanna.webp`) and video covers (`thumbs/`)
+- `vendor/`: libraries (GSAP, Lenis) bundled, with no CDN dependency
