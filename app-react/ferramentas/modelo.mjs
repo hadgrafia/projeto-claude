@@ -20,7 +20,7 @@ const FOTOS = "https://cdn.jsdelivr.net/gh/hadgrafia/projeto-claude@ccr-74c95606
 
 // JavaScript embutido
 html = html.replace(/<script type="module"[^>]*src="([^"]+)"><\/script>/, (_, src) => {
-  const js = ler(src).toString().replaceAll("/videos/abertura.mp4", VIDEO).replaceAll('"/fotos/"', JSON.stringify(FOTOS)).replaceAll("</script", "<\\/script");
+  const js = ler(src).toString().replaceAll("/videos/abertura.mp4", VIDEO).replaceAll('"/fotos/"', JSON.stringify(FOTOS)).replaceAll("`/fotos/`", JSON.stringify(FOTOS)).replaceAll("</script", "<\\/script");
   return `<script type="module">${js}</script>`;
 });
 
