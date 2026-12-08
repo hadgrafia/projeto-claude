@@ -9,6 +9,7 @@ cd app-react
 npm install
 npm run dev      # servidor de desenvolvimento
 npm run build    # checa os tipos (tsc) e gera a pasta dist/
+npm run modelo   # gera o modelo.html: arquivo único para abrir direto no navegador
 ```
 
 ## Estrutura

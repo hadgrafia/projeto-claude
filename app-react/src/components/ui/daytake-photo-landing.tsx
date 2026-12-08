@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import {
   Aperture, ArrowDown, ArrowRight, ArrowUpRight, BadgeCheck, Check,
   Crop, Download, Focus, Headphones, Heart, Image as ImageIcon, MapPin, Maximize,
-  MessageCircle, Pause, Play, Shapes, Sparkles, Users,
+  MessageCircle, Pause, Play, Shapes, Sparkles, Users, Film,
 } from "lucide-react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -36,7 +36,7 @@ function ThemeToggle({ theme, toggleTheme }: ReturnType<typeof usePreviewTheme>)
     <button
       type="button"
       className="preview-icon-button"
-      aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+      aria-label={theme === "dark" ? "Mudar para o tema claro" : "Mudar para o tema escuro"}
       onClick={toggleTheme}
     >
       {theme === "dark" ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
@@ -83,7 +83,7 @@ function PreviewDialog({
         <button
           type="button"
           className="preview-icon-button preview-close"
-          aria-label="Close dialog"
+          aria-label="Fechar"
           onClick={close}
         >
           <X aria-hidden="true" />
@@ -560,19 +560,19 @@ body { background: var(--outer); overflow-x: clip; }
 type Category = "People" | "Objects" | "Places";
 
 const photoNotes: { title: string; category: Category; description: string; size?: [number, number] }[] = [
-  { title: "Blue frequency", category: "People", description: "A woman wearing cobalt headphones against a blue studio wall" },
-  { title: "Analog days", category: "Objects", description: "A vintage camera and film canister on an orange set" },
-  { title: "After school", category: "People", description: "A skater caught in afternoon light" },
-  { title: "First light", category: "Objects", description: "Sliced oranges casting shadows across a peach surface" },
-  { title: "In motion", category: "People", description: "A dancer in a turquoise track jacket against mint green" },
-  { title: "Upstairs", category: "Places", description: "A public staircase with a pink tiled wall" },
-  { title: "Blue hour", category: "Objects", description: "Sunglasses on a blue surface with ripples of reflected light" },
-  { title: "Red study", category: "People", description: "A curly-haired woman in red against a coral studio backdrop" },
-  { title: "A quiet arrangement", category: "Objects", description: "Calla lilies arranged in a cobalt vase" },
-  { title: "Out of frame", category: "People", description: "A photographer with a camera against a yellow wall" },
-  { title: "Poolside", category: "Places", description: "An empty blue pool with a yellow diving board" },
-  { title: "Last pair", category: "Objects", description: "Silver sneakers in a dark violet studio" },
-  { title: "In the making", category: "People", description: "A graphic designer working on a colorful poster at a computer", size: [800, 1000] },
+  { title: "Removedores Priscila", category: "People", description: "Reels de produto com apresentadora, textos animados e chamada para engajamento." },
+  { title: "Meu Pedido de Natal", category: "Objects", description: "Série de sete vídeos em que idosos compartilham seus pedidos de Natal." },
+  { title: "Antes do voto, vem a história", category: "People", description: "Série de entrevistas sobre a história por trás de cada escolha." },
+  { title: "Neuropedia — Foslevodopa", category: "Objects", description: "Corte de podcast sobre uma nova terapia para a doença de Parkinson." },
+  { title: "Dia de Finados", category: "People", description: "Registro de uma ação de acolhimento no Dia de Finados." },
+  { title: "O início de um novo ciclo", category: "Places", description: "Apresentação de um novo consultório: nova estrutura, o mesmo propósito." },
+  { title: "O Que Fica? — Ep. 1", category: "Objects", description: "Do excesso ao essencial: a mudança de uma casa para um apartamento." },
+  { title: "João do Vô — Música autoral", category: "People", description: "Vídeo para música autoral." },
+  { title: "Jornada Sinhá Junqueira", category: "Objects", description: "Divulgação de um congresso de Ginecologia e Obstetrícia." },
+  { title: "Crianças e cães", category: "People", description: "Conteúdo educativo sobre as crianças nos cuidados com o cachorro." },
+  { title: "Vai de Viwa — O mundo é nosso", category: "Places", description: "Série sobre o que movimenta o turismo." },
+  { title: "Curso de Ecocardiografia", category: "Objects", description: "Cobertura de um curso prático de ecocardiografia veterinária." },
+  { title: "Um marco na história do GID", category: "People", description: "Anúncio de um evento imobiliário no calendário oficial da cidade.", size: [800, 1000] },
 ];
 
 /** Página de apresentação editorial completa. Recebe as fotos hospedadas e o endereço de um vídeo. */
@@ -600,15 +600,15 @@ export function DaytakeLandingPage({ images, film }: { images: Readonly<Record<s
   ];
   const categoryIcons = { People: Users, Objects: Shapes, Places: MapPin };
   const features = [
-    { title: "A different point of view.", description: "Photographs with a little more feeling. Find a perspective that makes your idea your own.", icon: Focus },
-    { title: "Room to make it yours.", description: "Explore color, composition and character. See what happens when an image starts a new idea.", icon: Sparkles },
-    { title: "Made to move you.", description: "From a quiet detail to a whole new direction. Follow the frames that catch your eye.", icon: Headphones },
+    { title: "Ritmo que segura a atenção.", description: "Cortes no tempo certo, gancho nos primeiros segundos e legendas dinâmicas no ritmo da fala.", icon: Focus },
+    { title: "Cor e motion com identidade.", description: "Color grading e motion graphics que dão a cara da marca, do primeiro ao último corte.", icon: Sparkles },
+    { title: "No formato certo de cada tela.", description: "Vídeos entregues em 9:16, 4:5, 1:1 e 16:9, prontos para Reels, TikTok, Shorts e YouTube.", icon: Headphones },
   ];
   const creators = [
-    { photo: photos[0], name: "Alexandra & Andrew", specialty: "Color & culture", color: "lavender", tilt: -8 },
-    { photo: photos[4], name: "Girlfriend", specialty: "Movement & mood", color: "pink", tilt: 6 },
-    { photo: photos[7], name: "Vanessa & Jony", specialty: "People & stories", color: "cream", tilt: -5 },
-    { photo: photos[9], name: "Damian", specialty: "The everyday, reframed", color: "yellow", tilt: 8 },
+    { photo: photos[0], name: "Reels & produto", specialty: "Gancho, ritmo e legendas", color: "lavender", tilt: -8 },
+    { photo: photos[4], name: "Séries", specialty: "Episódios com identidade", color: "pink", tilt: 6 },
+    { photo: photos[7], name: "Podcasts & entrevistas", specialty: "Cortes que viram conteúdo", color: "cream", tilt: -5 },
+    { photo: photos[9], name: "Eventos & institucional", specialty: "Cobertura e divulgação", color: "yellow", tilt: 8 },
   ];
   const waves = [
     { layout: "wide", box: "0 0 1120 390", path: "M -20 190 C 60 190 66 134 140 134 S 300 234 420 234 S 582 114 700 114 S 864 214 980 214 S 1080 170 1140 170" },
@@ -625,7 +625,6 @@ export function DaytakeLandingPage({ images, film }: { images: Readonly<Record<s
   const hero = useRef<HTMLElement>(null);
   const gallery = useRef<HTMLDivElement>(null);
   const library = useRef<HTMLElement>(null);
-  const counter = useRef<HTMLSpanElement>(null);
 
   useGSAP(() => {
     const media = gsap.matchMedia();
@@ -636,20 +635,10 @@ export function DaytakeLandingPage({ images, film }: { images: Readonly<Record<s
     }, context => {
       const { reduce, wide, tall } = context.conditions!;
       const select = gsap.utils.selector(root);
-      if (reduce) {
-        if (counter.current) counter.current.textContent = "322,572";
-        return;
-      }
-      const counterValue = { value: 319386 };
+      if (reduce) return;
       const intro = gsap.timeline({ defaults: { ease: "power2.out" } });
       intro.fromTo(select(".daytake-hero-cta"), { opacity: .45, backgroundColor: "#e9a397" },
-        { opacity: 1, backgroundColor: "#d84f38", duration: 1.15 }, 0)
-        .to(counterValue, {
-          value: 322572, duration: 2.6, ease: "power2.out",
-          onUpdate: () => {
-            if (counter.current) counter.current.textContent = Math.round(counterValue.value).toLocaleString("en-US");
-          },
-        }, .1);
+        { opacity: 1, backgroundColor: "#d84f38", duration: 1.15 }, 0);
 
       // A grade cuida da orientação 3D; cada trilha filha cuida do próprio deslocamento, em sentido oposto.
       const unfurl = gsap.timeline({
@@ -869,10 +858,10 @@ export function DaytakeLandingPage({ images, film }: { images: Readonly<Record<s
 
   const motionControl = (
     <button className="daytake-motion-toggle" type="button"
-      aria-label={motionPaused ? "Resume photo motion" : "Pause photo motion"}
+      aria-label={motionPaused ? "Retomar o movimento dos trabalhos" : "Pausar o movimento dos trabalhos"}
       aria-pressed={motionPaused} onClick={() => setMotionPaused(value => !value)}>
       {motionPaused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
-      <span>{motionPaused ? "Resume" : "Pause"}</span>
+      <span>{motionPaused ? "Retomar" : "Pausar"}</span>
     </button>
   );
 
@@ -881,7 +870,7 @@ export function DaytakeLandingPage({ images, film }: { images: Readonly<Record<s
     return <div className="daytake-photo-arrival" key={photo.id}>
       <button className="daytake-photo" type="button" tabIndex={copy ? -1 : undefined}
         onMouseDown={copy ? event => event.preventDefault() : undefined}
-        aria-label={"Preview " + photo.title} onClick={() => setSelected(photo)}>
+        aria-label={"Ver " + photo.title} onClick={() => setSelected(photo)}>
         <img src={photo.src} alt={copy ? "" : photo.description} width={photo.width} height={photo.height} loading="lazy" />
         <span className="daytake-photo-badge daytake-category-badge"><Icon aria-hidden="true" /></span>
         <span className="daytake-photo-badge daytake-play-badge"><Play aria-hidden="true" fill="currentColor" /></span>
@@ -893,12 +882,12 @@ export function DaytakeLandingPage({ images, film }: { images: Readonly<Record<s
   return (
     <div className="daytake" ref={root} id="top" data-motion-paused={motionPaused || !!selected || showFilm}>
       <style>{pageStyles}</style>
-      <a className="preview-skip" href="#library">Skip to photos</a>
-      <div className="daytake-window-bar" aria-hidden="true"><span><i /><i /><i /></span><span>daytake.studio</span><Maximize /></div>
+      <a className="preview-skip" href="#library">Pular para os trabalhos</a>
+      <div className="daytake-window-bar" aria-hidden="true"><span><i /><i /><i /></span><span>hadgrafia</span><Maximize /></div>
       <header className="daytake-header daytake-wrap">
-        <a className="daytake-logo" href="#top"><Aperture aria-hidden="true" />daytake</a>
-        <nav aria-label="Main navigation">
-          <a href="#about">Our idea</a><a href="#library">Collection</a><a href="#portraits">Creators</a>
+        <a className="daytake-logo" href="#top"><Aperture aria-hidden="true" />hadgrafia</a>
+        <nav aria-label="Navegação principal">
+          <a href="#about">Como trabalho</a><a href="#library">Trabalhos</a><a href="#portraits">Formatos</a>
         </nav>
         <ThemeToggle {...theme} />
       </header>
@@ -915,18 +904,18 @@ export function DaytakeLandingPage({ images, film }: { images: Readonly<Record<s
             </div>
           </div>
           <div className="daytake-wrap daytake-hero-content">
-            <h1 id="daytake-title">Good images.<br /><span>Better work.</span></h1>
-            <p>Editorial photography for people<br className="daytake-wide-break" /> making something of their own.</p>
-            <a href="#library" className="daytake-primary daytake-hero-cta">Explore the collection <ArrowRight aria-hidden="true" /></a>
+            <h1 id="daytake-title">Edição que faz<br /><span>o feed parar.</span></h1>
+            <p>Edição de vídeo e fotografia para quem<br className="daytake-wide-break" /> quer se destacar nas redes.</p>
+            <a href="#library" className="daytake-primary daytake-hero-cta">Ver trabalhos <ArrowRight aria-hidden="true" /></a>
             <div className="daytake-counter">
-              <span className="daytake-counter-icon"><Users aria-hidden="true" /></span>
-              <span><small>Frames of possibility</small><strong aria-label="322,572"><span ref={counter} aria-hidden="true">322,572</span></strong></span>
+              <span className="daytake-counter-icon"><Film aria-hidden="true" /></span>
+              <span><small>Formatos de entrega</small><strong>9:16 · 4:5 · 1:1 · 16:9</strong></span>
             </div>
           </div>
-          <div className="daytake-hero-foot daytake-wrap"><span>Find something worth making.</span><a href="#about">Take a look <ArrowDown aria-hidden="true" /></a></div>
+          <div className="daytake-hero-foot daytake-wrap"><span>Giovanna Hadama · Editora de vídeo</span><a href="#about">Role para ver <ArrowDown aria-hidden="true" /></a></div>
         </section>
 
-        <section className="daytake-features daytake-wrap" id="about" aria-label="How Daytake works">
+        <section className="daytake-features daytake-wrap" id="about" aria-label="Como eu trabalho">
           <div className="daytake-feature-grid">{features.map(({ title, description, icon: Icon }) =>
             <article className="daytake-feature" key={title}>
               <span className="daytake-feature-icon"><Icon aria-hidden="true" /></span>
@@ -936,13 +925,13 @@ export function DaytakeLandingPage({ images, film }: { images: Readonly<Record<s
 
         <section className="daytake-library" id="library" ref={library} aria-labelledby="library-title">
           <div className="daytake-library-heading daytake-wrap">
-            <h2 id="library-title">Find your next <span>frames.</span></h2>
-            <p>Thousands of editorial photographs to explore.</p>
+            <h2 id="library-title">Trabalhos <span>recentes.</span></h2>
+            <p>Reels, séries, podcasts, eventos e fotografia.</p>
           </div>
           <div className="daytake-gallery" ref={gallery}>
             <div className="daytake-gallery-tilt">
               {galleryRows.map((row, index) => <div className="daytake-gallery-lane" key={index}
-                aria-label={index === 0 ? "First photo row" : "Second photo row"}>
+                aria-label={index === 0 ? "Primeira fileira de trabalhos" : "Segunda fileira de trabalhos"}>
                 {[0, 1, 2].map(copy => <div key={copy}
                   className={"daytake-gallery-group" + (copy ? " daytake-gallery-copy" : "")}
                   aria-hidden={copy ? "true" : undefined}>
@@ -951,7 +940,7 @@ export function DaytakeLandingPage({ images, film }: { images: Readonly<Record<s
               </div>)}
             </div>
           </div>
-          <div className="daytake-gallery-footer daytake-wrap"><span>A fresh perspective, in every frame.</span>{motionControl}</div>
+          <div className="daytake-gallery-footer daytake-wrap"><span>Clique em um trabalho para ver de perto.</span>{motionControl}</div>
         </section>
 
         <section className="daytake-editorial daytake-wrap" aria-labelledby="daytake-editorial-title">
@@ -959,57 +948,57 @@ export function DaytakeLandingPage({ images, film }: { images: Readonly<Record<s
             <div className="daytake-editorial-stage">
               <div className="daytake-editorial-media">
                 <button className="daytake-editorial-photo" type="button" data-full-frame={fullFrame}
-                  aria-label={"Open featured photo " + editorial.title} onClick={() => setSelected(editorial)}>
+                  aria-label={"Abrir o destaque " + editorial.title} onClick={() => setSelected(editorial)}>
                   <img src={editorial.src} alt={editorial.description} width={editorial.width} height={editorial.height} loading="lazy" />
                 </button>
-                <button className="daytake-editorial-open" type="button" aria-label="Play studio film" onClick={() => setShowFilm(true)}><Play fill="currentColor" aria-hidden="true" /></button>
+                <button className="daytake-editorial-open" type="button" aria-label="Ver o showreel" onClick={() => setShowFilm(true)}><Play fill="currentColor" aria-hidden="true" /></button>
               </div>
-              <div className="daytake-editorial-toolbar" role="group" aria-label="Featured photo tools">
-                <button aria-label="Open full image" onClick={() => setSelected(editorial)}><ImageIcon aria-hidden="true" /></button>
-                <button aria-label="Show full photo" aria-pressed={fullFrame} onClick={() => setFullFrame(value => !value)}><Crop aria-hidden="true" /></button>
-                <button aria-label={saved ? "Unsave featured photo" : "Save featured photo"} aria-pressed={saved} onClick={() => setSaved(value => !value)}>{saved ? <Check aria-hidden="true" /> : <Heart aria-hidden="true" />}</button>
-                <a href={editorial.src} download="daytake-in-the-making.webp" aria-label="Download featured photo"><Download aria-hidden="true" /></a>
+              <div className="daytake-editorial-toolbar" role="group" aria-label="Ferramentas do destaque">
+                <button aria-label="Abrir a imagem inteira" onClick={() => setSelected(editorial)}><ImageIcon aria-hidden="true" /></button>
+                <button aria-label="Mostrar o quadro inteiro" aria-pressed={fullFrame} onClick={() => setFullFrame(value => !value)}><Crop aria-hidden="true" /></button>
+                <button aria-label={saved ? "Remover dos favoritos" : "Salvar nos favoritos"} aria-pressed={saved} onClick={() => setSaved(value => !value)}>{saved ? <Check aria-hidden="true" /> : <Heart aria-hidden="true" />}</button>
+                <a href={editorial.src} download="hadgrafia-destaque.webp" aria-label="Baixar a imagem"><Download aria-hidden="true" /></a>
               </div>
-              <div className="daytake-audio" aria-label="Illustrative audio waveform, 1 minute 45 seconds">
+              <div className="daytake-audio" aria-label="Ilustração da trilha de áudio, 1 minuto e 45 segundos">
                 <div className="daytake-waveform" aria-hidden="true">{waveform.map((height, index) => <i key={index} style={{ height }} />)}</div>
-                <div className="daytake-audio-meta"><span><Play size={10} fill="currentColor" /> Studio notes</span><span>01:45</span></div>
+                <div className="daytake-audio-meta"><span><Play size={10} fill="currentColor" /> Trilha e áudio</span><span>01:45</span></div>
                 <span className="daytake-audio-progress" aria-hidden="true" />
               </div>
               <svg className="daytake-editorial-line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
                 <path className="daytake-editorial-connector" d="M 86 61 H 94 Q 97 61 97 64 V 85 Q 97 88 94 88 H 79 M 82 86 L 79 88 L 82 90" />
               </svg>
               <button className="daytake-editorial-card daytake-editorial-question" type="button"
-                aria-label="Preview Question photo" onClick={() => setSelected(question)}>
+                aria-label="Ver o antes" onClick={() => setSelected(question)}>
                 <span className="daytake-mini-image"><img src={question.src} alt="" width="358" height="358" loading="lazy" /><i><Play fill="currentColor" /></i></span>
-                <strong>Question</strong><small>Where will it take you?</small>
+                <strong>Antes</strong><small>Material bruto</small>
               </button>
               <button className="daytake-editorial-card daytake-editorial-result" type="button"
-                aria-label="Preview Result photo" onClick={() => setSelected(photos[4])}>
+                aria-label="Ver o depois" onClick={() => setSelected(photos[4])}>
                 <img src={photos[4].src} alt="" width="358" height="358" loading="lazy" />
-                <strong>A new direction.</strong>
+                <strong>Depois: vídeo pronto.</strong>
               </button>
             </div>
-            <figcaption>In the making. A little space to create.</figcaption>
+            <figcaption>Por trás de cada corte.</figcaption>
           </figure>
           <div className="daytake-editorial-content">
-            <h2 id="daytake-editorial-title">Make room for<br />your next <span>idea.</span></h2>
-            <p>A different image can change everything. Follow a color, a feeling, a spark. Give your next idea somewhere to begin.</p>
+            <h2 id="daytake-editorial-title">Do material bruto<br />ao vídeo <span>pronto.</span></h2>
+            <p>Você envia o material e eu cuido do resto: decupagem, cortes, legendas, cor, trilha e motion. O vídeo chega pronto para postar.</p>
             <div className="daytake-editorial-actions">
-              <a className="daytake-primary" href="#library">Get started <ArrowRight aria-hidden="true" /></a>
-              <button className="daytake-watch" type="button" onClick={() => setShowFilm(true)}><span><Play fill="currentColor" aria-hidden="true" /></span>Watch video</button>
+              <a className="daytake-primary" href="https://wa.me/5511989135902?text=Ol%C3%A1%2C%20Giovanna!%20Vi%20seu%20portf%C3%B3lio%20e%20quero%20um%20or%C3%A7amento." target="_blank" rel="noopener">Pedir orçamento <ArrowRight aria-hidden="true" /></a>
+              <button className="daytake-watch" type="button" onClick={() => setShowFilm(true)}><span><Play fill="currentColor" aria-hidden="true" /></span>Ver showreel</button>
             </div>
             <div className="daytake-trust">
-              <div className="daytake-trust-item"><Aperture aria-hidden="true" /><span>100% original<br />content</span></div>
-              <div className="daytake-trust-item"><BadgeCheck aria-hidden="true" /><span>Checked by<br />our team</span></div>
-              <div className="daytake-trust-item"><MessageCircle aria-hidden="true" /><span>Direct<br />support</span></div>
+              <div className="daytake-trust-item"><Aperture aria-hidden="true" /><span>Premiere Pro<br />e After Effects</span></div>
+              <div className="daytake-trust-item"><BadgeCheck aria-hidden="true" /><span>Legendas<br />dinâmicas</span></div>
+              <div className="daytake-trust-item"><MessageCircle aria-hidden="true" /><span>Contato direto<br />pelo WhatsApp</span></div>
             </div>
           </div>
         </section>
 
         <section className="daytake-people" id="portraits" aria-labelledby="daytake-people-title">
           <div className="daytake-wrap">
-            <h2 id="daytake-people-title">The people<br />in the <span>frame.</span></h2>
-            <p>Different eyes. Endless stories.</p>
+            <h2 id="daytake-people-title">Um ritmo para<br />cada <span>formato.</span></h2>
+            <p>Cada tipo de vídeo pede um jeito de editar.</p>
           </div>
           <div className="daytake-portrait-field">
             {waves.map(({ layout, box, path }) => <svg key={layout}
@@ -1020,33 +1009,33 @@ export function DaytakeLandingPage({ images, film }: { images: Readonly<Record<s
             {[0,1,2,3].map(index => <span className={"daytake-particle-arrival particle-" + index} key={index} aria-hidden="true"><i className="daytake-particle" /></span>)}
             <ul className="daytake-creators">{creators.map(({ photo, name, specialty, color, tilt }) =>
               <li className="daytake-creator-arrival" key={name}>
-                <button className="daytake-creator" type="button" onClick={() => setSelected(photo)} aria-label={"View " + name + "'s portrait"}>
+                <button className="daytake-creator" type="button" onClick={() => setSelected(photo)} aria-label={"Ver " + name}>
                   <span className={"daytake-creator-plate " + color} style={{ "--tilt": tilt + "deg" } as CSSProperties}>
                     <span className={"daytake-creator-backplate " + color} aria-hidden="true" />
                     <span className="daytake-creator-body" aria-hidden="true" />
                     <span className="daytake-creator-avatar"><img src={photo.src} alt={photo.description} width="358" height="358" loading="lazy" /></span>
-                    <span className="daytake-creator-caption"><strong>{name}</strong><span className="daytake-creator-badge">Creator <ArrowUpRight aria-hidden="true" /></span></span>
+                    <span className="daytake-creator-caption"><strong>{name}</strong><span className="daytake-creator-badge">Ver <ArrowUpRight aria-hidden="true" /></span></span>
                   </span>
                   <small className="daytake-creator-specialty">{specialty}</small>
                 </button>
               </li>)}</ul>
           </div>
-          <a className="daytake-text-link" href="#library">Meet your next inspiration <ArrowUpRight aria-hidden="true" /></a>
+          <a className="daytake-text-link" href="#library">Ver todos os trabalhos <ArrowUpRight aria-hidden="true" /></a>
         </section>
       </main>
       <footer className="daytake-footer daytake-wrap">
-        <div><a className="daytake-logo" href="#top"><Aperture aria-hidden="true" />daytake</a><p>A fresh way to see things.</p></div>
-        <nav aria-label="Footer navigation"><a href="#about">Our idea</a><a href="#library">Collection</a><a href="#portraits">Creators</a></nav>
-        <small className="daytake-demo-note">Daytake is a design concept. Collection counts, creator names and trust statements are illustrative.</small>
+        <div><a className="daytake-logo" href="#top"><Aperture aria-hidden="true" />hadgrafia</a><p>Giovanna Hadama · Edição de vídeo e fotografia.</p></div>
+        <nav aria-label="Navegação do rodapé"><a href="#about">Como trabalho</a><a href="#library">Trabalhos</a><a href="#portraits">Formatos</a></nav>
+        <small className="daytake-demo-note">hadgrafia.profissional@gmail.com · WhatsApp (11) 98913-5902 · behance.net/hadgrafia</small>
       </footer>
       {selected && <PreviewDialog label={selected.title} onClose={() => setSelected(null)}>
         <img className="daytake-dialog-photo" src={selected.src} alt={selected.description} width={selected.width} height={selected.height} />
         <div className="daytake-dialog-info"><div><h2>{selected.title}</h2><p>{selected.description}</p></div>
-          <a className="preview-icon-button" href={selected.src} download aria-label={"Download " + selected.title}><Download aria-hidden="true" /></a></div>
+          <a className="preview-icon-button" href={selected.src} download aria-label={"Baixar " + selected.title}><Download aria-hidden="true" /></a></div>
       </PreviewDialog>}
-      {showFilm && <PreviewDialog label="Daytake studio film" onClose={() => setShowFilm(false)}>
+      {showFilm && <PreviewDialog label="Showreel" onClose={() => setShowFilm(false)}>
         <video className="daytake-studio-film" src={film} poster={editorial.src} controls autoPlay muted playsInline />
-        <div className="daytake-dialog-info"><div><h2>A little room to create.</h2><p>A short, silent film from the Daytake collection.</p></div></div>
+        <div className="daytake-dialog-info"><div><h2>Showreel</h2><p>Trechos de trabalhos editados por mim.</p></div></div>
       </PreviewDialog>}
     </div>
   );
