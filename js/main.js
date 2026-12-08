@@ -2,7 +2,7 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
-import { PROFILE, VIDEOS, ROLE_LABELS, SERVICES } from "./data.js";
+import { PROFILE, VIDEOS, ROLE_LABELS, SERVICES, FOTOS } from "./data.js";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -12,9 +12,11 @@ const ehDesktop = () => matchMedia("(min-width: 981px) and (hover: hover)").matc
 const temMouse = matchMedia("(hover: hover)").matches;
 const reduzir = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const doisDig = (n) => String(n).padStart(2, "0");
-// As capas podem vir embutidas (arquivo .html único) ou da pasta assets/thumbs
-const capa = (id) => (window.CAPAS && window.CAPAS[id]) || `assets/thumbs/${id}.jpg`;
-const iniciais = (txt) => txt.replace(/[^\p{L}\s]/gu, " ").split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]).join("").toUpperCase();
+// As capas podem vir embutidas (arquivo .html único), de um quadro escolhido do vídeo
+// (assets/capas, quando o vídeo tem "capa" no data.js) ou da capa do Instagram (assets/thumbs)
+const capa = (v) => (window.CAPAS && window.CAPAS[v.id]) || (v.capa != null ? `assets/capas/${v.id}.jpg` : `assets/thumbs/${v.id}.jpg`);
+// Endereço dos vídeos: no site é a pasta assets/videos; no arquivo único vem da internet
+const urlVideo = (id) => `${window.VIDEO_BASE || ""}assets/videos/${id}.mp4`;
 
 /* ------------------------------------------------------------------ */
 /* 1. Conteúdo                                                         */
@@ -28,8 +30,13 @@ function preencherPerfil() {
     .map((s) => `<div class="numero"><b data-ate="${s.value}" data-sufixo="${s.suffix}">0${s.suffix}</b><span>${s.label}</span></div>`)
     .join("");
   $("[data-servicos]").innerHTML = SERVICES.map(
-    (s, i) => `<li class="servico"><span>${doisDig(i + 1)}</span><h4>${s.title}</h4><p>${s.text}</p></li>`
+    (s, i) => `<li class="servico${s.destaque ? " servico--destaque" : ""}"><span>${doisDig(i + 1)}</span><h4>${s.title}${s.destaque ? ' <small class="pilula">Foco principal</small>' : ""}</h4><p>${s.text}</p></li>`
   ).join("");
+  $("[data-fotos]").innerHTML = FOTOS.map(
+    (f) => `<figure class="foto"><img src="${(window.FOTOS_EMB && window.FOTOS_EMB[f.arquivo]) || `assets/fotos/${f.arquivo}`}" alt="${f.titulo}" loading="lazy" />
+      <figcaption><b>${f.titulo}</b><span>${f.bio || ""}</span></figcaption></figure>`
+  ).join("");
+  $$("[data-link-behance]").forEach((el) => (PROFILE.behance ? (el.href = PROFILE.behance) : el.remove()));
 
   $$("[data-email]").forEach((el) => (el.textContent = PROFILE.email));
   $$("[data-link-email]").forEach((el) => (el.href = `mailto:${PROFILE.email}`));
@@ -103,16 +110,8 @@ function montarCarrossel() {
     card.className = `card ${v.format === "h" ? "card--h" : "card--v"}`;
     const funcao = ROLE_LABELS[v.roles[0]] || "Edição";
     card.innerHTML = `
-      <img src="${capa(v.id)}" alt="Capa: ${v.title}" draggable="false" />
-      <div class="card__topo">
-        <span class="chip mono">▶ ${funcao}</span>
-        <span class="chip chip--redondo">★</span>
-      </div>
-      <div class="card__play">▶</div>
-      <div class="card__base">
-        <span class="avatar">${iniciais(v.client)}</span>
-        <span><b>${v.short || v.title}</b><small class="mono">${v.client}</small></span>
-      </div>`;
+      <img src="${capa(v)}" alt="Capa: ${v.title} (${funcao})" draggable="false" />
+      <div class="card__play" aria-hidden="true">▶</div>`;
     card.addEventListener("click", () => {
       if (car.arrastou) return;
       const i = car.lista.findIndex((x) => x.id === v.id);
@@ -127,6 +126,7 @@ function montarCarrossel() {
   // Filtros por função
   const usados = [...new Set(car.todos.flatMap((v) => v.roles))];
   const filtros = $(".filtros");
+  if (usados.length < 2) filtros.hidden = true;
   filtros.innerHTML = `<button class="filtro ativo" data-f="todos">Todos</button>` +
     usados.map((r) => `<button class="filtro" data-f="${r}">${ROLE_LABELS[r] || r}</button>`).join("");
   filtros.addEventListener("click", (e) => {
@@ -136,6 +136,13 @@ function montarCarrossel() {
     aplicarFiltro(b.dataset.f);
   });
 
+  $("[data-assistir]").addEventListener("click", () => {
+    const v = car.lista[car.idx];
+    if (!v) return;
+    tocar(v, car.cards.get(v.id));
+    // No celular, rola a tela até o vídeo
+    if (!ehDesktop()) rolarPara(Math.max(0, $(".palco__meio").getBoundingClientRect().top + scrollY - 76), 0.8);
+  });
   $("[data-ant]").addEventListener("click", () => irPara(car.idx - 1));
   $("[data-prox]").addEventListener("click", () => irPara(car.idx + 1));
   addEventListener("keydown", (e) => {
@@ -185,10 +192,13 @@ function aplicarFiltro(funcao) {
 
 // Calcula a posição de cada card: o ativo no centro e maior, os outros em arco, menores e desfocados
 function posicionar(instantaneo = false) {
+  // No computador o tamanho dos cards acompanha o espaço livre do palco, para nunca cobrir os textos
+  const meio = $(".palco__meio");
+  if (innerWidth > 760) meio.style.setProperty("--alt", `${Math.max(150, Math.min(420, meio.clientHeight - 20))}px`);
   const n = car.lista.length;
   const larg = car.lista.map((v) => car.cards.get(v.id).offsetWidth);
-  const esc = (d) => Math.max(0.5, 1 - Math.abs(d) * 0.14);
-  const vao = 22;
+  const esc = (d) => (d === 0 ? 1 : Math.max(0.6, 0.84 - (Math.abs(d) - 1) * 0.08));
+  const vao = 18;
   const xs = new Array(n).fill(0);
   for (let i = car.idx + 1; i < n; i++) {
     const d = i - car.idx;
@@ -205,17 +215,15 @@ function posicionar(instantaneo = false) {
     const w = card.offsetWidth, h = card.offsetHeight;
     let p;
     if (i === -1) {
-      p = { x: -w / 2, y: 200, scale: 0.3, opacity: 0, rotationY: 0, z: -300, filter: "blur(10px)", zIndex: 0, pointerEvents: "none" };
+      p = { x: -w / 2, y: -h / 2, scale: 0.3, opacity: 0, zIndex: 0, pointerEvents: "none" };
     } else {
       const d = i - car.idx, ad = Math.abs(d);
       p = {
         x: xs[i] - w / 2,
-        y: -h / 2 + ad * 26 + (d % 2 ? 8 : 0) - (d === 0 ? 14 : 0),
+        y: -h / 2,
         scale: esc(d),
-        rotationY: gsap.utils.clamp(-30, 30, -d * 7),
-        z: -ad * 60,
-        filter: `blur(${Math.max(0, ad - 1.5) * 2.2}px) brightness(${d === 0 ? 1 : 1 - Math.min(ad, 4) * 0.12})`,
-        opacity: ad > 6 ? 0 : 1,
+        filter: `brightness(${d === 0 ? 1 : 0.5})`,
+        opacity: ad > 5 ? 0 : 1,
         zIndex: 100 - ad,
         pointerEvents: ad > 6 ? "none" : "auto",
       };
@@ -234,14 +242,24 @@ function tocar(v, card) {
   card.classList.add("tocando");
   const midia = document.createElement("div");
   midia.className = "card__midia";
-  const f = document.createElement("iframe");
-  f.src = urlEmbed(v.id);
-  f.title = `Vídeo: ${v.title}`;
-  f.allow = "autoplay; encrypted-media; picture-in-picture; clipboard-write";
-  f.setAttribute("allowfullscreen", "");
-  f.setAttribute("scrolling", "no");
-  f.addEventListener("load", () => card.classList.add("carregado"));
-  midia.appendChild(f);
+  const video = document.createElement("video");
+  Object.assign(video, { src: urlVideo(v.id), poster: capa(v), controls: true, playsInline: true, autoplay: true, preload: "auto" });
+  video.setAttribute("playsinline", "");
+  video.addEventListener("loadeddata", () => card.classList.add("carregado"));
+  video.addEventListener("error", () => {
+    // Sem o arquivo do vídeo: usa o player oficial do Instagram, recortado
+    midia.classList.add("card__midia--insta");
+    const f = document.createElement("iframe");
+    f.src = urlEmbed(v.id);
+    f.title = `Vídeo: ${v.title}`;
+    f.allow = "autoplay; encrypted-media; picture-in-picture; clipboard-write";
+    f.setAttribute("allowfullscreen", "");
+    f.setAttribute("scrolling", "no");
+    f.addEventListener("load", () => card.classList.add("carregado"));
+    video.replaceWith(f);
+  }, { once: true });
+  midia.appendChild(video);
+  card.classList.add("carregado");
   const fechar = document.createElement("button");
   fechar.className = "card__fechar";
   fechar.setAttribute("aria-label", "Fechar vídeo");
@@ -261,8 +279,8 @@ function mostrarInfo(instantaneo = false) {
   const els = $$(".palco__info > *");
   const preencher = () => {
     $("[data-titulo]").textContent = v.title;
-    $("[data-cliente]").textContent = `${v.client} · ${v.year}`;
-    $("[data-funcoes]").innerHTML = v.roles.map((r) => `<li>${ROLE_LABELS[r] || r}</li>`).join("");
+    $("[data-funcoes]").innerHTML = v.roles.map((r) => `<li>${ROLE_LABELS[r] || r}</li>`).join("") +
+      `<li class="info__ano">${v.format === "h" ? "Horizontal" : "Vertical"} · ${v.year}</li>`;
     $("[data-notas]").textContent = v.notes;
   };
   if (instantaneo) return preencher();
@@ -314,7 +332,7 @@ function abertura() {
     .add(() => document.body.classList.remove("carregando"))
     .from(".palco__brilho", { opacity: 0, scale: 0.6, duration: 1.6, ease: "expo.out" }, "<")
     .from(".palco__titulo .palavra", { y: 40, opacity: 0, filter: "blur(14px)", duration: 1.2, stagger: 0.12, ease: "expo.out", clearProps: "filter" }, "<.1")
-    .from(cards, { yPercent: 80, opacity: 0, rotationX: -40, duration: 1.2, stagger: { each: 0.05, from: "center" }, ease: "expo.out" }, "<.3")
+    .from(cards, { yPercent: 30, opacity: 0, duration: 1.1, stagger: { each: 0.05, from: "center" }, ease: "expo.out" }, "<.3")
     .from(".palco__topo .pilula, .palco__sub, .palco__ao-vivo, .seta, .palco__info, .palco__controles, .nav", { opacity: 0, y: 12, duration: 0.7, stagger: 0.05 }, "<.4");
 }
 
@@ -326,12 +344,10 @@ function efeitos() {
   if (temMouse) {
     const tx = gsap.quickTo(".palco__titulo", "x", { duration: 1.2, ease: "power3" });
     const ty = gsap.quickTo(".palco__titulo", "y", { duration: 1.2, ease: "power3" });
-    const ry = gsap.quickTo(".carrossel__trilho", "rotationY", { duration: 1, ease: "power3" });
-    const rx = gsap.quickTo(".carrossel__trilho", "rotationX", { duration: 1, ease: "power3" });
     const bx = gsap.quickTo(".palco__brilho", "x", { duration: 1.6, ease: "power3" });
     $(".palco").addEventListener("pointermove", (e) => {
       const nx = e.clientX / innerWidth - 0.5, ny = e.clientY / innerHeight - 0.5;
-      tx(nx * -16); ty(ny * -8); ry(nx * 10); rx(-ny * 6); bx(nx * 60);
+      tx(nx * -16); ty(ny * -8); bx(nx * 60);
     });
   }
 

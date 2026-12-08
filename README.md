@@ -11,11 +11,13 @@ Para os vídeos e as fontes carregarem, é preciso estar conectado à internet.
 
 ## Como editar
 Tudo o que você precisa mudar está em **`js/data.js`**:
-- `PROFILE`: nome, bio, e-mail, Instagram, WhatsApp, ferramentas e números.
-- `VIDEOS`: cada vídeo (código do Reel, formato, título, cliente, ano, **funções** e **observações**).
+- `PROFILE`: nome, bio, e-mail, Instagram, Behance, WhatsApp, ferramentas e números.
+- `VIDEOS`: cada vídeo (código do Reel, formato, título, ano, **capa**, **funções** e **observações**).
+  Para trocar a capa, coloque em `capa` o segundo do vídeo que deve virar capa (ex.: `capa: 12.5`).
   Funções disponíveis: `edicao`, `iluminacao`, `estudio`, `color`, `motion`, `captacao`, `roteiro`, `audio`, `direcao`.
   Os filtros do carrossel são criados automaticamente a partir das funções usadas.
-- `SERVICES`: a lista "O que eu faço".
+- `SERVICES`: a lista "O que eu faço" (a edição aparece em destaque).
+- `FOTOS`: fotos da seção "Fotografia" (arquivos em `assets/fotos/`, com título e bio).
 
 Depois de editar, gere o site de novo:
 ```
@@ -29,4 +31,6 @@ npm run build    # gera dist/app.js e portfolio.html
 - `css/style.css`: identidade visual
 - `js/main.js`: interações (carrossel, rolagem, cursor, animações)
 - `ferramentas/build.mjs`: gerador do site e do `portfolio.html`
-- `assets/thumbs/`: capas dos vídeos
+- `assets/videos/`: vídeos originais comprimidos (tocam no formato exato)
+- `assets/capas/`: capas tiradas do próprio vídeo (geradas pelo `npm run build`, precisa do ffmpeg)
+- `assets/thumbs/`: capas originais do Instagram
