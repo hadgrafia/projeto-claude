@@ -1,0 +1,439 @@
+{
+ "caos": [
+  {
+   "arquivo": "01",
+   "largura": 1600,
+   "altura": 1399
+  },
+  {
+   "arquivo": "02",
+   "largura": 1600,
+   "altura": 1402
+  },
+  {
+   "arquivo": "03",
+   "largura": 1600,
+   "altura": 1093
+  },
+  {
+   "arquivo": "04",
+   "largura": 1529,
+   "altura": 1600
+  },
+  {
+   "arquivo": "05",
+   "largura": 1600,
+   "altura": 1067
+  },
+  {
+   "arquivo": "06",
+   "largura": 1249,
+   "altura": 1600
+  },
+  {
+   "arquivo": "07",
+   "largura": 1600,
+   "altura": 1067
+  }
+ ],
+ "kopa": [
+  {
+   "arquivo": "01",
+   "largura": 1600,
+   "altura": 1237
+  },
+  {
+   "arquivo": "02",
+   "largura": 1600,
+   "altura": 1118
+  },
+  {
+   "arquivo": "03",
+   "largura": 1600,
+   "altura": 1222
+  },
+  {
+   "arquivo": "04",
+   "largura": 1143,
+   "altura": 1600
+  },
+  {
+   "arquivo": "05",
+   "largura": 1600,
+   "altura": 1489
+  },
+  {
+   "arquivo": "06",
+   "largura": 1378,
+   "altura": 1600
+  },
+  {
+   "arquivo": "07",
+   "largura": 705,
+   "altura": 1600
+  },
+  {
+   "arquivo": "08",
+   "largura": 906,
+   "altura": 1600
+  }
+ ],
+ "nras": [
+  {
+   "arquivo": "01",
+   "largura": 1600,
+   "altura": 1191
+  },
+  {
+   "arquivo": "02",
+   "largura": 1133,
+   "altura": 1600
+  },
+  {
+   "arquivo": "03",
+   "largura": 1431,
+   "altura": 1600
+  },
+  {
+   "arquivo": "04",
+   "largura": 1600,
+   "altura": 1476
+  }
+ ],
+ "estudio": [
+  {
+   "arquivo": "01",
+   "largura": 1600,
+   "altura": 1011
+  },
+  {
+   "arquivo": "02",
+   "largura": 1563,
+   "altura": 1600
+  },
+  {
+   "arquivo": "03",
+   "largura": 1523,
+   "altura": 1600
+  },
+  {
+   "arquivo": "04",
+   "largura": 1553,
+   "altura": 1600
+  },
+  {
+   "arquivo": "05",
+   "largura": 1245,
+   "altura": 1600
+  },
+  {
+   "arquivo": "06",
+   "largura": 1485,
+   "altura": 1600
+  }
+ ],
+ "praia": [
+  {
+   "arquivo": "01",
+   "largura": 855,
+   "altura": 1600
+  },
+  {
+   "arquivo": "02",
+   "largura": 1022,
+   "altura": 1600
+  },
+  {
+   "arquivo": "03",
+   "largura": 1000,
+   "altura": 1600
+  },
+  {
+   "arquivo": "04",
+   "largura": 1106,
+   "altura": 1600
+  },
+  {
+   "arquivo": "05",
+   "largura": 929,
+   "altura": 1600
+  },
+  {
+   "arquivo": "06",
+   "largura": 883,
+   "altura": 1600
+  },
+  {
+   "arquivo": "07",
+   "largura": 1033,
+   "altura": 1600
+  },
+  {
+   "arquivo": "08",
+   "largura": 1579,
+   "altura": 1600
+  },
+  {
+   "arquivo": "09",
+   "largura": 1327,
+   "altura": 1600
+  },
+  {
+   "arquivo": "10",
+   "largura": 972,
+   "altura": 1600
+  },
+  {
+   "arquivo": "11",
+   "largura": 1376,
+   "altura": 1600
+  }
+ ],
+ "editorial": [
+  {
+   "arquivo": "01",
+   "largura": 1048,
+   "altura": 1600
+  },
+  {
+   "arquivo": "02",
+   "largura": 1018,
+   "altura": 1600
+  },
+  {
+   "arquivo": "03",
+   "largura": 1067,
+   "altura": 1600
+  },
+  {
+   "arquivo": "04",
+   "largura": 1067,
+   "altura": 1600
+  },
+  {
+   "arquivo": "05",
+   "largura": 1067,
+   "altura": 1600
+  },
+  {
+   "arquivo": "06",
+   "largura": 1067,
+   "altura": 1600
+  },
+  {
+   "arquivo": "07",
+   "largura": 1067,
+   "altura": 1600
+  },
+  {
+   "arquivo": "08",
+   "largura": 1067,
+   "altura": 1600
+  },
+  {
+   "arquivo": "09",
+   "largura": 1067,
+   "altura": 1600
+  },
+  {
+   "arquivo": "10",
+   "largura": 1072,
+   "altura": 1600
+  },
+  {
+   "arquivo": "11",
+   "largura": 1067,
+   "altura": 1600
+  },
+  {
+   "arquivo": "12",
+   "largura": 1014,
+   "altura": 1600
+  },
+  {
+   "arquivo": "13",
+   "largura": 1067,
+   "altura": 1600
+  },
+  {
+   "arquivo": "14",
+   "largura": 1067,
+   "altura": 1600
+  },
+  {
+   "arquivo": "15",
+   "largura": 1067,
+   "altura": 1600
+  },
+  {
+   "arquivo": "16",
+   "largura": 1067,
+   "altura": 1600
+  },
+  {
+   "arquivo": "17",
+   "largura": 1600,
+   "altura": 1067
+  },
+  {
+   "arquivo": "18",
+   "largura": 1600,
+   "altura": 1067
+  },
+  {
+   "arquivo": "19",
+   "largura": 1600,
+   "altura": 1067
+  },
+  {
+   "arquivo": "20",
+   "largura": 937,
+   "altura": 1600
+  },
+  {
+   "arquivo": "21",
+   "largura": 1067,
+   "altura": 1600
+  },
+  {
+   "arquivo": "22",
+   "largura": 1018,
+   "altura": 1600
+  },
+  {
+   "arquivo": "23",
+   "largura": 1067,
+   "altura": 1600
+  },
+  {
+   "arquivo": "24",
+   "largura": 1009,
+   "altura": 1600
+  },
+  {
+   "arquivo": "25",
+   "largura": 1067,
+   "altura": 1600
+  },
+  {
+   "arquivo": "26",
+   "largura": 1067,
+   "altura": 1600
+  },
+  {
+   "arquivo": "27",
+   "largura": 869,
+   "altura": 1600
+  },
+  {
+   "arquivo": "28",
+   "largura": 980,
+   "altura": 1600
+  },
+  {
+   "arquivo": "29",
+   "largura": 1049,
+   "altura": 1600
+  },
+  {
+   "arquivo": "30",
+   "largura": 1028,
+   "altura": 1600
+  },
+  {
+   "arquivo": "31",
+   "largura": 1053,
+   "altura": 1600
+  },
+  {
+   "arquivo": "32",
+   "largura": 1036,
+   "altura": 1600
+  },
+  {
+   "arquivo": "33",
+   "largura": 1022,
+   "altura": 1600
+  },
+  {
+   "arquivo": "34",
+   "largura": 956,
+   "altura": 1600
+  },
+  {
+   "arquivo": "35",
+   "largura": 1600,
+   "altura": 1179
+  },
+  {
+   "arquivo": "36",
+   "largura": 1600,
+   "altura": 1067
+  },
+  {
+   "arquivo": "37",
+   "largura": 1600,
+   "altura": 1067
+  },
+  {
+   "arquivo": "38",
+   "largura": 1028,
+   "altura": 1600
+  },
+  {
+   "arquivo": "39",
+   "largura": 983,
+   "altura": 1600
+  },
+  {
+   "arquivo": "40",
+   "largura": 939,
+   "altura": 1600
+  },
+  {
+   "arquivo": "41",
+   "largura": 945,
+   "altura": 1600
+  },
+  {
+   "arquivo": "42",
+   "largura": 926,
+   "altura": 1600
+  },
+  {
+   "arquivo": "43",
+   "largura": 866,
+   "altura": 1600
+  },
+  {
+   "arquivo": "44",
+   "largura": 951,
+   "altura": 1600
+  },
+  {
+   "arquivo": "45",
+   "largura": 1058,
+   "altura": 1600
+  },
+  {
+   "arquivo": "46",
+   "largura": 993,
+   "altura": 1600
+  },
+  {
+   "arquivo": "47",
+   "largura": 985,
+   "altura": 1600
+  },
+  {
+   "arquivo": "48",
+   "largura": 1048,
+   "altura": 1600
+  },
+  {
+   "arquivo": "49",
+   "largura": 1048,
+   "altura": 1600
+  }
+ ]
+}

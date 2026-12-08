@@ -15,10 +15,12 @@ html = html.replace(/<link rel="stylesheet"[^>]*href="([^"]+)"[^>]*>/, (_, href)
 
 // O vídeo não cabe no arquivo único: passa a vir do repositório no GitHub (via jsDelivr)
 const VIDEO = "https://cdn.jsdelivr.net/gh/hadgrafia/projeto-claude@ccr-74c95606-tty300/assets/videos/abertura.mp4";
+// As fotografias também vêm do repositório, pela mesma CDN
+const FOTOS = "https://cdn.jsdelivr.net/gh/hadgrafia/projeto-claude@ccr-74c95606-tty300/app-react/public/fotos/";
 
 // JavaScript embutido
 html = html.replace(/<script type="module"[^>]*src="([^"]+)"><\/script>/, (_, src) => {
-  const js = ler(src).toString().replaceAll("/videos/abertura.mp4", VIDEO).replaceAll("</script", "<\\/script");
+  const js = ler(src).toString().replaceAll("/videos/abertura.mp4", VIDEO).replaceAll('"/fotos/"', JSON.stringify(FOTOS)).replaceAll("</script", "<\\/script");
   return `<script type="module">${js}</script>`;
 });
 

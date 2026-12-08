@@ -14,6 +14,7 @@ import { useGSAP } from "@gsap/react";
 import { X } from "lucide-react";
 import "@/fontes.css";
 import { FotografiaPainel } from "@/components/ui/fotografia-painel";
+import { projetosFoto } from "@/dados/fotografias";
 import "@fontsource/instrument-serif/latin-400.css";
 import "@fontsource/instrument-serif/latin-400-italic.css";
 
@@ -574,6 +575,7 @@ body { background: var(--outer); overflow-x: clip; }
 .daytake-tab:hover { color: var(--ink); background: rgb(255 255 255 / .06); }
 .daytake-tab[aria-selected="true"] { background: var(--ink); color: #0a0a0a; }
 .daytake-tab-panel[hidden] { display: none; }
+.daytake section[hidden] { display: none !important; }
 
 
 @media (max-width: 1000px) {
@@ -741,21 +743,6 @@ export function DaytakeLandingPage({ images, film }: { images: Readonly<Record<s
     [photos[8], photos[0], photos[10], photos[4]],
     [photos[2], photos[6], photos[9], photos[11]],
   ];
-  // Fotografia: um cartão por projeto. As imagens são provisórias até chegarem as fotos editadas.
-  const photoProjects = [
-    { title: "Caos", photo: photos[2], ar: "4 / 5" },
-    { title: "Kopa", photo: photos[5], ar: "1 / 1" },
-    { title: "NRAS", photo: photos[0], ar: "3 / 4" },
-    { title: "Desfile RM", photo: photos[9], ar: "4 / 5" },
-    { title: "Estúdio", photo: photos[7], ar: "4 / 3" },
-    { title: "Apresentação Fábrica", photo: photos[11], ar: "3 / 4" },
-    { title: "Praia", photo: photos[10], ar: "4 / 5" },
-  ].map(item => ({ ...item.photo, title: item.title, description: "Fotografia · " + item.title, ar: item.ar }));
-  // Fotos avulsas do mural e da nuvem: as mesmas imagens provisórias, nomeadas pelos projetos.
-  const photoLoose = photos.map((photo, index) => {
-    const project = photoProjects[index % photoProjects.length];
-    return { ...photo, title: project.title, description: "Fotografia · " + project.title };
-  });
   const categoryIcons = { People: Users, Objects: Shapes, Places: MapPin };
   const features = [
     { title: "Ritmo que segura a atenção.", description: "Cortes no tempo certo, gancho nos primeiros segundos e legendas dinâmicas no ritmo da fala.", icon: Focus },
@@ -1048,7 +1035,7 @@ export function DaytakeLandingPage({ images, film }: { images: Readonly<Record<s
       <header className="daytake-header daytake-wrap">
         <a className="daytake-logo" href="#top"><Aperture aria-hidden="true" />hadgrafia</a>
         <nav aria-label="Navegação principal">
-          <a href="#about">Como trabalho</a><a href="#library">Trabalhos</a><a href="#portraits">Formatos</a>
+          <a href="#about">Como trabalho</a><a href="#library">Trabalhos</a><a href="#portraits" onClick={() => setWorkTab("videos")}>Formatos</a>
         </nav>
         <a className="daytake-header-cta" href="https://wa.me/5511989135902" target="_blank" rel="noreferrer">Fale comigo</a>
       </header>
@@ -1113,11 +1100,12 @@ export function DaytakeLandingPage({ images, film }: { images: Readonly<Record<s
           <div className="daytake-gallery-footer daytake-wrap"><span>Clique em um trabalho para ver de perto.</span>{motionControl}</div>
           </div>
           <div className="daytake-tab-panel daytake-wrap" role="tabpanel" id="painel-fotografia" aria-labelledby="tab-fotografia" hidden={workTab !== "fotografia"}>
-            {workTab === "fotografia" && <FotografiaPainel projetos={photoProjects} fotos={photoLoose} aoAbrir={foto => setSelected(foto as Photo)} />}
+            {workTab === "fotografia" && <FotografiaPainel projetos={projetosFoto} aoAbrir={foto => setSelected(foto as unknown as Photo)} />}
           </div>
         </section>
 
-        <section className="daytake-editorial daytake-wrap" aria-labelledby="daytake-editorial-title">
+        {/* As duas seções a seguir falam de vídeo: somem enquanto a aba Fotografia está aberta. */}
+        <section className="daytake-editorial daytake-wrap" aria-labelledby="daytake-editorial-title" hidden={workTab === "fotografia"}>
           <figure className="daytake-editorial-figure">
             <div className="daytake-editorial-stage">
               <div className="daytake-editorial-media">
@@ -1169,7 +1157,7 @@ export function DaytakeLandingPage({ images, film }: { images: Readonly<Record<s
           </div>
         </section>
 
-        <section className="daytake-people" id="portraits" aria-labelledby="daytake-people-title">
+        <section className="daytake-people" id="portraits" aria-labelledby="daytake-people-title" hidden={workTab === "fotografia"}>
           <div className="daytake-wrap">
             <h2 id="daytake-people-title">Um ritmo para<br />cada <span>formato.</span></h2>
             <p>Cada tipo de vídeo pede um jeito de editar.</p>
@@ -1199,7 +1187,7 @@ export function DaytakeLandingPage({ images, film }: { images: Readonly<Record<s
       </main>
       <footer className="daytake-footer daytake-wrap">
         <div><a className="daytake-logo" href="#top"><Aperture aria-hidden="true" />hadgrafia</a><p>Giovanna Hadama · Edição de vídeo e fotografia.</p></div>
-        <nav aria-label="Navegação do rodapé"><a href="#about">Como trabalho</a><a href="#library">Trabalhos</a><a href="#portraits">Formatos</a></nav>
+        <nav aria-label="Navegação do rodapé"><a href="#about">Como trabalho</a><a href="#library">Trabalhos</a><a href="#portraits" onClick={() => setWorkTab("videos")}>Formatos</a></nav>
         <small className="daytake-demo-note">hadgrafia.profissional@gmail.com · WhatsApp (11) 98913-5902 · behance.net/hadgrafia</small>
       </footer>
       {selected && <PreviewDialog label={selected.title} onClose={() => setSelected(null)}>

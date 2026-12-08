@@ -1,4 +1,4 @@
-import { useRef, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -6,14 +6,7 @@ import { ArrowRight, ArrowUpRight } from "lucide-react";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
-/** Foto exibida na aba de fotografia; o formato é o mesmo usado pela janela de visualização. */
-export type FotoProjeto = {
-  title: string;
-  description: string;
-  src: string;
-  width: number;
-  height: number;
-};
+import type { Fotografia, ProjetoFoto } from "@/dados/fotografias";
 
 // Posições das fotos flutuantes, em porcentagem do mural. Ficam só nas faixas de cima e de baixo,
 // para nunca cobrir a frase central.
@@ -76,7 +69,26 @@ const estilos = `
 .foto-mural-centro .foto-destaque-info { left: 12px; right: 12px; bottom: 12px; }
 .foto-mural-centro .foto-destaque-info strong { font-size: 1.4rem; }
 
-/* 4. Fotos flutuantes em volta da frase */
+/* 4. Galeria completa, com filtro por projeto */
+.foto-galeria-topo { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 18px 40px; margin-bottom: 24px; scroll-margin-top: 24px; }
+.foto-filtros { display: flex; flex-wrap: wrap; gap: 6px; }
+.foto-filtro {
+  min-height: 40px; padding: 0 16px; border-radius: 99px; border: 1px solid var(--vidro-borda);
+  background: var(--vidro); color: #cfcfca; font-size: .74rem; font-weight: 500; transition: background .25s, color .25s;
+}
+.foto-filtro:hover { color: var(--ink); background: rgb(255 255 255 / .08); }
+.foto-filtro[aria-pressed="true"] { background: var(--ink); color: #0a0a0a; border-color: var(--ink); }
+.foto-grade { columns: 4; column-gap: 14px; }
+.foto-grade-item {
+  display: block; width: 100%; margin: 0 0 14px; padding: 0; border: 0; border-radius: 16px; overflow: hidden;
+  break-inside: avoid; background: #101010; box-shadow: 0 0 0 1px rgb(255 255 255 / .08);
+  animation: foto-entra .6s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(min(var(--i), 12) * 45ms);
+}
+.foto-grade-item img { width: 100%; height: auto; transition: scale .5s cubic-bezier(.2, .7, .2, 1); }
+.foto-grade-item:is(:hover, :focus-visible) img { scale: 1.04; }
+@keyframes foto-entra { from { opacity: 0; translate: 0 22px; } to { opacity: 1; translate: 0 0; } }
+
+/* 5. Fotos flutuantes em volta da frase */
 .foto-flutua { position: relative; height: clamp(560px, 52vw, 680px); }
 .foto-flutua-item { position: absolute; left: calc(var(--x) * 1% - var(--x) / 100 * var(--t)); top: calc(var(--y) * 1% - var(--y) / 100 * var(--t)); width: var(--t); aspect-ratio: 1; padding: 0; border: 0; border-radius: 18px; overflow: hidden; background: #101010; box-shadow: 0 0 0 1px rgb(255 255 255 / .1); }
 .foto-flutua-item img { width: 100%; height: 100%; object-fit: cover; }
@@ -98,28 +110,50 @@ const estilos = `
   .foto-mural-extra { display: none; }
   .foto-flutua { height: 560px; }
   .foto-flutua { --escala: .95; }
+  .foto-grade { columns: 2; column-gap: 10px; }
+  .foto-grade-item { margin-bottom: 10px; border-radius: 12px; }
+  .foto-filtro { min-height: 38px; padding: 0 13px; }
   .foto-leque-mesa { --carta: 92px; }
   .foto-flutua-item:nth-child(even) { display: none; }
   .foto-flutua-texto { inset: 35% 0 35%; }
 }
 @media (prefers-reduced-motion: reduce) {
   .foto-carta, .foto-mural-item img { transition: none; }
+  .foto-grade-item { animation: none; }
 }
 `;
 
-/** Aba de fotografia: leque de capas, destaque que se expande, mural e fotos flutuantes. */
-export function FotografiaPainel({ projetos, fotos, aoAbrir }: {
-  projetos: FotoProjeto[];
-  fotos: FotoProjeto[];
-  aoAbrir: (foto: FotoProjeto) => void;
+// Capa de cada projeto no leque (posição da foto dentro do projeto); as demais usam a primeira.
+const capas: Record<string, number> = { kopa: 3, nras: 3, estudio: 1, editorial: 3 };
+
+/** Aba de fotografia: leque de capas, destaque, mural, galeria completa e fotos flutuantes. */
+export function FotografiaPainel({ projetos, aoAbrir }: {
+  projetos: ProjetoFoto[];
+  aoAbrir: (foto: Fotografia) => void;
 }) {
   const raiz = useRef<HTMLDivElement>(null);
-  const meio = (projetos.length - 1) / 2;
-  const destaque = projetos[projetos.length - 1];
-  const centro = projetos[0];
+  const [filtro, setFiltro] = useState("todos");
+  const fotos = projetos.flatMap(projeto => projeto.fotos);
+  const capasLeque = projetos.map(projeto => projeto.fotos[capas[projeto.slug] ?? 0] ?? projeto.fotos[0]);
+  const meio = (capasLeque.length - 1) / 2;
+  const editorial = projetos.find(projeto => projeto.slug === "editorial")?.fotos ?? fotos;
+  const destaque = editorial[36] ?? fotos[0];
+  const centro = projetos.find(projeto => projeto.slug === "nras")?.fotos[2] ?? fotos[1];
   // 6 colunas x 4 linhas com o centro ocupando 2 x 2: sobram 20 casas pequenas.
-  const mural = Array.from({ length: 20 }, (_, i) => fotos[(i * 5 + 3) % fotos.length]);
-  const nuvem = flutuantes.map((pos, i) => ({ ...pos, foto: fotos[(i * 7 + 2) % fotos.length] }));
+  // Fotos espalhadas por todos os projetos, em passos regulares.
+  const espalha = (quantas: number, desvio: number) =>
+    Array.from({ length: quantas }, (_, i) => fotos[Math.floor((i * fotos.length) / quantas + desvio) % fotos.length]);
+  const mural = espalha(20, 1);
+  const nuvem = flutuantes.map((pos, i) => ({ ...pos, foto: espalha(flutuantes.length, 3)[i] }));
+  const galeria = filtro === "todos" ? fotos : projetos.find(projeto => projeto.slug === filtro)?.fotos ?? [];
+
+  // A galeria muda de altura com o filtro; as animações abaixo dela recalculam as posições.
+  useEffect(() => { ScrollTrigger.refresh(); }, [filtro]);
+
+  function abreProjeto(slug: string) {
+    setFiltro(slug);
+    raiz.current?.querySelector(".foto-galeria-topo")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
 
   useGSAP(() => {
     const seletor = gsap.utils.selector(raiz);
@@ -185,13 +219,13 @@ export function FotografiaPainel({ projetos, fotos, aoAbrir }: {
 
       <div className="foto-leque">
         <h3>Cada ensaio,<br /><span>uma história.</span></h3>
-        <p>Projetos fotográficos com luz, cor e composição pensadas para cada proposta.</p>
+        <p>Fotografias tiradas e editadas por mim. Toque em um projeto para ver todas as fotos dele.</p>
         <div className="foto-leque-mesa">
-          {projetos.map((projeto, i) =>
-            <div className="foto-carta-pos" key={projeto.title} style={{ zIndex: 10 - Math.round(Math.abs(i - meio)) }}>
-              <button type="button" className="foto-carta" aria-label={"Ver " + projeto.title} onClick={() => aoAbrir(projeto)}>
-                <img src={projeto.src} alt={projeto.description} width={projeto.width} height={projeto.height} loading="lazy" />
-                <span className="foto-carta-nome foto-vidro">{projeto.title}</span>
+          {capasLeque.map((capa, i) =>
+            <div className="foto-carta-pos" key={capa.projeto} style={{ zIndex: 10 - Math.round(Math.abs(i - meio)) }}>
+              <button type="button" className="foto-carta" aria-label={"Ver as fotos do projeto " + capa.title} onClick={() => abreProjeto(capa.projeto)}>
+                <img src={capa.mini} alt={"Capa do projeto " + capa.title} width={capa.width} height={capa.height} loading="lazy" />
+                <span className="foto-carta-nome foto-vidro">{capa.title}</span>
               </button>
             </div>)}
         </div>
@@ -222,7 +256,25 @@ export function FotografiaPainel({ projetos, fotos, aoAbrir }: {
           {mural.map((foto, i) =>
             <button type="button" className={"foto-mural-item" + (i >= 12 ? " foto-mural-extra" : "")} key={i}
               aria-label={"Ver " + foto.title} onClick={() => aoAbrir(foto)}>
-              <img src={foto.src} alt={foto.description} loading="lazy" />
+              <img src={foto.mini} alt={foto.description} loading="lazy" />
+            </button>)}
+        </div>
+      </div>
+
+      <div className="foto-galeria">
+        <div className="foto-galeria-topo">
+          <h3>Todas as<br /><span>fotografias.</span></h3>
+          <div className="foto-filtros" role="group" aria-label="Filtrar por projeto">
+            {[{ slug: "todos", nome: "Todos" }, ...projetos].map(projeto =>
+              <button type="button" className="foto-filtro" key={projeto.slug} aria-pressed={filtro === projeto.slug}
+                onClick={() => setFiltro(projeto.slug)}>{projeto.nome}</button>)}
+          </div>
+        </div>
+        <div className="foto-grade" key={filtro}>
+          {galeria.map((foto, i) =>
+            <button type="button" className="foto-grade-item" key={foto.src} style={{ "--i": i } as CSSProperties}
+              aria-label={"Ampliar: " + foto.description} onClick={() => aoAbrir(foto)}>
+              <img src={foto.mini} alt={foto.description} width={foto.width} height={foto.height} loading="lazy" />
             </button>)}
         </div>
       </div>
@@ -232,7 +284,7 @@ export function FotografiaPainel({ projetos, fotos, aoAbrir }: {
           <button type="button" className="foto-flutua-item" key={i} aria-label={"Ver " + item.foto.title}
             style={{ "--t": "calc(" + item.t + "px * var(--escala))", "--x": item.x, "--y": item.y } as CSSProperties}
             onClick={() => aoAbrir(item.foto)}>
-            <img src={item.foto.src} alt="" loading="lazy" />
+            <img src={item.foto.mini} alt="" loading="lazy" />
           </button>)}
         <div className="foto-flutua-texto">
           <h3>Vamos criar<br />o seu <span>projeto?</span></h3>
