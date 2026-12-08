@@ -29,7 +29,7 @@ for (const v of VIDEOS) {
     "-vf", "scale='if(gt(iw,ih),960,640)':-2", "-q:v", "4", join(raiz, `assets/capas/${v.id}.jpg`)]);
 }
 
-// 2) Empacota o JavaScript (GSAP, Lenis e Three.js entram no mesmo arquivo)
+// 2) Empacota o JavaScript (GSAP e Lenis entram no mesmo arquivo)
 await build({
   entryPoints: [join(raiz, "js/main.js")],
   outfile: join(raiz, "dist/app.js"),
