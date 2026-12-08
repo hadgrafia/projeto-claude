@@ -13,6 +13,7 @@ import { MotionPathPlugin } from "gsap/MotionPathPlugin";
 import { useGSAP } from "@gsap/react";
 import { X } from "lucide-react";
 import "@/fontes.css";
+import { ViradaPagina } from "@/components/ui/virada-pagina";
 import "@fontsource/instrument-serif/latin-400.css";
 import "@fontsource/instrument-serif/latin-400-italic.css";
 
@@ -298,25 +299,30 @@ body { background: var(--outer); overflow-x: clip; }
 .daytake-library { position: relative; padding: 30px 0 20px; overflow: clip; background: var(--page); }
 .daytake-library-heading { text-align: center; margin-bottom: 28px; }
 .daytake-library-heading p { margin: 14px 0 0; font-size: .91rem; color: var(--muted); }
-.daytake-gallery { --gallery-gap: 18px; --gallery-card: clamp(190px, 20vw, 270px); padding: 20px 0; overflow: clip; }
-.daytake-gallery-tilt { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; rotate: 2deg; margin-inline: -30px; }
+.daytake-gallery { --gallery-gap: 16px; --alto: clamp(250px, 25vw, 360px); padding: 20px 0; overflow: clip; }
+.daytake-gallery-tilt { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
 .daytake-gallery-lane { display: flex; overflow-x: auto; overflow-y: hidden; overflow-anchor: none; scrollbar-width: none; padding: 8px 0; overscroll-behavior-x: contain; touch-action: pan-x pan-y; }
 .daytake-gallery-lane::-webkit-scrollbar { display: none; }
-.daytake-gallery-group { display: flex; flex: none; gap: var(--gallery-gap); padding-right: var(--gallery-gap); }
-.daytake-photo-arrival { flex: 0 0 var(--gallery-card); width: var(--gallery-card); }
+.daytake-gallery-group { display: flex; flex: none; align-items: center; gap: var(--gallery-gap); padding-right: var(--gallery-gap); }
+/* Ritmo da referência: telas médias e estreitas intercaladas com uma tela grande a cada quatro. */
+.daytake-photo-arrival { --h: calc(var(--alto) * .78); flex: none; height: var(--h); width: calc(var(--h) * 9 / 16); }
+.daytake-photo-arrival.tamanho-grande { --h: var(--alto); }
+.daytake-photo-arrival.tamanho-estreito { width: calc(var(--h) * .4); }
 .daytake-photo {
-  width: 100%; aspect-ratio: 1.55; position: relative; padding: 0;
+  width: 100%; height: 100%; position: relative; padding: 0;
   display: block; border: 0; border-radius: 13px; background: var(--surface); overflow: hidden;
 }
 .daytake-photo > img { width: 100%; height: 100%; object-fit: cover; object-position: center 35%; filter: grayscale(1) contrast(1.08); transition: scale .45s, filter .45s; }
 .daytake-photo:is(:hover, :focus-visible) > img { scale: 1.035; filter: none; }
+.daytake-photo::after { content: ""; position: absolute; inset: 45% 0 0; background: linear-gradient(180deg, transparent, rgb(0 0 0 / .62)); pointer-events: none; }
 .daytake-photo-badge { position: absolute; display: grid; place-items: center; border-radius: 50%; }
 .daytake-category-badge { top: 12px; left: 12px; width: 27px; height: 27px; color: #0d0d0d; background: #f6f6f4; }
 .daytake-category-badge svg { width: 13px; height: 13px; }
 .daytake-play-badge { bottom: 12px; right: 12px; width: 35px; height: 35px; background: var(--sage); color: #0d0d0d; }
 .daytake-play-badge svg { width: 13px; height: 13px; margin-left: 2px; }
-.daytake-photo-caption { position: absolute; left: 14px; bottom: 13px; max-width: 70%; color: #f6f6f4; font-size: .72rem; font-weight: 700; opacity: 0; text-shadow: 0 2px 5px rgb(0 0 0 / .7); }
-.daytake-photo:hover .daytake-photo-caption, .daytake-photo:focus-visible .daytake-photo-caption { opacity: 1; }
+.daytake-photo-caption { position: absolute; z-index: 1; left: 14px; right: 54px; bottom: 15px; color: #f6f6f4; font-family: "Instrument Serif", serif; font-size: clamp(1rem, 1.35vw, 1.3rem); line-height: 1.05; text-align: left; text-shadow: 0 2px 8px rgb(0 0 0 / .5); }
+.tamanho-estreito .daytake-photo-caption, .tamanho-estreito .daytake-play-badge { display: none; }
+.daytake-play-badge { z-index: 1; }
 .daytake-gallery-footer { display: flex; align-items: center; justify-content: space-between; color: var(--muted); font-size: .68rem; margin-top: 12px; }
 .daytake-motion-toggle { display: inline-flex; align-items: center; gap: 7px; min-width: 64px; min-height: 44px; border: 0; background: transparent; color: var(--muted); font-size: .68rem; }
 .daytake-motion-toggle:hover { color: var(--blue); }
@@ -429,6 +435,13 @@ body { background: var(--outer); overflow-x: clip; }
 .daytake-demo-note { flex-basis: 100%; font-size: .6rem; line-height: 1.7; color: var(--muted); }
 .daytake .preview-dialog { width: min(760px, calc(100% - 28px)); border-radius: 16px; }
 .daytake-dialog-photo { width: 100%; height: min(65vh, 570px); object-fit: contain; background: var(--surface); }
+.daytake .preview-dialog:has(.daytake-dialog-tela) { position: fixed; inset: 0; margin: auto; height: fit-content; width: fit-content; max-width: calc(100% - 28px); }
+.daytake-dialog-tela { position: relative; height: min(76vh, 700px); aspect-ratio: 9 / 16; max-width: calc(100vw - 28px); margin: 0 auto; border-radius: 16px; overflow: hidden; background: #000; }
+.daytake-dialog-tela > img { width: 100%; height: 100%; object-fit: cover; }
+.daytake-dialog-tela > span { position: absolute; inset: 0; margin: auto; width: 64px; height: 64px; display: grid; place-items: center; border-radius: 50%; color: #0a0a0a; background: rgb(255 255 255 / .9); }
+.daytake-dialog-tela > span svg { width: 22px; height: 22px; margin-left: 3px; }
+.daytake .preview-dialog:has(.daytake-dialog-tela) .daytake-dialog-info { max-width: min(76vh * 9 / 16, 394px); margin-inline: auto; }
+.virada-pagina { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 90; pointer-events: none; visibility: hidden; }
 .daytake-dialog-info { display: flex; justify-content: space-between; align-items: center; gap: 18px; padding: 22px; }
 .daytake-dialog-info h2 { font-size: 1.35rem; }
 .daytake-dialog-info p { margin: 9px 0 0; color: var(--muted); font-size: .8rem; line-height: 1.6; }
@@ -500,7 +513,8 @@ body { background: var(--outer); overflow-x: clip; }
 .daytake-feature-icon { color: var(--sage); border: 1px solid var(--vidro-borda); box-shadow: 0 0 24px rgb(150 200 140 / .12); }
 .daytake .daytake-feature h2 { font-weight: 500; }
 
-.daytake-photo { border-radius: 18px; border: 1px solid rgb(255 255 255 / .08); background: #101010; }
+.daytake-photo { border-radius: 22px; border: 1px solid rgb(255 255 255 / .1); background: #101010; transition: translate .4s; }
+.daytake-photo:is(:hover, :focus-visible) { translate: 0 -6px; }
 .daytake-photo > img { filter: none; }
 .daytake-photo:is(:hover, :focus-visible) > img { filter: none; }
 .daytake-category-badge, .daytake-play-badge {
@@ -615,9 +629,12 @@ body { background: var(--outer); overflow-x: clip; }
   .daytake-library-heading { margin-bottom: 22px; }
   .daytake-library-heading h2 { font-size: clamp(1.9rem, 7.8vw, 2.6rem); }
   .daytake-library-heading p { font-size: .76rem; margin-top: 12px; }
-  .daytake-gallery { --gallery-gap: 12px; --gallery-card: clamp(166px, 48vw, 245px); padding: 17px 0; }
-  .daytake-gallery-tilt { gap: 5px; }
-  .daytake-photo { border-radius: 11px; }
+  .daytake-gallery { --gallery-gap: 10px; --alto: clamp(230px, 64vw, 300px); padding: 17px 0; }
+  .daytake-gallery-tilt { gap: 12px; }
+  .daytake-gallery-lane:nth-child(3) { display: none; }
+  .daytake-photo { border-radius: 16px; }
+  .daytake-photo-caption { left: 10px; right: 44px; bottom: 11px; font-size: .84rem; }
+  .daytake-photo-arrival:not(.tamanho-grande) .daytake-photo-caption { right: 10px; bottom: 44px; }
   .daytake-category-badge { width: 23px; height: 23px; top: 8px; left: 8px; }
   .daytake-category-badge svg { width: 11px; height: 11px; }
   .daytake-play-badge { width: 29px; height: 29px; bottom: 8px; right: 8px; }
@@ -717,6 +734,7 @@ export function DaytakeLandingPage({ images, film }: { images: Readonly<Record<s
   const galleryRows = [
     [photos[0], photos[2], photos[4], photos[7], photos[9], photos[5]],
     [photos[12], photos[8], photos[6], photos[3], photos[10], photos[11]],
+    [photos[1], photos[11], photos[5], photos[10], photos[0], photos[8], photos[3], photos[6]],
   ];
   const mosaic = [
     [photos[5], photos[7], photos[3], photos[1]],
@@ -929,7 +947,7 @@ export function DaytakeLandingPage({ images, film }: { images: Readonly<Record<s
     const media = gsap.matchMedia();
     media.add("(prefers-reduced-motion: no-preference)", () => {
       const tracks = gsap.utils.toArray<HTMLDivElement>(".daytake-gallery-lane", strip).map((lane, index) => ({
-        lane, group: lane.firstElementChild as HTMLElement, direction: index === 0 ? 1 : -1,
+        lane, group: lane.firstElementChild as HTMLElement, direction: index % 2 === 0 ? 1 : -1,
         period: 0, position: 0, rendered: 0, resumeAt: 0,
       }));
       const measure = () => {
@@ -982,9 +1000,10 @@ export function DaytakeLandingPage({ images, film }: { images: Readonly<Record<s
     </button>
   );
 
-  function photoCard(photo: Photo, copy = false) {
+  const ritmo = ["", "tamanho-estreito", "tamanho-grande", ""];
+  function photoCard(photo: Photo, copy = false, posicao = 0) {
     const Icon = categoryIcons[photo.category];
-    return <div className="daytake-photo-arrival" key={photo.id}>
+    return <div className={("daytake-photo-arrival " + ritmo[posicao % ritmo.length]).trim()} key={photo.id}>
       <button className="daytake-photo" type="button" tabIndex={copy ? -1 : undefined}
         onMouseDown={copy ? event => event.preventDefault() : undefined}
         aria-label={"Ver " + photo.title} onClick={() => setSelected(photo)}>
@@ -1052,7 +1071,7 @@ export function DaytakeLandingPage({ images, film }: { images: Readonly<Record<s
                 {[0, 1, 2].map(copy => <div key={copy}
                   className={"daytake-gallery-group" + (copy ? " daytake-gallery-copy" : "")}
                   aria-hidden={copy ? "true" : undefined}>
-                  {row.map(photo => photoCard(photo, !!copy))}
+                  {row.map((photo, posicao) => photoCard(photo, !!copy, posicao))}
                 </div>)}
               </div>)}
             </div>
@@ -1146,10 +1165,14 @@ export function DaytakeLandingPage({ images, film }: { images: Readonly<Record<s
         <small className="daytake-demo-note">hadgrafia.profissional@gmail.com · WhatsApp (11) 98913-5902 · behance.net/hadgrafia</small>
       </footer>
       {selected && <PreviewDialog label={selected.title} onClose={() => setSelected(null)}>
-        <img className="daytake-dialog-photo" src={selected.src} alt={selected.description} width={selected.width} height={selected.height} />
+        <div className="daytake-dialog-tela">
+          <img src={selected.src} alt={selected.description} width={selected.width} height={selected.height} />
+          <span aria-hidden="true"><Play fill="currentColor" /></span>
+        </div>
         <div className="daytake-dialog-info"><div><h2>{selected.title}</h2><p>{selected.description}</p></div>
           <a className="preview-icon-button" href={selected.src} download aria-label={"Baixar " + selected.title}><Download aria-hidden="true" /></a></div>
       </PreviewDialog>}
+      <ViradaPagina raiz={root} />
       {showFilm && <PreviewDialog label="Showreel" onClose={() => setShowFilm(false)}>
         <video className="daytake-studio-film" src={film} poster={editorial.src} controls autoPlay muted playsInline />
         <div className="daytake-dialog-info"><div><h2>Showreel</h2><p>Trechos de trabalhos editados por mim.</p></div></div>
