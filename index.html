@@ -4,10 +4,9 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Audiovisual Portfólio — Giovanna Hadama</title>
-  <meta name="description" content="Portfólio de Giovanna Hadama, editora de vídeo: edição, color, motion graphics e edição de fotografia." />
+  <meta name="description" content="Portfólio de Giovanna Hadama, editora de vídeo: edição, color, motion graphics e fotografia." />
   <meta name="theme-color" content="#080808" />
   <meta property="og:title" content="Audiovisual Portfólio — Giovanna Hadama" />
-  <link rel="preconnect" href="https://www.instagram.com" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body class="carregando">
@@ -25,100 +24,132 @@
   <header class="nav">
     <a class="nav__logo" href="#topo">giovanna <em>hadama</em></a>
     <nav class="nav__links" aria-label="Seções">
-      <a href="#trabalhos" class="ativo">Trabalhos</a>
+      <a href="#trabalhos">Trabalhos</a>
       <a href="#sobre">Sobre</a>
-      <a href="#fotografia">Fotografia</a>
+      <a href="#fotografia" data-so-com-fotos>Fotografia</a>
       <a href="#servicos">Serviços</a>
     </nav>
-    <a class="btn btn--branco btn--peq" href="#contato">Contato</a>
+    <a class="btn-seta btn-seta--branco btn-seta--peq" href="#contato"><span>Contato</span><i>→</i></a>
   </header>
 
   <main id="topo">
 
-    <!-- PALCO: título + carrossel de vídeos em arco + informações do vídeo -->
-    <section class="palco" id="trabalhos">
-      <div class="palco__brilho" aria-hidden="true"></div>
-      <span class="brilhinho" style="left:18%;top:22%" aria-hidden="true">+</span>
-      <span class="brilhinho" style="left:80%;top:17%" aria-hidden="true">+</span>
-      <span class="brilhinho" style="left:70%;top:34%" aria-hidden="true">+</span>
-      <span class="brilhinho" style="left:28%;top:40%" aria-hidden="true">+</span>
-
-      <div class="palco__topo">
-        <span class="pilula">Editora de vídeo</span>
-        <h1 class="palco__titulo">
-          <span class="linha"><span class="palavra">Audiovisual</span> <em class="palavra">portfólio</em></span>
-        </h1>
-        <p class="palco__sub">Edição de vídeo com ritmo, cor e motion para Reels, séries, podcasts e vídeos institucionais.</p>
+    <!-- ABERTURA: vídeo de fundo com trechos dos trabalhos + título gigante -->
+    <section class="heroi">
+      <div class="heroi__fundo" aria-hidden="true">
+        <video data-video-abertura muted loop playsinline autoplay preload="auto"></video>
       </div>
-
-      <div class="palco__meio">
-        <div class="palco__ao-vivo"><i></i><span>Trabalhos (<span data-total>14</span>)</span><small>Edição · Color · Motion</small></div>
-        <button class="seta seta--ant" data-ant aria-label="Vídeo anterior">‹</button>
-        <div class="carrossel" data-cursor="Arraste">
-          <div class="carrossel__trilho"></div>
+      <div class="heroi__topo">
+        <span class="disponivel"><i></i> Disponível para novos projetos</span>
+        <span class="heroi__data" data-hoje></span>
+      </div>
+      <h1 class="heroi__titulo" data-caber>
+        <span class="heroi__linha"><span data-palavras>Audiovisual</span></span>
+        <span class="heroi__linha heroi__linha--2"><i class="heroi__marca" aria-hidden="true">✦</i><span data-palavras>Portfólio</span></span>
+      </h1>
+      <div class="heroi__base">
+        <p class="heroi__frase" data-palavras>Edito vídeos que fazem as pessoas pararem de rolar o feed.</p>
+        <div class="heroi__acoes">
+          <a class="btn-seta" href="#trabalhos"><span>Ver trabalhos</span><i>→</i></a>
+          <a class="btn-seta btn-seta--branco" data-link-wa target="_blank" rel="noopener"><span>Fale comigo</span><i>↗</i></a>
         </div>
-        <button class="seta seta--prox" data-prox aria-label="Próximo vídeo">›</button>
+      </div>
+      <div class="heroi__cards">
+        <div class="vidro heroi__mini">
+          <video data-video-abertura muted loop playsinline autoplay preload="auto" aria-hidden="true"></video>
+          <div><b>Edição · Color · Motion</b><span>Reels, séries, podcasts e vídeos institucionais</span></div>
+        </div>
+        <div class="heroi__capas" data-capas-heroi></div>
+      </div>
+      <a class="heroi__rolar" href="#trabalhos" aria-label="Rolar para os trabalhos"><span></span></a>
+    </section>
+
+    <!-- TRABALHOS: carrossel 3D em cilindro -->
+    <section class="trabalhos" id="trabalhos">
+      <div class="cab">
+        <span class="rotulo">/ Trabalhos em destaque</span>
+        <h2 class="titulo" data-caber><span data-palavras>Vídeos que</span><br /><b class="seta-titulo">→</b> <span data-palavras>eu editei</span></h2>
+        <p class="cab__txt" data-preencher>Arraste, use as setas ou role a página para passar os vídeos. Toque no vídeo da frente para assistir no formato original.</p>
       </div>
 
-      <div class="palco__info">
-        <div class="contador"><span data-atual>01</span> / <span data-total>14</span></div>
-        <h2 class="info__titulo" data-titulo></h2>
-        <ul class="info__funcoes" data-funcoes></ul>
-        <p class="info__notas" data-notas></p>
-        <button class="assistir" data-assistir><span>▶</span> Assistir</button>
+      <div class="trabalhos__palco">
+      <div class="cilindro" data-cursor="Arraste">
+        <div class="cilindro__palco"><div class="cilindro__trilho"></div></div>
       </div>
 
-      <div class="palco__controles">
-        <div class="filtros" role="toolbar" aria-label="Filtrar por função"></div>
-        <label class="auto"><input type="checkbox" data-auto /> Passar sozinho</label>
+      <div class="trabalhos__info">
+        <button class="seta" data-ant aria-label="Vídeo anterior">←</button>
+        <div class="trabalhos__texto">
+          <h3 class="info__titulo" data-titulo></h3>
+          <ul class="info__funcoes" data-funcoes></ul>
+        </div>
+        <button class="seta" data-prox aria-label="Próximo vídeo">→</button>
+      </div>
+      <div class="trabalhos__acoes">
+        <button class="btn-seta btn-seta--branco" data-assistir><span>Assistir</span><i>▶</i></button>
+        <div class="progresso" aria-hidden="true"><i data-progresso></i></div>
+      </div>
       </div>
     </section>
 
     <!-- Faixa -->
     <div class="faixa" aria-hidden="true">
       <div class="faixa__trilho">
-        <span>Edição de vídeo</span><i>✦</i><span>Color grading</span><i>✦</i><span>Motion graphics</span><i>✦</i><span>Edição de fotografia</span><i>✦</i>
-        <span>Edição de vídeo</span><i>✦</i><span>Color grading</span><i>✦</i><span>Motion graphics</span><i>✦</i><span>Edição de fotografia</span><i>✦</i>
+        <span>Edição de vídeo</span><i>✦</i><span>Color grading</span><i>✦</i><span>Motion graphics</span><i>✦</i><span>Fotografia</span><i>✦</i>
+        <span>Edição de vídeo</span><i>✦</i><span>Color grading</span><i>✦</i><span>Motion graphics</span><i>✦</i><span>Fotografia</span><i>✦</i>
       </div>
     </div>
 
     <!-- SOBRE -->
     <section class="sobre" id="sobre">
-      <span class="pilula">Sobre</span>
-      <h2 class="titulo-secao">Edição é o <em>meu foco</em></h2>
+      <div class="sobre__cab">
+        <span class="rotulo">/ Sobre</span>
+        <span class="rotulo">Editora de vídeo</span>
+      </div>
       <div class="sobre__grid">
+        <h2 class="titulo" data-caber><span data-palavras>Edição é</span><br /><b class="seta-titulo">→</b> <span data-palavras>o meu foco</span></h2>
         <div class="sobre__texto" data-bio></div>
-        <div>
-          <div class="numeros" data-numeros></div>
-          <div class="ferramentas">
-            <span class="ferramentas__rot">Ferramentas</span>
-            <ul data-ferramentas></ul>
-          </div>
+      </div>
+      <ul class="ferramentas" data-ferramentas></ul>
+    </section>
+
+    <!-- SHOWREEL: o vídeo cresce até ocupar a tela ao rolar -->
+    <section class="reel" aria-label="Showreel">
+      <div class="reel__caixa">
+        <video data-video-abertura muted loop playsinline autoplay preload="none"></video>
+        <div class="reel__txt">
+          <span class="pilula">Showreel</span>
+          <p>Trechos de trabalhos editados por mim</p>
         </div>
       </div>
     </section>
 
-    <!-- FOTOGRAFIA -->
-    <section class="fotografia" id="fotografia">
-      <span class="pilula">Fotografia</span>
-      <h2 class="titulo-secao">Fotos que eu <em>edito</em></h2>
-      <p class="fotografia__sub">Além do vídeo, também fotografo e edito imagens: tratamento, cor e retoque.</p>
+    <!-- FOTOGRAFIA (aparece quando houver fotos no data.js) -->
+    <section class="fotografia" id="fotografia" data-so-com-fotos>
+      <div class="cab">
+        <span class="rotulo">/ Fotografia</span>
+        <h2 class="titulo" data-caber><span data-palavras>Fotos que</span><br /><b class="seta-titulo">→</b> <span data-palavras>eu edito</span></h2>
+      </div>
       <div class="fotografia__grade" data-fotos></div>
-      <a class="btn btn--branco fotografia__behance" data-link-behance target="_blank" rel="noopener">Ver portfólio completo no Behance ↗</a>
     </section>
 
     <!-- SERVIÇOS -->
     <section class="servicos" id="servicos">
-      <span class="pilula">Serviços</span>
-      <h2 class="titulo-secao">O que eu <em>faço</em></h2>
-      <ol class="servicos__lista" data-servicos></ol>
+      <div class="cab cab--lado">
+        <div>
+          <span class="rotulo">/ Serviços</span>
+          <h2 class="titulo" data-caber><span data-palavras>O que</span><br /><b class="seta-titulo">→</b> <span data-palavras>eu faço</span></h2>
+        </div>
+        <p class="cab__txt" data-preencher>O foco é a edição de vídeo. Color, motion e fotografia completam o acabamento de cada projeto.</p>
+      </div>
+      <div class="servicos__trilho" data-servicos></div>
     </section>
 
     <!-- PROCESSO -->
     <section class="processo">
-      <div class="processo__cab">
-        <span class="pilula">Processo</span>
-        <h2 class="titulo-secao">Do briefing <em>à entrega</em></h2>
+      <div class="cab">
+        <span class="rotulo">/ Processo</span>
+        <h2 class="titulo" data-caber><span data-palavras>Do briefing</span><br /><b class="seta-titulo">→</b> <span data-palavras>à entrega</span></h2>
       </div>
       <div class="processo__trilho">
         <article class="etapa"><span>01</span><h4 data-caber>Briefing</h4><p>Entendo o objetivo, o público e a referência estética do vídeo.</p></article>
@@ -131,38 +162,48 @@
 
     <!-- CONTATO -->
     <section class="contato" id="contato">
-      <div class="contato__cab">
-        <span class="pilula">Contato</span>
-        <p class="contato__pre">Vamos começar?</p>
-        <a class="contato__grande" data-link-wa target="_blank" rel="noopener" data-cursor="Chamar">
-          <span data-caber>Vamos criar</span>
-          <span data-caber><em>juntos</em></span>
-        </a>
-        <a class="contato__link" data-link-wa target="_blank" rel="noopener">Fale comigo <b>→</b></a>
+      <span class="rotulo">/ Contato</span>
+      <a class="contato__grande" data-caber data-link-wa target="_blank" rel="noopener" data-cursor="Chamar">
+        <span><span data-palavras>Vamos criar</span></span>
+        <span><b class="seta-titulo">→</b> <span data-palavras>juntos</span></span>
+      </a>
+      <div class="contato__acoes">
+        <a class="btn-seta btn-seta--branco" data-link-wa target="_blank" rel="noopener"><span>WhatsApp <small data-wa-texto></small></span><i>↗</i></a>
+        <a class="btn-seta" data-link-email><span data-email></span><i>→</i></a>
       </div>
 
-      <div class="rodape-cards">
-        <div class="vidro rodape-cards__marca">
-          <p class="nav__logo">giovanna <em>hadama</em></p>
-          <p class="rodape-cards__txt">Edição de vídeo e de fotografia para conteúdos que prendem a atenção.</p>
-          <nav class="rodape-cards__nav" aria-label="Atalhos">
-            <a href="#trabalhos" class="pilula">Trabalhos</a>
-            <a href="#sobre" class="pilula">Sobre</a>
-            <a href="#fotografia" class="pilula">Fotografia</a>
-            <a href="#servicos" class="pilula">Serviços</a>
-          </nav>
-          <p class="rodape-cards__copy">© <span data-ano></span> <span data-nome></span>. Todos os direitos reservados.</p>
-        </div>
-        <div class="vidro rodape-cards__contato">
-          <p class="rodape-cards__tit">Fale <em>comigo</em></p>
-          <a class="btn btn--branco" data-link-wa target="_blank" rel="noopener">WhatsApp <span data-wa-texto></span> ↗</a>
-          <a class="btn btn--linha" data-link-email><span data-email></span></a>
-          <a class="btn btn--linha" data-link-behance target="_blank" rel="noopener">Behance ↗</a>
-          <a class="btn btn--linha" data-link-insta target="_blank" rel="noopener">Instagram ↗</a>
-        </div>
+      <div class="rodape">
+        <p class="nav__logo">giovanna <em>hadama</em></p>
+        <nav class="rodape__nav" aria-label="Atalhos">
+          <a href="#trabalhos">Trabalhos</a>
+          <a href="#sobre">Sobre</a>
+          <a href="#servicos">Serviços</a>
+          <a data-link-behance target="_blank" rel="noopener">Behance ↗</a>
+          <a data-link-insta target="_blank" rel="noopener">Instagram ↗</a>
+        </nav>
+        <p class="rodape__copy">© <span data-ano></span> <span data-nome></span></p>
       </div>
     </section>
   </main>
+
+  <!-- Player: o vídeo abre no formato original, com as informações ao lado -->
+  <div class="player" role="dialog" aria-modal="true" aria-label="Vídeo" hidden>
+    <div class="player__fundo" data-fechar></div>
+    <div class="player__caixa">
+      <div class="player__midia" data-midia></div>
+      <aside class="player__info">
+        <span class="rotulo" data-p-contador></span>
+        <h3 data-p-titulo></h3>
+        <ul class="info__funcoes" data-p-funcoes></ul>
+        <p data-p-notas></p>
+        <div class="player__nav">
+          <button class="seta" data-p-ant aria-label="Vídeo anterior">←</button>
+          <button class="seta" data-p-prox aria-label="Próximo vídeo">→</button>
+        </div>
+      </aside>
+      <button class="player__fechar" data-fechar aria-label="Fechar vídeo">✕</button>
+    </div>
+  </div>
 
   <script src="dist/app.js"></script>
 </body>
