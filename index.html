@@ -3,207 +3,412 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Audiovisual Portfólio — Giovanna Hadama</title>
-  <meta name="description" content="Giovanna Hadama, editora de vídeo para redes sociais: Reels, TikTok, Shorts e stories com edição, color e motion." />
-  <meta name="theme-color" content="#080808" />
-  <meta property="og:title" content="Audiovisual Portfólio — Giovanna Hadama" />
+  <title>Hadgrafia — Giovanna Hadama · Edição de vídeo</title>
+  <meta name="description" content="Giovanna Hadama (Hadgrafia), editora de vídeo para redes sociais: Reels, TikTok, Shorts e stories com edição, color e motion. Fotografia e retoque." />
+  <meta name="theme-color" content="#050505" />
+  <meta property="og:title" content="Hadgrafia — Giovanna Hadama · Edição de vídeo" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body class="carregando">
 
-  <!-- Tela de carregamento -->
+  <!-- Carregamento -->
   <div class="loader" aria-hidden="true">
+    <div class="loader__linha mono"><span>/HADGRAFIA</span><span>PORTFÓLIO</span></div>
     <div class="loader__num" data-contagem>00</div>
-    <div class="loader__txt">carregando o <em>portfólio</em></div>
+    <div class="loader__barra"><i data-barra></i></div>
+    <div class="loader__linha mono"><span>Edição de vídeo · Fotografia</span><span data-contagem-tc>00:00:00:00</span></div>
   </div>
-
+  <div class="cortina" aria-hidden="true"><span class="mono" data-cortina-txt></span></div>
   <div class="grao" aria-hidden="true"></div>
   <div class="cursor" aria-hidden="true"><span class="cursor__txt"></span></div>
 
-  <!-- Menu -->
-  <header class="nav">
-    <a class="nav__logo" href="#topo">giovanna <em>hadama</em></a>
-    <nav class="nav__links" aria-label="Seções">
-      <a href="#trabalhos">Trabalhos</a>
-      <a href="#sobre">Sobre</a>
-      <a href="#servicos">Serviços</a>
-      <a href="#fotografia" data-abrir-fotos>Fotografia</a>
+  <!-- Topo -->
+  <header class="topo">
+    <a class="topo__logo" href="#inicio" data-ir="inicio" aria-label="Início"><b>HG</b><span>giovanna <em>hadama</em></span></a>
+    <nav class="menu" aria-label="Principal">
+      <span class="menu__indicador" aria-hidden="true"></span>
+      <a href="#inicio" data-ir="inicio">Início</a>
+      <a href="#edicao" data-ir="edicao">Edição de vídeo</a>
+      <a href="#fotografia" data-ir="fotografia">Fotografia</a>
+      <a href="#sobre" data-ir="sobre">Sobre</a>
     </nav>
-    <a class="btn btn--branco btn--peq" href="#contato">Contato</a>
+    <div class="topo__dir">
+      <span class="topo__status mono"><i class="pulso"></i>Disponível · <span data-relogio>--:--</span></span>
+      <button class="btn btn--branco btn--peq" data-orcamento data-cursor="Abrir">Iniciar projeto <span aria-hidden="true">→</span></button>
+    </div>
   </header>
 
-  <main id="topo">
-
-    <!-- ABERTURA: título + leque de celulares em 3D -->
+  <!-- ===================================================== INÍCIO -->
+  <main class="vista" data-vista="inicio">
     <section class="heroi">
-      <div class="heroi__brilho" aria-hidden="true"></div>
-      <div class="heroi__txt">
-        <span class="pilula">Editora de vídeo · Redes sociais</span>
-        <h1 class="heroi__titulo" data-palavras>Vídeos para <em>redes sociais</em> que prendem a atenção.</h1>
-        <p class="heroi__sub">Reels, TikTok, Shorts e stories com ritmo, legendas, cor e motion: do material bruto ao vídeo pronto para postar.</p>
-        <div class="heroi__botoes">
-          <a class="btn btn--branco" data-link-wa target="_blank" rel="noopener">Fale comigo ↗</a>
-          <a class="btn btn--linha" href="#trabalhos">Ver trabalhos</a>
-        </div>
+      <div class="heroi__fundo">
+        <video data-showreel muted loop playsinline autoplay preload="auto" crossorigin="anonymous"></video>
+        <canvas data-gl aria-hidden="true"></canvas>
+        <div class="heroi__vinheta"></div>
       </div>
-      <div class="leque" data-leque aria-hidden="true"></div>
-    </section>
-
-    <!-- TRABALHOS: celular no centro com o vídeo, capas dos outros vídeos dos lados -->
-    <section class="palco" id="trabalhos">
-      <div class="palco__brilho" aria-hidden="true"></div>
-      <div class="palco__topo">
-        <span class="pilula">Trabalhos</span>
-        <h2 class="palco__titulo">Vídeos que eu <em>editei</em></h2>
+      <div class="grade-tecnica" aria-hidden="true"></div>
+      <div class="heroi__conteudo">
+        <p class="rotulo mono">/EDIÇÃO DE VÍDEO PARA REDES SOCIAIS</p>
+        <h1 class="heroi__titulo" aria-label="Edição que transforma ritmo em presença">
+          <span class="heroi__linha" data-caber><span>Edição que</span></span>
+          <span class="heroi__linha heroi__linha--dir" data-caber><span>transforma</span></span>
+          <span class="heroi__linha heroi__linha--meio" data-caber><span><em>ritmo</em> em</span></span>
+          <span class="heroi__linha heroi__linha--dir" data-caber><span><em>presença</em></span></span>
+        </h1>
       </div>
-
-      <div class="palco__meio">
-        <button class="seta seta--ant" data-ant aria-label="Vídeo anterior">‹</button>
-        <div class="carrossel" data-cursor="Arraste">
-          <div class="carrossel__trilho"></div>
-        </div>
-        <div class="celular celular--palco" data-celular data-cursor="Assistir">
-          <div class="celular__tela">
-            <div class="celular__status"><span>9:41</span><i class="celular__ilha"></i><span class="celular__icones"><b></b><b></b><b></b></span></div>
-            <div class="celular__midia" data-celular-midia></div>
-            <div class="celular__home"><i></i></div>
+      <div class="heroi__cards">
+        <article class="vidro cartao-previa spot">
+          <div class="cartao-previa__tela"><video data-video-feed muted loop playsinline autoplay preload="none"></video></div>
+          <div class="cartao-previa__txt">
+            <span class="rotulo mono"><i class="pulso"></i>EM LOOP</span>
+            <b>Reels, TikTok, Shorts e stories</b>
+            <span class="mono apagado" data-tc-previa>00:00:00:00</span>
           </div>
-        </div>
-        <button class="seta seta--prox" data-prox aria-label="Próximo vídeo">›</button>
+        </article>
+        <article class="vidro cartao-cta spot">
+          <p>Do material bruto ao vídeo pronto para postar: corte, legendas, cor e motion no formato de cada rede.</p>
+          <div class="cartao-cta__botoes">
+            <a href="#edicao" class="btn btn--vidro magnetico" data-ir="edicao">Ver trabalhos <i class="seta-circ" aria-hidden="true">→</i></a>
+            <a class="btn btn--branco magnetico" data-link-wa target="_blank" rel="noopener">Fale comigo</a>
+          </div>
+        </article>
       </div>
-
-      <div class="palco__info">
-        <h3 class="info__titulo" data-titulo></h3>
-        <ul class="info__funcoes" data-funcoes></ul>
-        <p class="info__notas" data-notas></p>
-        <button class="assistir" data-assistir><span>▶</span> Assistir com som</button>
-      </div>
+      <div class="heroi__rodape mono" aria-hidden="true"><span>ROLE ↓</span><span>9:16 · 4:5 · 1:1 · 16:9</span></div>
     </section>
 
-    <!-- FEITO PARA O FEED: letreiro gigante atrás de um celular -->
-    <section class="feed" aria-label="Feito para as redes sociais">
+    <section class="selecao">
+      <div class="cab-duplo">
+        <div>
+          <p class="rotulo mono">/PROJETOS SELECIONADOS</p>
+          <h2 class="titulo">Trabalhos <em>recentes</em> <span class="seta-titulo" aria-hidden="true">→</span></h2>
+        </div>
+        <p class="cab-duplo__txt"><b>Vídeos pensados para o feed.</b> <span>Gancho nos primeiros segundos, ritmo, legenda e cor certos para cada plataforma.</span></p>
+      </div>
+      <div class="bento" data-bento></div>
+      <div class="centro"><a href="#edicao" class="btn btn--linha magnetico" data-ir="edicao">Ver todos os vídeos <i class="seta-circ" aria-hidden="true">→</i></a></div>
+    </section>
+
+    <section class="vitrine">
+      <div class="vitrine__cab">
+        <p class="rotulo mono">/FEITO PARA O FEED</p>
+        <h2 class="titulo">Cada vídeo no <em>formato</em> da rede em que vai viver.</h2>
+      </div>
+      <div class="vitrine__palco" data-vitrine></div>
+    </section>
+
+    <section class="feed">
       <div class="feed__letreiro" aria-hidden="true">
-        <div class="feed__linha" data-letreiro="1"><span>Reels ✦ TikTok ✦ Shorts ✦ Stories ✦ Reels ✦ TikTok ✦ Shorts ✦ Stories ✦&nbsp;</span><span>Reels ✦ TikTok ✦ Shorts ✦ Stories ✦ Reels ✦ TikTok ✦ Shorts ✦ Stories ✦&nbsp;</span></div>
-        <div class="feed__linha feed__linha--vazada" data-letreiro="-1"><span>Feito para o feed ✦ Feito para o feed ✦ Feito para o feed ✦&nbsp;</span><span>Feito para o feed ✦ Feito para o feed ✦ Feito para o feed ✦&nbsp;</span></div>
+        <div class="feed__linha" data-letreiro="1"><span>Reels ✦ TikTok ✦ Shorts ✦ Stories ✦&nbsp;</span><span>Reels ✦ TikTok ✦ Shorts ✦ Stories ✦&nbsp;</span></div>
+        <div class="feed__linha feed__linha--vazada" data-letreiro="-1"><span>Feito para o feed ✦ Feito para o feed ✦&nbsp;</span><span>Feito para o feed ✦ Feito para o feed ✦&nbsp;</span></div>
       </div>
-      <div class="celular celular--feed">
-        <div class="celular__tela">
-          <div class="celular__status"><span>9:41</span><i class="celular__ilha"></i><span class="celular__icones"><b></b><b></b><b></b></span></div>
-          <div class="celular__midia"><video data-video-feed muted loop playsinline autoplay preload="none"></video></div>
-          <div class="celular__home"><i></i></div>
-        </div>
-      </div>
-      <ul class="feed__notas">
-        <li style="--x:-1;--y:-1">Formato 9:16</li>
-        <li style="--x:1;--y:-.4">Gancho nos 3 primeiros segundos</li>
-        <li style="--x:-1;--y:.5">Legendas dinâmicas</li>
-        <li style="--x:1;--y:1">Cortes no ritmo da trilha</li>
-      </ul>
+      <p class="feed__lado feed__lado--esq"><span class="mono">01 / GANCHO</span>Os primeiros 3 segundos decidem se a pessoa fica.</p>
+      <div class="celular celular--feed"><div class="celular__tela"><div class="celular__status"><span>9:41</span><i class="celular__ilha"></i><span class="celular__icones"><b></b><b></b><b></b></span></div><div class="celular__midia"><video data-video-feed muted loop playsinline autoplay preload="none"></video></div><div class="celular__home"><i></i></div></div></div>
+      <p class="feed__lado feed__lado--dir"><span class="mono">02 / RETENÇÃO</span>Cortes no ritmo da trilha e legendas que guiam o olhar até o fim.</p>
     </section>
 
-    <!-- SOBRE -->
-    <section class="sobre" id="sobre">
-      <span class="pilula">Sobre</span>
-      <h2 class="titulo-secao">Edição é o <em>meu foco</em></h2>
-      <div class="sobre__grid">
-        <div class="sobre__texto" data-bio></div>
-        <div class="ferramentas">
-          <span class="ferramentas__rot">Ferramentas</span>
-          <ul data-ferramentas></ul>
+    <section class="servicos">
+      <div class="cab-duplo">
+        <div>
+          <p class="rotulo mono">/SERVIÇOS</p>
+          <h2 class="titulo">O que eu <em>faço</em></h2>
         </div>
+        <p class="cab-duplo__txt"><b>Edição é o foco.</b> <span>Cor e fotografia completam o trabalho. Em set, também monto luz e estúdio com a equipe do projeto.</span></p>
       </div>
-    </section>
-
-    <!-- SERVIÇOS: cada tópico com uma animação própria -->
-    <section class="servicos" id="servicos">
-      <span class="pilula">Serviços</span>
-      <h2 class="titulo-secao">O que eu <em>faço</em></h2>
       <div class="servicos__grade" data-servicos></div>
     </section>
 
-    <!-- MURAL: capas penduradas -->
-    <section class="mural" aria-label="Trabalhos para redes sociais">
-      <div class="mural__parede" data-mural aria-hidden="true"></div>
-      <div class="mural__txt">
-        <span class="pilula">Para marcas, clínicas, eventos e criadores</span>
-        <h2 class="titulo-secao">Conteúdo que <em>para o scroll</em></h2>
-        <p>Cada vídeo é pensado para a plataforma onde vai ser postado: formato, ritmo, legenda e chamada certos para reter até o fim.</p>
-        <a class="btn btn--branco" data-link-wa target="_blank" rel="noopener">Quero um orçamento →</a>
+    <section class="arquivo" aria-label="Quadros dos vídeos">
+      <div class="arquivo__cab"><p class="rotulo mono">/ARQUIVO DE QUADROS</p><p class="mono apagado">Passe o mouse para pausar</p></div>
+      <div class="arquivo__fileiras" data-arquivo></div>
+    </section>
+  </main>
+
+  <!-- ===================================================== EDIÇÃO DE VÍDEO -->
+  <main class="vista" data-vista="edicao" hidden>
+    <section class="cab-aba">
+      <p class="rotulo mono">/EDIÇÃO DE VÍDEO</p>
+      <h1 class="titulo titulo--aba">Vídeos que eu <em>editei</em></h1>
+      <p class="cab-aba__txt">Verticais para Reels, TikTok e Shorts; horizontais para séries, eventos e música. Arraste, clique ou use as setas do teclado.</p>
+      <div class="filtros" data-filtros-video role="tablist" aria-label="Filtrar vídeos"></div>
+    </section>
+
+    <section class="leque3d" aria-label="Vídeos verticais">
+      <div class="leque3d__brilho" aria-hidden="true"></div>
+      <div class="leque3d__palco" data-leque3d data-cursor="Arrastar">
+        <div class="leque3d__trilho" data-leque-trilho></div>
+        <div class="celular celular--palco" data-celular>
+          <div class="celular__tela"><div class="celular__status"><span>9:41</span><i class="celular__ilha"></i><span class="celular__icones"><b></b><b></b><b></b></span></div><div class="celular__midia" data-celular-midia></div><div class="celular__home"><i></i></div></div>
+          <span class="celular__reflexo" aria-hidden="true"></span>
+        </div>
+      </div>
+      <div class="leque3d__vazio mono" data-leque-vazio hidden>Nenhum vídeo vertical nesta categoria.</div>
+      <div class="leque3d__info" data-leque-info>
+        <button class="seta" data-ant aria-label="Vídeo anterior">←</button>
+        <div class="leque3d__txt">
+          <span class="mono apagado" data-leque-pos>01 / 11</span>
+          <h3 data-titulo></h3>
+          <ul class="tags" data-funcoes></ul>
+        </div>
+        <button class="seta" data-prox aria-label="Próximo vídeo">→</button>
+      </div>
+      <div class="leque3d__acoes">
+        <button class="btn btn--linha btn--peq" data-som aria-pressed="false"><span data-som-txt>Ativar som</span></button>
+        <button class="btn btn--branco btn--peq magnetico" data-abrir-ativo data-cursor="Play">Abrir no player <i class="seta-circ" aria-hidden="true">↗</i></button>
       </div>
     </section>
 
-    <!-- PROCESSO -->
-    <section class="processo">
-      <div class="processo__cab">
-        <span class="pilula">Processo</span>
-        <h2 class="titulo-secao">Do briefing <em>à entrega</em></h2>
-      </div>
-      <div class="processo__trilho">
-        <article class="etapa"><span>01</span><h4 data-caber>Briefing</h4><p>Entendo o objetivo, o público e a referência estética do vídeo.</p></article>
-        <article class="etapa"><span>02</span><h4 data-caber>Decupagem</h4><p>Assisto todo o material bruto e separo os melhores momentos.</p></article>
-        <article class="etapa"><span>03</span><h4 data-caber>Edição</h4><p>Ritmo, cortes, legendas e trilha para reter até o último segundo.</p></article>
-        <article class="etapa"><span>04</span><h4 data-caber>Cor &amp; motion</h4><p>Color grading e elementos animados que dão acabamento ao vídeo.</p></article>
-        <article class="etapa"><span>05</span><h4 data-caber>Entrega</h4><p>Arquivos otimizados para cada plataforma, com revisões incluídas.</p></article>
+    <section class="visor" aria-label="Vídeos horizontais">
+      <div class="visor__moldura">
+        <i class="canto canto--se"></i><i class="canto canto--sd"></i><i class="canto canto--ie"></i><i class="canto canto--id"></i>
+        <div class="grade-tecnica" aria-hidden="true"></div>
+        <div class="visor__bloom" aria-hidden="true"></div>
+        <div class="visor__cab">
+          <span class="rotulo mono"><i class="pulso"></i>PROJETOS EM DESTAQUE · 16:9</span>
+          <span class="mono apagado" data-relogio-data></span>
+        </div>
+        <div class="visor__trilho" data-visor data-cursor="Arrastar"></div>
+        <div class="visor__vazio mono" data-visor-vazio hidden>Nenhum vídeo horizontal nesta categoria.</div>
       </div>
     </section>
 
-    <!-- CONTATO -->
-    <section class="contato" id="contato">
-      <div class="contato__cab">
-        <span class="pilula">Contato</span>
-        <p class="contato__pre">Vamos começar?</p>
-        <a class="contato__grande" data-link-wa target="_blank" rel="noopener" data-cursor="Chamar">
-          <span data-caber>Vamos criar</span>
-          <span data-caber><em>juntos</em></span>
-        </a>
-        <a class="contato__link" data-link-wa target="_blank" rel="noopener">Fale comigo <b>→</b></a>
-      </div>
+    <section class="cta-faixa">
+      <h2 class="titulo">Tem um vídeo para <em>editar?</em></h2>
+      <button class="btn btn--branco magnetico" data-orcamento>Iniciar projeto <i class="seta-circ" aria-hidden="true">→</i></button>
+    </section>
+  </main>
 
-      <div class="rodape-cards">
-        <div class="vidro rodape-cards__marca">
-          <p class="nav__logo">giovanna <em>hadama</em></p>
-          <p class="rodape-cards__txt">Edição de vídeo para redes sociais, com color, motion e fotografia.</p>
-          <nav class="rodape-cards__nav" aria-label="Atalhos">
-            <a href="#trabalhos" class="pilula">Trabalhos</a>
-            <a href="#sobre" class="pilula">Sobre</a>
-            <a href="#servicos" class="pilula">Serviços</a>
-            <a href="#fotografia" class="pilula" data-abrir-fotos>Fotografia</a>
-          </nav>
-          <p class="rodape-cards__copy">© <span data-ano></span> <span data-nome></span>. Todos os direitos reservados.</p>
+  <!-- ===================================================== FOTOGRAFIA -->
+  <main class="vista" data-vista="fotografia" hidden>
+    <section class="cab-aba">
+      <p class="rotulo mono">/FOTOGRAFIA &amp; RETOQUE</p>
+      <h1 class="titulo titulo--aba">Fotos que eu <em>faço e edito</em></h1>
+      <p class="cab-aba__txt">Retratos, editoriais e eventos: luz, cor, pele e textura tratadas uma a uma.</p>
+      <div class="cab-aba__barra">
+        <div class="filtros" data-filtros-foto role="tablist" aria-label="Filtrar fotos"></div>
+        <div class="alternador" role="group" aria-label="Visualização">
+          <button class="ativo" data-modo="mosaico">Mosaico editorial</button>
+          <button data-modo="grade">Grade técnica</button>
         </div>
-        <div class="vidro rodape-cards__contato">
-          <p class="rodape-cards__tit">Fale <em>comigo</em></p>
-          <a class="btn btn--branco" data-link-wa target="_blank" rel="noopener">WhatsApp <span data-wa-texto></span> ↗</a>
-          <a class="btn btn--linha" data-link-email><span data-email></span></a>
-          <a class="btn btn--linha" data-link-behance target="_blank" rel="noopener">Behance ↗</a>
-          <a class="btn btn--linha" data-link-insta target="_blank" rel="noopener">Instagram ↗</a>
+      </div>
+    </section>
+
+    <section class="mosaico-claro">
+      <div class="mosaico-claro__cards" data-mosaico></div>
+      <div class="mosaico-claro__txt">
+        <span class="pilula pilula--clara">Fotografia</span>
+        <h2 class="titulo titulo--claro">Imagens com <em>luz e cor</em><br />de verdade</h2>
+        <p>Do clique ao retoque final, cada foto passa pelo mesmo cuidado da edição de vídeo.</p>
+        <a href="#galeria" class="btn btn--preto magnetico" data-rolar="#galeria">Explorar galeria →</a>
+      </div>
+    </section>
+
+    <section class="galeria" id="galeria">
+      <div class="cab-duplo">
+        <div><p class="rotulo mono">/GALERIA</p><h2 class="titulo">Ensaios &amp; <em>séries</em></h2></div>
+        <div class="galeria__opcoes">
+          <label class="chave"><input type="checkbox" data-pb /><i></i><span>Ver em P&amp;B</span></label>
         </div>
+      </div>
+      <div class="galeria__grade" data-galeria data-modo="mosaico"></div>
+      <div class="galeria__aviso" data-fotos-vazio>
+        <p class="mono apagado">/EM BREVE</p>
+        <p>As fotografias entram aqui em breve. Enquanto isso, veja o portfólio completo no Behance.</p>
+        <a class="btn btn--linha" data-link-behance target="_blank" rel="noopener">Abrir o Behance <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+
+    <section class="comparador-sec">
+      <div class="cab-duplo">
+        <div><p class="rotulo mono">/RETOQUE &amp; COLOR</p><h2 class="titulo">Antes &amp; <em>depois</em></h2></div>
+        <p class="cab-duplo__txt"><b>Arraste a linha.</b> <span data-comparador-legenda></span></p>
+      </div>
+      <div class="comparador" data-comparador data-cursor="Antes / Depois">
+        <img class="comparador__depois" data-comp-depois alt="Depois" draggable="false" />
+        <div class="comparador__antes" data-comp-antes-box><img data-comp-antes alt="Antes" draggable="false" /></div>
+        <div class="comparador__linha" data-comp-linha><span class="comparador__pega">‹ ›</span></div>
+        <span class="comparador__rot comparador__rot--esq mono">ANTES</span>
+        <span class="comparador__rot comparador__rot--dir mono">DEPOIS</span>
       </div>
     </section>
   </main>
 
-  <!-- ABA FOTOGRAFIA: página própria com as fotos -->
-  <section class="aba-fotos" id="fotografia" aria-label="Fotografia" hidden>
-    <header class="aba-fotos__topo">
-      <button class="btn btn--linha btn--peq" data-fechar-fotos>← Voltar aos vídeos</button>
-      <span class="nav__logo">giovanna <em>hadama</em></span>
-    </header>
-    <div class="aba-fotos__cab">
-      <span class="pilula">Fotografia</span>
-      <h2 class="titulo-secao">Fotos que eu <em>faço e edito</em></h2>
-      <p>Fotografia e tratamento de imagem: cor, luz e retoque.</p>
-    </div>
-    <div class="aba-fotos__grade" data-fotos></div>
-    <div class="aba-fotos__vazio" data-fotos-vazio>
-      <p>Veja as fotografias completas no Behance.</p>
-      <a class="btn btn--branco" data-link-behance target="_blank" rel="noopener">Abrir o Behance ↗</a>
-    </div>
-  </section>
+  <!-- ===================================================== SOBRE -->
+  <main class="vista" data-vista="sobre" hidden>
+    <section class="cab-aba">
+      <p class="rotulo mono">/SOBRE</p>
+      <h1 class="titulo titulo--aba">Edição é o <em>meu foco</em></h1>
+    </section>
+    <section class="sobre">
+      <div class="sobre__bio" data-bio></div>
+      <aside class="sobre__lado">
+        <div class="vidro sobre__bloco spot">
+          <p class="rotulo mono">/FERRAMENTAS</p>
+          <ul class="tags tags--grandes" data-ferramentas></ul>
+        </div>
+        <div class="vidro sobre__bloco spot">
+          <p class="rotulo mono">/FORMATO DE TRABALHO</p>
+          <ul class="lista-traco">
+            <li>Projetos avulsos ou recorrentes</li>
+            <li>Entregas em 9:16, 4:5, 1:1 e 16:9</li>
+            <li>Revisões combinadas no briefing</li>
+            <li>Em set: montagem de luz e estúdio com a equipe do projeto</li>
+          </ul>
+        </div>
+      </aside>
+    </section>
+    <section class="processo">
+      <div class="cab-duplo">
+        <div><p class="rotulo mono">/PROCESSO</p><h2 class="titulo">Do briefing <em>à entrega</em></h2></div>
+      </div>
+      <ol class="linha-tempo">
+        <li><span class="mono">00:00:00:00</span><b>Briefing</b><p>Objetivo, público, plataforma e referências.</p></li>
+        <li><span class="mono">00:00:12:00</span><b>Decupagem</b><p>Seleção dos melhores trechos do material bruto.</p></li>
+        <li><span class="mono">00:00:24:00</span><b>Edição</b><p>Montagem, ritmo, legendas e trilha.</p></li>
+        <li><span class="mono">00:00:36:00</span><b>Cor &amp; motion</b><p>Color grading e elementos animados.</p></li>
+        <li><span class="mono">00:00:48:00</span><b>Entrega</b><p>Arquivos no formato de cada rede.</p></li>
+      </ol>
+    </section>
+  </main>
 
-  <!-- Foto ampliada -->
-  <div class="foto-zoom" data-foto-zoom hidden>
-    <figure><img alt="" /><figcaption><b></b><span></span></figcaption></figure>
-    <button class="foto-zoom__fechar" aria-label="Fechar foto">✕</button>
+  <!-- ===================================================== RODAPÉ -->
+  <footer class="rodape">
+    <div class="rodape__chamada">
+      <div class="selo" aria-hidden="true">
+        <svg viewBox="0 0 200 200"><defs><path id="circ" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0" /></defs>
+          <text><textPath href="#circ" textLength="486" lengthAdjust="spacing">HADGRAFIA • AUDIOVISUAL • EDIÇÃO • </textPath></text></svg>
+        <b>HG</b>
+      </div>
+      <div class="rodape__grande">
+        <p class="mono apagado">/CONTATO</p>
+        <h2>Vamos criar seu<br />próximo <em>projeto</em></h2>
+        <button class="link-seta magnetico" data-orcamento>Iniciar projeto <i class="seta-circ" aria-hidden="true">→</i></button>
+      </div>
+    </div>
+    <div class="rodape__bloco">
+      <span class="rodape__marca" aria-hidden="true">HG</span>
+      <div class="rodape__col">
+        <b>giovanna <em>hadama</em></b>
+        <p>Editora de vídeo para redes sociais. Fotografia e retoque.</p>
+      </div>
+      <nav class="rodape__col" aria-label="Rodapé">
+        <a href="#inicio" data-ir="inicio">Início</a><a href="#edicao" data-ir="edicao">Edição de vídeo</a><a href="#fotografia" data-ir="fotografia">Fotografia</a><a href="#sobre" data-ir="sobre">Sobre</a>
+      </nav>
+      <div class="rodape__col">
+        <a data-link-wa target="_blank" rel="noopener">WhatsApp · <span data-wa-texto></span></a>
+        <a data-link-email><span data-email></span></a>
+        <a data-link-behance target="_blank" rel="noopener">Behance ↗</a>
+        <a data-link-insta target="_blank" rel="noopener">Instagram ↗</a>
+      </div>
+      <p class="rodape__fim mono apagado">© <span data-ano></span> Giovanna Hadama · Hadgrafia</p>
+    </div>
+  </footer>
+
+  <!-- ===================================================== PLAYER -->
+  <div class="player" data-player hidden role="dialog" aria-modal="true" aria-label="Player de vídeo">
+    <div class="player__fundo" data-fechar-player></div>
+    <div class="player__caixa">
+      <div class="player__palco" data-player-palco>
+        <video data-player-video playsinline preload="auto"></video>
+        <button class="player__grande" data-pp aria-label="Reproduzir">▶</button>
+        <div class="player__controles">
+          <button class="pc" data-pp aria-label="Reproduzir ou pausar"><span data-pp-txt>▶</span></button>
+          <span class="mono pc-tc" data-player-tc>00:00:00:00</span>
+          <div class="player__linha" data-linha data-cursor="Arrastar"><div class="player__marcas"></div><div class="player__buffer" data-buffer></div><div class="player__progresso" data-progresso></div><div class="player__agulha" data-agulha></div></div>
+          <span class="mono pc-tc apagado" data-player-dur>00:00:00:00</span>
+          <button class="pc" data-mute aria-label="Som"><span data-mute-txt>Som</span></button>
+          <input class="player__volume" type="range" min="0" max="1" step="0.05" value="1" data-volume aria-label="Volume" />
+          <button class="pc" data-tela-cheia aria-label="Tela cheia">⤢</button>
+        </div>
+      </div>
+      <aside class="player__ficha">
+        <div class="player__ficha-topo"><span class="rotulo mono">/FICHA TÉCNICA</span><button class="fechar" data-fechar-player aria-label="Fechar">✕</button></div>
+        <h3 data-player-titulo></h3>
+        <dl class="ficha" data-player-ficha></dl>
+        <p class="player__notas" data-player-notas></p>
+        <button class="btn btn--branco" data-orcamento-ref>Solicitar orçamento para um vídeo como este →</button>
+        <p class="mono apagado player__atalhos">Espaço · M · F · Esc</p>
+      </aside>
+    </div>
+  </div>
+
+  <!-- ===================================================== FOTO AMPLIADA -->
+  <div class="lightbox" data-lightbox hidden role="dialog" aria-modal="true" aria-label="Foto ampliada">
+    <div class="lightbox__palco" data-lb-palco data-cursor="Zoom"><img data-lb-img alt="" draggable="false" /></div>
+    <button class="seta lightbox__ant" data-lb-ant aria-label="Foto anterior">←</button>
+    <button class="seta lightbox__prox" data-lb-prox aria-label="Próxima foto">→</button>
+    <button class="fechar lightbox__fechar" data-lb-fechar aria-label="Fechar">✕</button>
+    <div class="lightbox__info">
+      <div><b data-lb-titulo></b><span class="mono apagado" data-lb-meta></span></div>
+      <button class="btn btn--branco btn--peq" data-orcamento-foto>Contratar ensaio ou edição →</button>
+    </div>
+  </div>
+
+  <!-- ===================================================== ORÇAMENTO -->
+  <div class="gaveta" data-gaveta hidden role="dialog" aria-modal="true" aria-label="Iniciar projeto">
+    <div class="gaveta__fundo" data-fechar-gaveta></div>
+    <aside class="gaveta__painel">
+      <header class="gaveta__topo">
+        <span class="rotulo mono">/INICIAR PROJETO</span>
+        <span class="mono apagado" data-passo-num>01 / 03</span>
+        <button class="fechar" data-fechar-gaveta aria-label="Fechar">✕</button>
+      </header>
+      <div class="gaveta__progresso"><i data-gaveta-barra></i></div>
+      <div class="gaveta__passos">
+        <div class="passo" data-passo="1">
+          <h3>O que você <em>precisa?</em></h3>
+          <p class="apagado">Escolha uma ou mais opções.</p>
+          <div class="opcoes opcoes--cards" data-grupo="servicos" data-multi>
+            <button data-valor="Edição de vídeo"><i>✂</i>Edição de vídeo</button>
+            <button data-valor="Motion graphics"><i>◎</i>Motion graphics</button>
+            <button data-valor="Color grading"><i>◐</i>Color grading</button>
+            <button data-valor="Fotografia"><i>▣</i>Fotografia</button>
+            <button data-valor="Retoque de fotos"><i>✦</i>Retoque de fotos</button>
+            <button data-valor="Pacote completo"><i>✺</i>Pacote completo</button>
+          </div>
+        </div>
+        <div class="passo" data-passo="2" hidden>
+          <h3>Formato e <em>prazo</em></h3>
+          <p class="rotulo mono">FORMATO / OBJETIVO</p>
+          <div class="opcoes" data-grupo="formato" data-multi>
+            <button data-valor="Reels / TikTok / Shorts">Reels / TikTok / Shorts</button>
+            <button data-valor="Stories">Stories</button>
+            <button data-valor="Série de vídeos">Série de vídeos</button>
+            <button data-valor="Cortes de podcast">Cortes de podcast</button>
+            <button data-valor="Vídeo horizontal (YouTube, evento)">Vídeo horizontal</button>
+            <button data-valor="Ensaio / fotos">Ensaio / fotos</button>
+          </div>
+          <p class="rotulo mono">PRAZO</p>
+          <div class="opcoes" data-grupo="prazo">
+            <button data-valor="Esta semana">Esta semana</button>
+            <button data-valor="Até 15 dias">Até 15 dias</button>
+            <button data-valor="Até 30 dias">Até 30 dias</button>
+            <button data-valor="Sem pressa">Sem pressa</button>
+          </div>
+        </div>
+        <div class="passo" data-passo="3" hidden>
+          <h3>Seus <em>dados</em></h3>
+          <label class="campo"><span>Nome</span><input data-campo="nome" autocomplete="name" placeholder="Seu nome" /></label>
+          <label class="campo"><span>Marca ou @ (opcional)</span><input data-campo="marca" placeholder="Empresa, perfil ou projeto" /></label>
+          <label class="campo"><span>Detalhes</span><textarea data-campo="detalhes" rows="3" placeholder="Quantidade de vídeos, referências, links do material…"></textarea></label>
+          <p class="rotulo mono">RESUMO</p>
+          <pre class="resumo mono" data-resumo></pre>
+        </div>
+        <div class="passo passo--ok" data-passo="ok" hidden>
+          <svg class="ok" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24" /><path d="M15 27l7 7 15-15" /></svg>
+          <h3>Mensagem <em>pronta</em></h3>
+          <p class="apagado" data-ok-txt>Termine o envio na janela que abriu. Obrigada!</p>
+        </div>
+      </div>
+      <footer class="gaveta__rodape">
+        <button class="btn btn--linha btn--peq" data-voltar>← Voltar</button>
+        <button class="btn btn--branco btn--peq" data-avancar>Continuar →</button>
+        <div class="gaveta__envio" data-envio hidden>
+          <a class="btn btn--branco btn--peq" data-enviar="wa" target="_blank" rel="noopener">Enviar no WhatsApp</a>
+          <a class="btn btn--linha btn--peq" data-enviar="email">Enviar por e-mail</a>
+          <button class="btn btn--linha btn--peq" data-copiar>Copiar</button>
+        </div>
+      </footer>
+    </aside>
   </div>
 
   <script src="dist/app.js"></script>

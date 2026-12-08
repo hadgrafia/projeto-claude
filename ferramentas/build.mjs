@@ -14,7 +14,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const raiz = join(dirname(fileURLToPath(import.meta.url)), "..");
 const ler = (p, cod = "utf8") => readFileSync(join(raiz, p), cod);
 const dataURI = (p, tipo) => `data:${tipo};base64,${ler(p, null).toString("base64")}`;
-const { VIDEOS, FOTOS } = await import(pathToFileURL(join(raiz, "js/data.js")).href);
+const { VIDEOS, FOTOS, ANTES_DEPOIS } = await import(pathToFileURL(join(raiz, "js/data.js")).href);
 
 // Endereço público dos vídeos, usado só pelo portfolio.html (o site usa a pasta assets/videos)
 const VIDEO_BASE = "https://cdn.jsdelivr.net/gh/hadgrafia/projeto-claude@ccr-74c95606-tty300/";
@@ -29,7 +29,7 @@ for (const v of VIDEOS) {
     "-vf", "scale='if(gt(iw,ih),960,640)':-2", "-q:v", "4", join(raiz, `assets/capas/${v.id}.jpg`)]);
 }
 
-// 2) Empacota o JavaScript (GSAP e Lenis entram no mesmo arquivo)
+// 2) Empacota o JavaScript (GSAP, Lenis e Three.js entram no mesmo arquivo)
 await build({
   entryPoints: [join(raiz, "js/main.js")],
   outfile: join(raiz, "dist/app.js"),
@@ -42,13 +42,14 @@ const capas = Object.fromEntries(VIDEOS.map((v) => {
   const p = v.capa != null && existsSync(join(raiz, `assets/capas/${v.id}.jpg`)) ? `assets/capas/${v.id}.jpg` : `assets/thumbs/${v.id}.jpg`;
   return [v.id, dataURI(p, "image/jpeg")];
 }));
-// Capa do vídeo de abertura (assets/videos/abertura.mp4)
 // Imagens de apoio: abertura, vídeo do feed, antes/depois de cor e visor de fotografia
 for (const nome of ["abertura", "feed", "cor", "foto"])
   if (existsSync(join(raiz, `assets/capas/${nome}.jpg`))) capas[nome] = dataURI(`assets/capas/${nome}.jpg`, "image/jpeg");
 const tipos = { ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp" };
-const fotos = Object.fromEntries(FOTOS.filter((f) => existsSync(join(raiz, `assets/fotos/${f.arquivo}`)))
-  .map((f) => [f.arquivo, dataURI(`assets/fotos/${f.arquivo}`, tipos[extname(f.arquivo).toLowerCase()] || "image/jpeg")]));
+// Fotos da galeria e dos pares de antes/depois
+const arquivosFoto = [...new Set([...FOTOS.map((f) => f.arquivo), ...ANTES_DEPOIS.flatMap((p) => [p.antes, p.depois])])];
+const fotos = Object.fromEntries(arquivosFoto.filter((a) => existsSync(join(raiz, `assets/fotos/${a}`)))
+  .map((a) => [a, dataURI(`assets/fotos/${a}`, tipos[extname(a).toLowerCase()] || "image/jpeg")]));
 const seguro = (js) => js.replace(/<\/script/gi, "<\\/script");
 
 let html = ler("index.html");
