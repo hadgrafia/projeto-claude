@@ -1,6 +1,6 @@
 // Gera o site e o arquivo único de visualização.
 //   1) dist/app.js      → código do site empacotado (usado pelo index.html / GitHub Pages)
-//   2) portfolio.html   → arquivo ÚNICO com tudo embutido (CSS, código e capas),
+//   2) portfolio.html   → arquivo ÚNICO com tudo embutido (CSS, fontes, código e capas),
 //                         para abrir direto no navegador e ver o resultado de cada atualização.
 // Uso: npm run build
 import { build } from "esbuild";
@@ -29,7 +29,8 @@ const capas = Object.fromEntries(
 const seguro = (js) => js.replace(/<\/script/gi, "<\\/script");
 
 let html = ler("index.html");
-const css = ler("css/style.css");
+// As fontes locais (assets/fontes) entram no CSS em base64 para o arquivo único funcionar sem internet
+const css = ler("css/style.css").replace(/url\("\.\.\/(assets\/fontes\/[^"]+\.woff2)"\)/g, (_, p) => `url("${dataURI(p, "font/woff2")}")`);
 html = html.replace(/<link rel="stylesheet" href="css\/style\.css" \/>/, () => `<style>\n${css}\n</style>`);
 html = html.replace(/<script src="dist\/app\.js"><\/script>/, () =>
   `<script>window.CAPAS=${JSON.stringify(capas)};</script>\n<script>${seguro(ler("dist/app.js"))}</script>`);

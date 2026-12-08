@@ -177,7 +177,7 @@ function montarCarrossel() {
 function aplicarFiltro(funcao) {
   car.lista = funcao === "todos" ? car.todos : car.todos.filter((v) => v.roles.includes(funcao));
   car.idx = 0;
-  $("[data-total]").textContent = doisDig(car.lista.length);
+  $$("[data-total]").forEach((el) => (el.textContent = doisDig(car.lista.length)));
   configurarFixacao();
   posicionar(true);
   mostrarInfo(true);
@@ -303,26 +303,19 @@ function irPara(i) {
 /* ------------------------------------------------------------------ */
 /* 5. Abertura                                                         */
 /* ------------------------------------------------------------------ */
-function separarLetras(el) {
-  el.innerHTML = [...el.textContent].map((c) => `<span class="letra">${c}</span>`).join("");
-  return $$(".letra", el);
-}
-
 function abertura() {
-  const letras = $$("[data-split]").flatMap(separarLetras);
   const cont = { v: 0 };
   const d = reduzir ? 0.2 : 1.4;
   const cards = car.lista.map((v) => car.cards.get(v.id));
   gsap.timeline()
     .to(cont, { v: 100, duration: d, ease: "power2.inOut", onUpdate: () => ($("[data-contagem]").textContent = doisDig(Math.round(cont.v))) })
-    .to(".loader__barra i", { width: "100%", duration: d, ease: "power2.inOut" }, 0)
     .to(".loader", { opacity: 0, duration: 0.6, ease: "power2.out" })
     .set(".loader", { display: "none" })
     .add(() => document.body.classList.remove("carregando"))
     .from(".palco__brilho", { opacity: 0, scale: 0.6, duration: 1.6, ease: "expo.out" }, "<")
-    .from(letras, { yPercent: 110, opacity: 0, duration: 1.1, stagger: 0.03, ease: "expo.out" }, "<.1")
+    .from(".palco__titulo .palavra", { y: 40, opacity: 0, filter: "blur(14px)", duration: 1.2, stagger: 0.12, ease: "expo.out", clearProps: "filter" }, "<.1")
     .from(cards, { yPercent: 80, opacity: 0, rotationX: -40, duration: 1.2, stagger: { each: 0.05, from: "center" }, ease: "expo.out" }, "<.3")
-    .from(".rotulo, .palco__info, .palco__controles, .nav", { opacity: 0, y: 12, duration: 0.7, stagger: 0.06 }, "<.4");
+    .from(".palco__topo .pilula, .palco__sub, .palco__ao-vivo, .seta, .palco__info, .palco__controles, .nav", { opacity: 0, y: 12, duration: 0.7, stagger: 0.05 }, "<.4");
 }
 
 /* ------------------------------------------------------------------ */
@@ -338,7 +331,7 @@ function efeitos() {
     const bx = gsap.quickTo(".palco__brilho", "x", { duration: 1.6, ease: "power3" });
     $(".palco").addEventListener("pointermove", (e) => {
       const nx = e.clientX / innerWidth - 0.5, ny = e.clientY / innerHeight - 0.5;
-      tx(nx * -40); ty(ny * -20); ry(nx * 10); rx(-ny * 6); bx(nx * 60);
+      tx(nx * -16); ty(ny * -8); ry(nx * 10); rx(-ny * 6); bx(nx * 60);
     });
   }
 
@@ -353,6 +346,15 @@ function efeitos() {
 
   gsap.from(".servico", { x: -60, opacity: 0, stagger: 0.1, duration: 1, ease: "expo.out", scrollTrigger: { trigger: ".servicos__lista", start: "top 80%" } });
 
+  // Menu: destaca a seção visível
+  const links = $$(".nav__links a");
+  links.forEach((a) => {
+    const sec = $(a.getAttribute("href"));
+    if (!sec) return;
+    ScrollTrigger.create({ trigger: sec, start: "top 50%", end: "bottom 50%",
+      onToggle: (st) => st.isActive && links.forEach((x) => x.classList.toggle("ativo", x === a)) });
+  });
+
   const trilho = $(".processo__trilho");
   if (ehDesktop()) {
     gsap.to(trilho, { x: () => -(trilho.scrollWidth - innerWidth), ease: "none",
@@ -363,15 +365,31 @@ function efeitos() {
 }
 
 /* ------------------------------------------------------------------ */
+/* 7. Títulos que se ajustam à largura da tela                         */
+/* ------------------------------------------------------------------ */
+// Se um título não couber na largura disponível (celular, fonte diferente),
+// a fonte diminui até caber, sem cortar nenhuma letra.
+function caber() {
+  $$("[data-caber]").forEach((el) => {
+    el.style.fontSize = "";
+    const disp = el.clientWidth, w = el.scrollWidth;
+    if (w > disp + 1) el.style.fontSize = `${(parseFloat(getComputedStyle(el).fontSize) * disp / w) * 0.97}px`;
+  });
+}
+
+/* ------------------------------------------------------------------ */
 preencherPerfil();
 iniciarRolagem();
 iniciarCursor();
 montarCarrossel();
 efeitos();
 abertura();
+caber();
+document.fonts?.ready.then(() => { caber(); ScrollTrigger.refresh(); });
 
 let eraDesktop = ehDesktop();
 addEventListener("resize", () => {
   if (ehDesktop() !== eraDesktop) return location.reload();
+  caber();
   posicionar(true);
 });

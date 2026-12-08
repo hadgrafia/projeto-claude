@@ -1,7 +1,7 @@
 # Portfólio Audiovisual — Giovanna Hadama
 
-Site interativo em preto e vermelho cinema: título gigante com brilho, carrossel de vídeos em arco
-(verticais em 9:16, horizontais em 16:9), rolagem suave e animações.
+Site interativo em preto, branco e cinzas: painéis de vidro escuro, título em sans com destaque em serifa itálica, carrossel de vídeos em arco
+(verticais em 9:16, horizontais em 16:9), rolagem suave e animações. As fontes ficam em `assets/fontes` (não dependem de internet).
 Os Reels do Instagram tocam direto no site.
 
 ## Ver o resultado
