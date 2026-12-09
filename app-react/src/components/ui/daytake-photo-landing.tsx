@@ -13,6 +13,11 @@ import { MotionPathPlugin } from "gsap/MotionPathPlugin";
 import { useGSAP } from "@gsap/react";
 import { X } from "lucide-react";
 import "@/fontes.css";
+import fotoGiovanna from "@/assets/giovanna.webp?inline";
+import {
+  AntesDepois, Briefing, ComoFunciona, ContatoFixo, Pacotes, Perguntas, ShowreelAnimado, linkWhats,
+} from "@/components/ui/captacao";
+import { estilosCaptacao } from "@/components/ui/captacao-estilos";
 import "@fontsource/instrument-serif/latin-400.css";
 import "@fontsource/instrument-serif/latin-400-italic.css";
 
@@ -429,7 +434,8 @@ body { background: var(--outer); overflow-x: clip; }
 .daytake-text-link:hover { text-decoration: underline; text-underline-offset: .3em; }
 .daytake-footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px; border-top: 1px solid var(--line); padding: 30px 0 22px; }
 .daytake-footer p { font-size: .7rem; color: var(--muted); margin: 8px 0; }
-.daytake-footer nav { display: flex; gap: 28px; font-size: .73rem; }
+.daytake-footer nav { display: flex; flex-wrap: wrap; gap: 0 24px; font-size: .73rem; }
+.daytake-footer nav a { white-space: nowrap; }
 .daytake-footer nav a { min-height: 44px; display: grid; align-items: center; }
 .daytake-demo-note { flex-basis: 100%; font-size: .6rem; line-height: 1.7; color: var(--muted); }
 .daytake .preview-dialog { width: min(760px, calc(100% - 28px)); border-radius: 16px; }
@@ -597,7 +603,7 @@ body { background: var(--outer); overflow-x: clip; }
   .daytake-logo { font-size: 1.25rem; gap: 5px; }
   .daytake-logo svg { width: 25px; height: 25px; }
   .daytake-header nav { gap: 14px; font-size: .68rem; }
-  .daytake-header nav a:first-child { display: none; }
+  .daytake-header nav a:nth-child(2) { display: none; }
   .daytake-header > .preview-icon-button { min-width: 44px; width: 44px; }
   .daytake-header > .preview-icon-button svg { width: 15px; height: 15px; }
   .daytake-header-cta { display: none; }
@@ -684,7 +690,7 @@ body { background: var(--outer); overflow-x: clip; }
   .particle-2 { top: 44%; left: 10%; }
   .particle-3 { top: 51%; left: 87%; }
   .daytake-footer { padding-block: 25px 18px; gap: 12px; }
-  .daytake-footer nav { gap: 18px; font-size: .65rem; }
+  .daytake-footer nav { gap: 0 16px; font-size: .68rem; }
   .daytake-demo-note { font-size: .55rem; }
   .daytake-dialog-info { padding: 17px; }
   .daytake-dialog-info h2 { font-size: 1.15rem; }
@@ -737,12 +743,8 @@ html { scroll-snap-type: y mandatory; scroll-padding-top: 0; }
 .daytake main > .daytake-sobre { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); align-items: center; align-content: safe center; column-gap: clamp(32px, 6vw, 96px); }
 .daytake-sobre-foto { margin: 0; aspect-ratio: 4 / 5; max-height: calc(100svh - 190px); width: 100%; justify-self: center; border-radius: 26px; overflow: hidden;
   background: var(--vidro, rgb(255 255 255 / .04)); border: 1px solid var(--vidro-borda); box-shadow: 0 0 60px rgb(150 200 140 / .08); }
-.daytake-sobre-vazio { height: 100%; display: grid; place-content: center; justify-items: center; gap: 10px; color: var(--muted); border: 1px dashed rgb(255 255 255 / .14); border-radius: inherit; }
-.daytake-sobre-vazio svg { width: 34px; height: 34px; opacity: .6; }
-.daytake-sobre-vazio small { font-size: .74rem; }
 .daytake-sobre-texto h2 { margin-top: 18px; }
 .daytake-sobre-texto > p { max-width: 46ch; margin: 22px 0 0; color: var(--muted); font-size: .98rem; line-height: 1.7; }
-.daytake-sobre-provisorio { padding: 14px 16px; border: 1px dashed rgb(255 255 255 / .16); border-radius: 12px; }
 .daytake-sobre-ferramentas { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 24px 0 0; }
 .daytake-sobre-ferramentas li { padding: 8px 14px; border-radius: 99px; font-size: .74rem; color: var(--ink); background: rgb(255 255 255 / .05); border: 1px solid var(--vidro-borda); }
 .daytake-sobre-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; margin-top: 30px; }
@@ -816,6 +818,11 @@ export function DaytakeLandingPage({ images, film }: { images: Readonly<Record<s
   usePreviewTheme("dark");
   const [selected, setSelected] = useState<Photo | null>(null);
   const [showFilm, setShowFilm] = useState(false);
+  const [pacote, setPacote] = useState("");
+  function escolhePacote(nome: string) {
+    setPacote(nome);
+    document.getElementById("briefing")?.scrollIntoView({ behavior: "smooth" });
+  }
   // A altura da seção muda com a aba; as animações de rolagem abaixo precisam recalcular as posições.
   const [motionPaused, setMotionPaused] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -1072,14 +1079,14 @@ export function DaytakeLandingPage({ images, film }: { images: Readonly<Record<s
 
   return (
     <div className="daytake" ref={root} id="top" data-motion-paused={motionPaused || !!selected || showFilm}>
-      <style>{pageStyles}</style>
+      <style>{pageStyles + estilosCaptacao}</style>
       <a className="preview-skip" href="#library">Pular para os trabalhos</a>
       <header className="daytake-header daytake-wrap">
         <a className="daytake-logo" href="#top"><Aperture aria-hidden="true" />hadgrafia</a>
         <nav aria-label="Navegação principal">
-          <a href="#about">Como trabalho</a><a href="#library">Trabalhos</a><a href="#portraits">Formatos</a><a href="#sobre">Sobre mim</a>
+          <a href="#library">Trabalhos</a><a href="#processo">Processo</a><a href="#pacotes">Pacotes</a><a href="#sobre">Sobre mim</a>
         </nav>
-        <a className="daytake-header-cta" href="https://wa.me/5511989135902" target="_blank" rel="noreferrer">Fale comigo</a>
+        <a className="daytake-header-cta" href="#briefing">Pedir orçamento</a>
       </header>
       <main>
         <section className="daytake-hero" ref={hero} aria-labelledby="daytake-title">
@@ -1104,6 +1111,8 @@ export function DaytakeLandingPage({ images, film }: { images: Readonly<Record<s
             </div>
           </div>
         </section>
+
+        <ShowreelAnimado fotos={[photos[2], photos[0], photos[4], photos[3], photos[7], photos[11]].map(f => f.src)} aoAbrir={() => setShowFilm(true)} />
 
         <section className="daytake-features daytake-wrap" id="about" aria-label="Como eu trabalho">
           <div className="daytake-feature-grid">{features.map(({ title, description, icon: Icon }) =>
@@ -1132,6 +1141,8 @@ export function DaytakeLandingPage({ images, film }: { images: Readonly<Record<s
           </div>
           <div className="daytake-gallery-footer daytake-wrap"><span>Clique em um trabalho para ver de perto.</span>{motionControl}</div>
         </section>
+
+        <AntesDepois foto={photos[10].src} />
 
         <section className="daytake-editorial daytake-wrap" aria-labelledby="daytake-editorial-title">
           <figure className="daytake-editorial-figure">
@@ -1174,7 +1185,7 @@ export function DaytakeLandingPage({ images, film }: { images: Readonly<Record<s
             <h2 id="daytake-editorial-title">Do material bruto<br />ao vídeo <span>pronto.</span></h2>
             <p>Você envia o material e eu cuido do resto: decupagem, cortes, legendas, cor, trilha e motion. O vídeo chega pronto para postar.</p>
             <div className="daytake-editorial-actions">
-              <a className="daytake-primary" href="https://wa.me/5511989135902?text=Ol%C3%A1%2C%20Giovanna!%20Vi%20seu%20portf%C3%B3lio%20e%20quero%20um%20or%C3%A7amento." target="_blank" rel="noopener">Pedir orçamento <ArrowRight aria-hidden="true" /></a>
+              <a className="daytake-primary" href={linkWhats()} target="_blank" rel="noopener">Pedir orçamento <ArrowRight aria-hidden="true" /></a>
               <button className="daytake-watch" type="button" onClick={() => setShowFilm(true)}><span><Play fill="currentColor" aria-hidden="true" /></span>Ver showreel</button>
             </div>
             <div className="daytake-trust">
@@ -1212,31 +1223,46 @@ export function DaytakeLandingPage({ images, film }: { images: Readonly<Record<s
           </div>
           <a className="daytake-text-link" href="#library">Ver todos os trabalhos <ArrowUpRight aria-hidden="true" /></a>
         </section>
+        <ComoFunciona foto={photos[12].src} />
+        <Pacotes aoEscolher={escolhePacote} />
+
         <section className="daytake-sobre daytake-wrap" id="sobre" aria-labelledby="daytake-sobre-title">
           <figure className="daytake-sobre-foto">
-            {/* Provisório: aqui entra a foto da Giovanna. */}
-            <span className="daytake-sobre-vazio"><ImageIcon aria-hidden="true" /><small>Sua foto aqui</small></span>
+            <img src={fotoGiovanna} alt="Giovanna Hadama em retrato preto e branco, olhando para o alto" width="760" height="1388" loading="lazy" />
           </figure>
           <div className="daytake-sobre-texto">
             <span className="daytake-eyebrow">Sobre mim</span>
             <h2 id="daytake-sobre-title">Oi, eu sou a <span>Giovanna.</span></h2>
-            <p className="daytake-sobre-provisorio">Texto provisório: aqui entra a sua história — como você começou na edição,
-              o que mais gosta de editar e o que a pessoa ganha trabalhando com você.</p>
+            <p>O vídeo me acompanha desde 2017, quando um curso técnico me apresentou à edição e eu não parei mais.
+              Há 3 anos edito profissionalmente, sempre com o olhar de quem também estudou comunicação visual e fotografia.</p>
+            <p>Gosto de vídeos com ritmo e personalidade: reels criativos, podcasts, VTs institucionais, eventos e YouTube em todos os formatos.
+              Comigo você tem prazo cumprido, estética caprichada, cor e áudio no ponto, e uma parceira do briefing à entrega.</p>
+            <p>O que me move é crescer no audiovisual. O sonho? Videoclipes, séries, filmes e realities. Por isso cada projeto recebe o meu melhor.</p>
+            <ul className="daytake-sobre-formacao" aria-label="Formação">
+              <li><b>2017</b><span><strong>Escola Saga</strong> · edição de vídeo, 3D, arte vetorial, desenho e pintura</span></li>
+              <li><b>Técnico</b><span><strong>Etec Carlos de Campos</strong> · Comunicação Visual</span></li>
+              <li><b>Técnico</b><span><strong>Fábrica de Cultura</strong> · Fotografia</span></li>
+              <li><b>2027</b><span><strong>Barão de Mauá</strong> · Produção Audiovisual (em conclusão)</span></li>
+            </ul>
             <ul className="daytake-sobre-ferramentas" aria-label="Ferramentas">
-              <li>Premiere Pro</li><li>After Effects</li>
+              <li>Premiere Pro</li><li>After Effects</li><li>Photoshop</li><li>Illustrator</li><li>CapCut</li>
             </ul>
             <div className="daytake-sobre-acoes">
-              <a className="daytake-primary" href="https://wa.me/5511989135902" target="_blank" rel="noreferrer">Vamos conversar <ArrowRight aria-hidden="true" /></a>
-              <a className="daytake-text-link" href="mailto:hadgrafia.profissional@gmail.com">hadgrafia.profissional@gmail.com</a>
+              <a className="daytake-primary" href="#briefing">Pedir orçamento <ArrowRight aria-hidden="true" /></a>
+              <a className="daytake-text-link" href={linkWhats()} target="_blank" rel="noreferrer">Falar no WhatsApp</a>
             </div>
           </div>
         </section>
+
+        <Briefing pacoteEscolhido={pacote} />
+        <Perguntas />
       </main>
       <footer className="daytake-footer daytake-wrap">
         <div><a className="daytake-logo" href="#top"><Aperture aria-hidden="true" />hadgrafia</a><p>Giovanna Hadama · Edição de vídeo.</p></div>
-        <nav aria-label="Navegação do rodapé"><a href="#about">Como trabalho</a><a href="#library">Trabalhos</a><a href="#portraits">Formatos</a><a href="#sobre">Sobre mim</a></nav>
+        <nav aria-label="Navegação do rodapé"><a href="#showreel">Showreel</a><a href="#library">Trabalhos</a><a href="#antes-depois">Antes e depois</a><a href="#processo">Processo</a><a href="#pacotes">Pacotes</a><a href="#sobre">Sobre mim</a><a href="#briefing">Briefing</a><a href="#perguntas">Perguntas</a></nav>
         <small className="daytake-demo-note">hadgrafia.profissional@gmail.com · WhatsApp (11) 98913-5902 · behance.net/hadgrafia</small>
       </footer>
+      <ContatoFixo />
       {selected && <PreviewDialog label={selected.title} onClose={() => setSelected(null)}>
         <div className="daytake-dialog-tela">
           <img src={selected.src} alt={selected.description} width={selected.width} height={selected.height} />
