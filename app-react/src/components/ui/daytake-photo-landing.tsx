@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import {
   Aperture, ArrowRight, ArrowUpRight, BadgeCheck, Check,
-  Crop, Download, Focus, Headphones, Heart, Image as ImageIcon, MapPin, Maximize,
+  Crop, Download, Focus, Headphones, Heart, Image as ImageIcon, MapPin,
   MessageCircle, Pause, Play, Shapes, Sparkles, Users, Film,
 } from "lucide-react";
 import gsap from "gsap";
@@ -13,7 +13,6 @@ import { MotionPathPlugin } from "gsap/MotionPathPlugin";
 import { useGSAP } from "@gsap/react";
 import { X } from "lucide-react";
 import "@/fontes.css";
-import { ViradaPagina } from "@/components/ui/virada-pagina";
 import "@fontsource/instrument-serif/latin-400.css";
 import "@fontsource/instrument-serif/latin-400-italic.css";
 
@@ -441,7 +440,7 @@ body { background: var(--outer); overflow-x: clip; }
 .daytake-dialog-tela > span { position: absolute; inset: 0; margin: auto; width: 64px; height: 64px; display: grid; place-items: center; border-radius: 50%; color: #0a0a0a; background: rgb(255 255 255 / .9); }
 .daytake-dialog-tela > span svg { width: 22px; height: 22px; margin-left: 3px; }
 .daytake .preview-dialog:has(.daytake-dialog-tela) .daytake-dialog-info { max-width: min(76vh * 9 / 16, 394px); margin-inline: auto; }
-.virada-pagina { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 90; pointer-events: none; visibility: hidden; }
+
 .daytake-dialog-info { display: flex; justify-content: space-between; align-items: center; gap: 18px; padding: 22px; }
 .daytake-dialog-info h2 { font-size: 1.35rem; }
 .daytake-dialog-info p { margin: 9px 0 0; color: var(--muted); font-size: .8rem; line-height: 1.6; }
@@ -696,6 +695,43 @@ body { background: var(--outer); overflow-x: clip; }
   .daytake-gallery-copy { display: none; }
   .daytake-motion-toggle { display: none; }
   .daytake-primary, .daytake-photo > img { transition: none; }
+}
+
+/* Slides: cada seção ocupa a tela inteira e a rolagem encaixa uma de cada vez. */
+html { scroll-snap-type: y mandatory; scroll-padding-top: 0; }
+.daytake { width: 100%; margin: 0; border: 0; border-radius: 0; box-shadow: none; }
+.daytake-header {
+  position: fixed; top: 0; left: 50%; translate: -50% 0; z-index: 40; min-height: 76px;
+  background: linear-gradient(180deg, rgb(6 6 6 / .85), rgb(6 6 6 / 0));
+}
+.daytake main > section {
+  box-sizing: border-box; min-height: 100svh; margin-block: 0;
+  padding-top: 92px; padding-bottom: 40px;
+  scroll-snap-align: start; scroll-snap-stop: always;
+}
+.daytake main > section:not(.daytake-editorial, .daytake-hero) { display: flex; flex-direction: column; justify-content: safe center; }
+.daytake main > .daytake-editorial { align-content: safe center; }
+.daytake-hero { min-height: 100svh; }
+.daytake-footer { scroll-snap-align: end; }
+/* O último slide divide a tela com o rodapé, para o título não ficar sob o cabeçalho. */
+.daytake main > section:last-child { min-height: calc(100svh - 166px); }
+@media (max-height: 760px) and (min-width: 760px) {
+  .daytake main > section { padding-top: 80px; padding-bottom: 14px; }
+}
+/* Legenda sempre visível só nas telas grandes; nas outras aparece ao passar o mouse ou focar. */
+.daytake-photo-arrival:not(.tamanho-grande) .daytake-photo-caption { opacity: 0; transition: opacity .25s; }
+.daytake-photo-arrival:not(.tamanho-grande) .daytake-photo:is(:hover, :focus-visible) .daytake-photo-caption { opacity: 1; }
+/* No computador, duas fileiras de trabalhos com altura calculada para caber no slide. */
+@media (min-width: 760px) {
+  .daytake-gallery { --alto: clamp(190px, calc((100svh - 400px) / 2), 360px); padding-block: 10px; }
+  .daytake-gallery-lane:nth-child(3) { display: none; }
+  .daytake-library-heading { margin-bottom: 12px; }
+}
+@media (max-width: 759px) {
+  .daytake-header { min-height: 64px; }
+  .daytake main > section { padding-top: 76px; padding-bottom: 28px; }
+  .daytake main > .daytake-hero { align-content: safe center; }
+  .daytake main > section:last-child { min-height: calc(100svh - 190px); }
 }
 `;
 
@@ -1019,7 +1055,6 @@ export function DaytakeLandingPage({ images, film }: { images: Readonly<Record<s
     <div className="daytake" ref={root} id="top" data-motion-paused={motionPaused || !!selected || showFilm}>
       <style>{pageStyles}</style>
       <a className="preview-skip" href="#library">Pular para os trabalhos</a>
-      <div className="daytake-window-bar" aria-hidden="true"><span><i /><i /><i /></span><span>hadgrafia</span><Maximize /></div>
       <header className="daytake-header daytake-wrap">
         <a className="daytake-logo" href="#top"><Aperture aria-hidden="true" />hadgrafia</a>
         <nav aria-label="Navegação principal">
@@ -1172,7 +1207,6 @@ export function DaytakeLandingPage({ images, film }: { images: Readonly<Record<s
         <div className="daytake-dialog-info"><div><h2>{selected.title}</h2><p>{selected.description}</p></div>
           <a className="preview-icon-button" href={selected.src} download aria-label={"Baixar " + selected.title}><Download aria-hidden="true" /></a></div>
       </PreviewDialog>}
-      <ViradaPagina raiz={root} />
       {showFilm && <PreviewDialog label="Showreel" onClose={() => setShowFilm(false)}>
         <video className="daytake-studio-film" src={film} poster={editorial.src} controls autoPlay muted playsInline />
         <div className="daytake-dialog-info"><div><h2>Showreel</h2><p>Trechos de trabalhos editados por mim.</p></div></div>
