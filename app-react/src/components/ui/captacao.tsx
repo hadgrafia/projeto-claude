@@ -7,8 +7,8 @@ import {
   Mail, MessageCircle, MessageSquareText, Play, Plus, Scissors, Send, X,
 } from "lucide-react";
 
-import { MidiaViva, reavaliaLoops } from "@/components/ui/midia-viva";
-import { arquivo, posicao as focoDe, type Formato, type Trabalho } from "@/dados/trabalhos";
+import { MidiaViva } from "@/components/ui/midia-viva";
+import { arquivo, monitor, posicao as focoDe, trabalhos, type Formato, type Trabalho } from "@/dados/trabalhos";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
@@ -30,59 +30,55 @@ const semMovimento = () => matchMedia("(prefers-reduced-motion: reduce)").matche
 
 /* ---------- Showreel animado ---------- */
 
-const PALAVRAS = ["Gancho.", "Ritmo.", "Cor.", "Som.", "Motion.", "Entrega."];
+const PALAVRAS = ["Gancho.", "Ritmo.", "Cor.", "Som.", "Corte.", "Motion.", "Legenda.", "Entrega."];
+
+const tc = (s: number) =>
+  "00:00:" + String(Math.floor(s)).padStart(2, "0") + ":" + String(Math.floor((s % 1) * 24)).padStart(2, "0");
 
 /**
- * Showreel curto feito com a estética do site: monitor de programa com timecode, cortes secos
- * entre os trabalhos, palavras em serifa itálica e uma linha do tempo de edição com a agulha andando.
+ * Monitor vertical (9:16) com um vídeo contínuo: um trecho inteiro de cada trabalho, sem texto na
+ * tela e sem cortar as pessoas, ligados por fusões suaves e com loop sem emenda. As palavras, o
+ * nome do cliente, o timecode e a agulha da linha do tempo acompanham o tempo do próprio vídeo.
  */
-export function ShowreelAnimado({ itens, aoAbrir }: { itens: ItemVideo[]; aoAbrir: () => void }) {
+export function ShowreelAnimado({ aoAbrir }: { aoAbrir: () => void }) {
   const raiz = useRef<HTMLElement>(null);
-  const quadros = itens.slice(0, PALAVRAS.length);
+  const video = useRef<HTMLVideoElement>(null);
+  const [atual, setAtual] = useState(0);
+  const trechos = monitor.trechos.map(id => trabalhos.find(t => t.id === id)!).filter(Boolean);
 
+  // Toca só enquanto a seção está na tela (e se a pessoa não pediu menos movimento).
+  useEffect(() => {
+    const v = video.current, secao = raiz.current;
+    if (!v || !secao) return;
+    let quadro = 0, ultimo = -1;
+    const agulha = secao.querySelector<HTMLElement>(".reel-agulha"), relogio = secao.querySelector<HTMLElement>(".reel-tc");
+    const anda = () => {
+      const s = v.currentTime, total = v.duration || monitor.passo * trechos.length;
+      if (agulha) agulha.style.left = (s / total) * 100 + "%";
+      if (relogio) relogio.textContent = tc(s);
+      // A palavra troca no meio da fusão, junto com a imagem.
+      const i = Math.floor((s + 0.3) / monitor.passo) % trechos.length;
+      if (i !== ultimo) { ultimo = i; setAtual(i); }
+      quadro = requestAnimationFrame(anda);
+    };
+    const obs = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !semMovimento()) {
+        if (!v.getAttribute("src")) v.src = monitor.video;
+        v.play().catch(() => {});
+        cancelAnimationFrame(quadro); quadro = requestAnimationFrame(anda);
+      } else { v.pause(); cancelAnimationFrame(quadro); }
+    }, { rootMargin: "200px 0px" });
+    obs.observe(secao);
+    return () => { obs.disconnect(); cancelAnimationFrame(quadro); };
+  }, [trechos.length]);
+
+  // Entrada suave de cada palavra (sem mexer no vídeo).
   useGSAP(() => {
-    const mm = gsap.matchMedia();
-    mm.add("(prefers-reduced-motion: no-preference)", () => {
-      const q = gsap.utils.selector(raiz);
-      const telas = q<HTMLElement>(".reel-quadro"), palavras = q<HTMLElement>(".reel-palavra");
-      const clipes = q<HTMLElement>(".reel-clipe"), tc = q<HTMLElement>(".reel-tc")[0];
-      // Cada vídeo fica 3 s no ar e passa para o próximo numa fusão suave, sem corte seco.
-      const dur = 3, fusao = 0.7;
-      const tl = gsap.timeline({ repeat: -1, paused: true });
-      gsap.set(telas, { autoAlpha: 0 });
-      gsap.set(telas[0], { autoAlpha: 1 });
-      telas.forEach((tela, i) => {
-        const t = i * dur;
-        const anterior = telas[(i - 1 + telas.length) % telas.length];
-        if (i > 0 || telas.length > 1) {
-          tl.fromTo(tela, { autoAlpha: i === 0 ? 1 : 0 }, { autoAlpha: 1, duration: i === 0 ? 0 : fusao, ease: "sine.inOut" }, t);
-          if (i > 0) tl.to(anterior, { autoAlpha: 0, duration: fusao, ease: "sine.inOut" }, t);
-        }
-        tl.fromTo(tela.querySelectorAll("img, video"), { scale: 1.06 }, { scale: 1, duration: dur + fusao, ease: "none" }, t)
-          .set(palavras, { autoAlpha: 0 }, t)
-          .fromTo(palavras[i], { autoAlpha: 0, yPercent: 40, filter: "blur(8px)" },
-            { autoAlpha: 1, yPercent: 0, filter: "blur(0px)", duration: .8, ease: "power3.out" }, t + .3)
-          .set(clipes, { attr: { "data-ativo": "nao" } }, t)
-          .set(clipes[i], { attr: { "data-ativo": "sim" } }, t)
-          .call(reavaliaLoops, [], t + .01)            // o próximo já começa a tocar durante a fusão
-          .call(reavaliaLoops, [], t + fusao + .02);   // e o anterior para quando some
-      });
-      // Fecha o ciclo: o último se funde no primeiro.
-      tl.to(telas[telas.length - 1], { autoAlpha: 0, duration: fusao, ease: "sine.inOut" }, telas.length * dur)
-        .to(telas[0], { autoAlpha: 1, duration: fusao, ease: "sine.inOut" }, telas.length * dur);
-      const total = telas.length * dur + fusao;
-      tl.fromTo(q(".reel-agulha"), { left: "0%" }, { left: "100%", duration: total, ease: "none" }, 0);
-      tl.eventCallback("onUpdate", () => {
-        const s = tl.time();
-        tc.textContent = "00:00:" + String(Math.floor(s)).padStart(2, "0") + ":" + String(Math.floor((s % 1) * 24)).padStart(2, "0");
-      });
-      const gatilho = ScrollTrigger.create({
-        trigger: raiz.current, start: "top 75%", end: "bottom 25%",
-        onToggle: self => self.isActive ? tl.play() : tl.pause(),
-      });
-      return () => { gatilho.kill(); tl.kill(); };
-    });
-  }, { scope: raiz });
+    if (semMovimento()) return;
+    gsap.set(`.reel-palavra:not([data-i="${atual}"])`, { autoAlpha: 0 });
+    gsap.fromTo(`.reel-palavra[data-i="${atual}"]`, { autoAlpha: 0, yPercent: 35, filter: "blur(6px)" },
+      { autoAlpha: 1, yPercent: 0, filter: "blur(0px)", duration: .7, ease: "power3.out" });
+  }, { scope: raiz, dependencies: [atual] });
 
   return (
     <section className="cap-reel daytake-wrap" id="showreel" ref={raiz} aria-labelledby="cap-reel-titulo">
@@ -96,19 +92,23 @@ export function ShowreelAnimado({ itens, aoAbrir }: { itens: ItemVideo[]; aoAbri
       </div>
       <div className="cap-reel-mesa" aria-hidden="true">
         <div className="reel-monitor">
-          {quadros.map((q, i) => <div className="reel-quadro" key={i}><MidiaViva t={q.t} f={q.f} /></div>)}
+          <video ref={video} className="reel-video" poster={monitor.capa} muted loop playsInline preload="auto" disablePictureInPicture />
+          <span className="reel-sombra" />
           <span className="reel-guia" />
-          <span className="reel-rotulo">Programa · hadgrafia</span>
+          <span className="reel-rotulo">{trechos[atual]?.cliente ?? "Harmonika Produtora"}</span>
           <span className="reel-tc">00:00:00:00</span>
-          <div className="reel-palavras">{PALAVRAS.map(p => <span className="reel-palavra" key={p}>{p}</span>)}</div>
+          <div className="reel-palavras">{trechos.map((_, i) =>
+            <span className="reel-palavra" key={i} data-i={i} data-ativa={i === atual || undefined}>{PALAVRAS[i % PALAVRAS.length]}</span>)}</div>
         </div>
         <div className="reel-linha">
           <span className="reel-trilha-nome">V1</span>
-          <div className="reel-trilha">{quadros.map((q, i) =>
-            <span className="reel-clipe" key={i} data-ativo={i === 0 ? "sim" : "nao"}
-              style={{ backgroundImage: `url(${arquivo(q.t, q.f, "capa.jpg")})`, backgroundPosition: focoDe(q.t, q.f) }} />)}</div>
+          <div className="reel-trilha">{trechos.map((t, i) => {
+            const f: Formato = t.duracao.v ? "v" : "h";
+            return <span className="reel-clipe" key={t.id} data-ativo={i === atual ? "sim" : "nao"}
+              style={{ backgroundImage: `url(${arquivo(t, f, "capa.jpg")})`, backgroundPosition: focoDe(t, f) }} />;
+          })}</div>
           <span className="reel-trilha-nome">A1</span>
-          <div className="reel-trilha reel-audio">{Array.from({ length: 48 }, (_, i) =>
+          <div className="reel-trilha reel-audio">{Array.from({ length: 40 }, (_, i) =>
             <i key={i} style={{ height: 22 + Math.round(Math.abs(Math.sin(i * 1.7) * 60 + Math.cos(i * .6) * 18)) + "%" }} />)}</div>
           <span className="reel-agulha-area"><span className="reel-agulha" /></span>
         </div>

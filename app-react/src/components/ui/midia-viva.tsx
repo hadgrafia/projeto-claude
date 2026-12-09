@@ -4,16 +4,17 @@ import { arquivo, posicao, type Formato, type Trabalho } from "@/dados/trabalhos
 /*
  * Capa + loop mudo que toca sozinho quando o cartão aparece na tela.
  *
- * Celulares travam quando decodificam muitos vídeos ao mesmo tempo, então um "maestro" único
- * decide quais tocam: só os que estão bem visíveis, os maiores primeiro, e no máximo
- * LIMITE_CELULAR (ou LIMITE_COMPUTADOR) de uma vez. Os outros voltam para a capa.
- * Tudo pausa quando um vídeo é aberto (pausaLoops) ou quando a pessoa pede menos movimento.
+ * Todos os cartões visíveis rodam ao mesmo tempo. Para o celular dar conta, cada cartão usa o loop
+ * do tamanho em que aparece: os pequenos pegam a versão leve (360p) e os grandes o loop em 720p.
+ * Um "maestro" único dá o play nos visíveis e pausa os que saíram da tela; tudo pausa quando um
+ * vídeo é aberto (pausaLoops) ou quando a pessoa pede menos movimento.
  */
 
-const LIMITE_CELULAR = 2;
-const LIMITE_COMPUTADOR = 6;
+// Teto de segurança de vídeos tocando juntos (bem acima do que cabe numa tela).
+const LIMITE_CELULAR = 10;
+const LIMITE_COMPUTADOR = 32;
 
-type Registro = { fonte: string; fracao: number };
+type Registro = { leve: string; cheio: string; fracao: number };
 const registros = new Map<HTMLVideoElement, Registro>();
 let observador: IntersectionObserver | null = null;
 let pausaGeral = false;
@@ -23,11 +24,9 @@ const semMovimento = () =>
   matchMedia("(prefers-reduced-motion: reduce)").matches ||
   !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
 
-// Quadros escondidos (por exemplo, os cortes do showreel que não estão no ar) não contam.
-const escondido = (v: HTMLVideoElement) => {
-  const quadro = v.closest<HTMLElement>(".reel-quadro");
-  return !!quadro && quadro.style.visibility === "hidden";
-};
+// Cartão pequeno na tela (em pixels reais) usa o loop leve; grande usa o loop cheio.
+const fonteDe = (v: HTMLVideoElement, r: Registro) =>
+  Math.min(v.clientWidth, v.clientHeight) * Math.min(devicePixelRatio || 1, 2) <= 560 ? r.leve : r.cheio;
 
 function decide() {
   agendado = 0;
@@ -36,7 +35,7 @@ function decide() {
   const escolhidos = new Set(
     livre
       ? [...registros]
-          .filter(([v, r]) => r.fracao >= 0.5 && !escondido(v))
+          .filter(([, r]) => r.fracao >= 0.15)
           .map(([v, r]) => ({ v, peso: r.fracao * v.clientWidth * v.clientHeight }))
           .sort((a, b) => b.peso - a.peso)
           .slice(0, limite)
@@ -44,17 +43,11 @@ function decide() {
       : [],
   );
   registros.forEach((r, v) => {
-    // Os cortes do showreel trocam a cada 1,5 s: carregam todos juntos assim que a seção aparece.
-    if (livre && r.fracao > 0 && v.closest(".reel-quadro") && !v.getAttribute("src")) {
-      v.preload = "auto";
-      v.src = r.fonte;
-    }
     if (escolhidos.has(v)) {
-      if (!v.getAttribute("src")) v.src = r.fonte;
+      if (!v.getAttribute("src")) { v.preload = "auto"; v.src = fonteDe(v, r); }
       if (v.paused) v.play().catch(() => {});
     } else if (!v.paused) {
-      v.pause();
-      delete v.dataset.tocando; // volta para a capa em vez de mostrar um quadro parado
+      v.pause(); // continua mostrando o último quadro, sem piscar para a capa
     }
   });
 }
@@ -71,15 +64,15 @@ export function pausaLoops(pausar: boolean) {
   reavaliaLoops();
 }
 
-function registra(v: HTMLVideoElement, fonte: string) {
+function registra(v: HTMLVideoElement, leve: string, cheio: string) {
   observador ??= new IntersectionObserver(entradas => {
     entradas.forEach(e => {
       const r = registros.get(e.target as HTMLVideoElement);
       if (r) r.fracao = e.isIntersecting ? e.intersectionRatio : 0;
     });
     reavaliaLoops();
-  }, { threshold: [0, 0.25, 0.5, 0.75, 1] });
-  registros.set(v, { fonte, fracao: 0 });
+  }, { threshold: [0, 0.15, 0.5, 1] });
+  registros.set(v, { leve, cheio, fracao: 0 });
   observador.observe(v);
   return () => { observador?.unobserve(v); registros.delete(v); reavaliaLoops(); };
 }
@@ -90,7 +83,7 @@ export function MidiaViva({ t, f, className = "", alt = "" }: { t: Trabalho; f: 
   useEffect(() => {
     const v = video.current;
     if (!v) return;
-    return registra(v, arquivo(t, f, "loop.mp4"));
+    return registra(v, arquivo(t, f, "leve.mp4"), arquivo(t, f, "loop.mp4"));
   }, [t, f]);
 
   const estilo: CSSProperties = { objectPosition: posicao(t, f) };

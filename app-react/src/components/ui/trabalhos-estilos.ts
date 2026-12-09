@@ -40,6 +40,7 @@ export const estilosTrabalhos = `
 .trab-selos .trab-selo-ad { color: #0a0a0a; background: var(--sage); border-color: transparent; }
 .trab-texto { display: grid; gap: 3px; max-width: 100%; }
 .trab-texto small { color: var(--muted); font-size: .68rem; letter-spacing: .04em; }
+.trab-cliente { color: var(--sage); font-size: .7rem; line-height: 1.35; }
 .trab-texto strong { font-size: .86rem; font-weight: 600; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .trab-seta {
   position: absolute; top: calc(var(--alto) / 2 - 22px); z-index: 2; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;

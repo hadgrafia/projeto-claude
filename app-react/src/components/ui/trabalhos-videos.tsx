@@ -5,7 +5,7 @@ import {
   RectangleHorizontal, RectangleVertical, SquareSplitHorizontal, Volume2, VolumeX,
 } from "lucide-react";
 import {
-  arquivo, categorias, qualidades, trabalhos,
+  arquivo, categorias, credito, qualidades, trabalhos,
   type Categoria, type Formato, type Qualidade, type Trabalho,
 } from "@/dados/trabalhos";
 
@@ -268,8 +268,9 @@ function Cartao({ t, aoAbrir }: { t: Trabalho; aoAbrir: (t: Trabalho) => void })
           </span>
         </span>
         <span className="trab-texto">
-          <small>{t.categoria} · {minutos}</small>
           <strong>{t.titulo}</strong>
+          <span className="trab-cliente">{credito(t)}</span>
+          <small>{t.categoria} · {minutos}</small>
         </span>
       </button>
     </li>
@@ -279,6 +280,12 @@ function Cartao({ t, aoAbrir }: { t: Trabalho; aoAbrir: (t: Trabalho) => void })
 /** Seção com todos os trabalhos: filtro por categoria e uma fileira deslizante de cartões. */
 export function TodosTrabalhos({ aoAbrir }: { aoAbrir: (t: Trabalho) => void }) {
   const [filtro, setFiltro] = useState<Categoria | "Todos">("Todos");
+  // Os cartões de "Um ritmo para cada formato" abrem esta lista já filtrada.
+  useEffect(() => {
+    const ouve = (e: Event) => setFiltro((e as CustomEvent<Categoria>).detail);
+    window.addEventListener("filtra-trabalhos", ouve);
+    return () => window.removeEventListener("filtra-trabalhos", ouve);
+  }, []);
   const trilho = useRef<HTMLUListElement>(null);
   const [pontas, setPontas] = useState({ inicio: true, fim: false });
   const lista = useMemo(() => filtro === "Todos" ? trabalhos : trabalhos.filter(t => t.categoria === filtro), [filtro]);

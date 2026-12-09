@@ -21,27 +21,24 @@ export const estilosCaptacao = `
 }
 
 /* Showreel */
-.cap-reel { grid-template-columns: minmax(0, .72fr) minmax(0, 1.28fr); align-items: center; column-gap: clamp(28px, 5vw, 72px); }
+.cap-reel { --alt: min(calc(100svh - 300px), 660px); grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: clamp(28px, 6vw, 96px); }
 .cap-reel-texto .daytake-primary { margin-top: 28px; }
-.cap-reel-mesa { display: grid; gap: 12px; width: min(100%, calc((100svh - 250px) * 16 / 9)); justify-self: center; }
-.reel-monitor { position: relative; aspect-ratio: 16 / 9; border-radius: 18px; overflow: hidden; background: #000; border: 1px solid var(--vidro-borda); box-shadow: 0 30px 90px rgb(0 0 0 / .6), 0 0 80px rgb(150 200 140 / .08); }
-.reel-quadro { position: absolute; inset: 0; opacity: 0; }
-.reel-quadro:first-child { opacity: 1; }
-.reel-quadro :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.reel-quadro::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(0 0 0 / .35), transparent 30%, transparent 55%, rgb(0 0 0 / .7)); }
-.reel-flash { position: absolute; inset: 0; background: #f4f4f2; opacity: 0; pointer-events: none; }
-.reel-guia { position: absolute; inset: 7%; border: 1px solid rgb(255 255 255 / .16); border-radius: 6px; pointer-events: none; }
-.reel-rotulo, .reel-tc { position: absolute; top: 14px; font-size: .62rem; letter-spacing: .12em; text-transform: uppercase; color: rgb(255 255 255 / .8); }
-.reel-rotulo { left: 16px; display: flex; align-items: center; gap: 8px; }
-.reel-rotulo::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--sage); box-shadow: 0 0 10px var(--sage); }
-.reel-tc { right: 16px; font-variant-numeric: tabular-nums; letter-spacing: .06em; }
-.reel-palavras { position: absolute; left: 9%; bottom: 10%; }
-.reel-palavra { position: absolute; left: 0; bottom: 0; opacity: 0; white-space: nowrap; color: #fff; font-family: "Instrument Serif", Georgia, serif; font-style: italic; font-size: clamp(2.2rem, 5vw, 4.4rem); line-height: 1; text-shadow: 0 6px 30px rgb(0 0 0 / .5); }
-.reel-palavra:first-child { opacity: 1; }
-.reel-linha { position: relative; display: grid; grid-template-columns: 26px 1fr; gap: 6px 8px; padding: 12px 14px; border-radius: 14px; background: rgb(255 255 255 / .04); border: 1px solid var(--vidro-borda); }
+.cap-reel-mesa { display: grid; gap: 12px; justify-items: center; width: max(calc(var(--alt) * 9 / 16), min(440px, 100%)); justify-self: center; }
+.reel-monitor { position: relative; height: var(--alt); aspect-ratio: 9 / 16; border-radius: 22px; overflow: hidden; background: #000; border: 1px solid var(--vidro-borda); box-shadow: 0 30px 90px rgb(0 0 0 / .6), 0 0 80px rgb(150 200 140 / .08); }
+.reel-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.reel-sombra { position: absolute; inset: 0; background: linear-gradient(180deg, rgb(0 0 0 / .4), transparent 18%, transparent 62%, rgb(0 0 0 / .72)); pointer-events: none; }
+.reel-guia { position: absolute; inset: 6%; border: 1px solid rgb(255 255 255 / .14); border-radius: 8px; pointer-events: none; }
+.reel-rotulo, .reel-tc { position: absolute; top: 14px; font-size: .6rem; letter-spacing: .1em; text-transform: uppercase; color: rgb(255 255 255 / .85); }
+.reel-rotulo { left: 14px; display: flex; align-items: center; gap: 7px; max-width: 58%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.reel-rotulo::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--sage); box-shadow: 0 0 10px var(--sage); }
+.reel-tc { right: 14px; font-variant-numeric: tabular-nums; letter-spacing: .06em; }
+.reel-palavras { position: absolute; left: 10%; right: 10%; bottom: 9%; height: 1.1em; font-size: clamp(2rem, calc(var(--alt) * .085), 3.4rem); }
+.reel-palavra { position: absolute; left: 0; bottom: 0; opacity: 0; visibility: hidden; white-space: nowrap; color: #fff; font-family: "Inter Tight Variable", system-ui, sans-serif; font-weight: 700; font-size: 1em; line-height: 1; letter-spacing: -.035em; text-shadow: 0 4px 24px rgb(0 0 0 / .5); }
+.reel-palavra[data-ativa] { opacity: 1; visibility: visible; }
+.reel-linha { position: relative; box-sizing: border-box; width: 100%; display: grid; grid-template-columns: 26px 1fr; gap: 6px 8px; padding: 12px 14px; border-radius: 14px; background: rgb(255 255 255 / .04); border: 1px solid var(--vidro-borda); }
 .reel-trilha-nome { font-size: .58rem; color: var(--muted); align-self: center; letter-spacing: .1em; }
 .reel-trilha { display: flex; gap: 3px; height: 30px; }
-.reel-clipe { flex: 1; border-radius: 5px; background-size: cover; background-position: center; opacity: .38; filter: grayscale(1); outline: 1px solid transparent; transition: opacity .2s, filter .2s, outline-color .2s; }
+.reel-clipe { flex: 1; min-width: 0; border-radius: 5px; background-size: cover; background-position: center; opacity: .38; filter: grayscale(1); outline: 1px solid transparent; transition: opacity .2s, filter .2s, outline-color .2s; }
 .reel-clipe[data-ativo="sim"] { opacity: 1; filter: none; outline-color: var(--sage); }
 .reel-audio { align-items: center; gap: 2px; height: 22px; }
 .reel-audio i { flex: 1; border-radius: 2px; background: rgb(185 211 168 / .45); }
@@ -201,8 +198,8 @@ export const estilosCaptacao = `
   .cap-reel, .cap-processo { grid-template-columns: 1fr; row-gap: 24px; }
   .cap-reel-texto { text-align: center; display: grid; justify-items: center; }
   .cap-reel-texto .daytake-primary { margin-top: 18px; }
+  .cap-reel { --alt: clamp(300px, calc(100svh - 470px), 520px); }
   .cap-reel-mesa { width: 100%; }
-  .reel-palavra { font-size: 2rem; }
   .cap-comparador { aspect-ratio: 4 / 5; width: 100%; max-height: calc(100svh - 300px); }
   .cap-cabeca p, .cap-reel-texto p, .cap-processo-lado > p { font-size: .84rem; }
   .cap-fio { max-width: none; }

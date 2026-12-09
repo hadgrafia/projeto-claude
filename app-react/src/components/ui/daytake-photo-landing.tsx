@@ -21,7 +21,7 @@ import { estilosCaptacao } from "@/components/ui/captacao-estilos";
 import { PlayerVideo, TodosTrabalhos, formatoPadrao } from "@/components/ui/trabalhos-videos";
 import { estilosTrabalhos } from "@/components/ui/trabalhos-estilos";
 import { LuzCursor, VoltarTopo, estilosNavegacao, useNavegacao } from "@/components/ui/navegacao";
-import { arquivo, posicao, showreel, trabalhos, type Formato, type Trabalho } from "@/dados/trabalhos";
+import { arquivo, credito, posicao, showreel, trabalhos, type Categoria, type Formato, type Trabalho } from "@/dados/trabalhos";
 import { MidiaViva, estilosMidia, pausaLoops } from "@/components/ui/midia-viva";
 import "@fontsource/instrument-serif/latin-400.css";
 import "@fontsource/instrument-serif/latin-400-italic.css";
@@ -338,6 +338,7 @@ body { background: var(--outer); overflow-x: clip; }
 .daytake-photo::after { content: ""; position: absolute; inset: 45% 0 0; z-index: 0; background: linear-gradient(180deg, transparent, rgb(0 0 0 / .72)); pointer-events: none; opacity: 0; transition: opacity .25s; }
 /* Nos cartões menores o título sobe para cima do botão de play e usa a largura toda. */
 .daytake-photo .daytake-photo-caption { right: 12px; left: 12px; bottom: 60px; }
+.daytake-photo-caption small { display: block; margin-top: 5px; font-size: .68em; font-weight: 500; letter-spacing: 0; color: rgb(255 255 255 / .82); }
 .daytake-photo-arrival.tamanho-grande .daytake-photo::after, .daytake-photo:is(:hover, :focus-visible)::after { opacity: 1; }
 .tamanho-estreito .daytake-photo-caption, .tamanho-estreito .daytake-play-badge { display: none; }
 .daytake-play-badge { z-index: 1; }
@@ -409,14 +410,16 @@ body { background: var(--outer); overflow-x: clip; }
 .daytake-portrait-line { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: -1; }
 .daytake-portrait-trace { fill: none; stroke: color-mix(in srgb, var(--blue) 30%, var(--page)); stroke-width: 1.5; }
 .daytake-portrait-line-phone { display: none; }
-.daytake-creators { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, 1fr); width: 100%; }
+.daytake-creators { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(6, 1fr); width: 100%; }
 .daytake-creator-arrival { padding-top: 40px; }
 .daytake-creator-arrival:nth-child(2) { padding-top: 140px; }
 .daytake-creator-arrival:nth-child(3) { padding-top: 20px; }
 .daytake-creator-arrival:nth-child(4) { padding-top: 120px; }
+.daytake-creator-arrival:nth-child(5) { padding-top: 30px; }
+.daytake-creator-arrival:nth-child(6) { padding-top: 130px; }
 .daytake-creator { display: inline-grid; justify-items: center; padding: 0; border: 0; background: transparent; color: var(--ink); border-radius: 24px; }
 .daytake-creator-plate {
-  position: relative; display: block; width: clamp(148px, 15vw, 188px); aspect-ratio: 1;
+  position: relative; display: block; width: clamp(130px, 13vw, 184px); aspect-ratio: 1;
   margin-bottom: 20px;
 }
 .daytake-creator-backplate { position: absolute; inset: 0; border-radius: 28%; transform: rotate(var(--tilt)); background: #e2e2df; }
@@ -426,7 +429,7 @@ body { background: var(--outer); overflow-x: clip; }
 .daytake-creator-backplate.yellow { background: repeating-linear-gradient(-35deg, #e4e4e1 0 9px, #cfcfcb 9px 11px); }
 .daytake-creator-body { position: absolute; inset: 9% 10%; border-radius: 17px; background: #ffffff; box-shadow: 0 8px 18px #0000000f; }
 .daytake-creator-avatar { position: absolute; width: 38%; aspect-ratio: 1; left: 31%; top: 17%; border-radius: 50%; overflow: hidden; transform-origin: 50% 50%; }
-.daytake-creator-avatar img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; filter: grayscale(1) contrast(1.08); transition: filter .4s; }
+.daytake-creator-avatar img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.08); transition: filter .4s; }
 .daytake-creator:is(:hover, :focus-within) .daytake-creator-avatar img { filter: none; }
 .daytake-creator-caption { position: absolute; inset: 59% 11% auto; display: grid; justify-items: center; gap: 8px; color: #0d0d0d; }
 .daytake-creator-caption strong { font-size: clamp(.6rem, .86vw, .75rem); line-height: 1.3; letter-spacing: -.015em; }
@@ -445,6 +448,7 @@ body { background: var(--outer); overflow-x: clip; }
 .particle-3 .daytake-particle { width: 9px; height: 9px; background: var(--sage); }
 .daytake-text-link { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; color: var(--blue); font-size: .78rem; font-weight: 750; }
 .daytake-text-link svg { width: 15px; height: 15px; }
+.daytake-people > .daytake-text-link { align-self: center; margin-top: 12px; }
 .daytake-text-link:hover { text-decoration: underline; text-underline-offset: .3em; }
 .daytake-footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px; border-top: 1px solid var(--line); padding: 30px 0 22px; }
 .daytake-footer p { font-size: .7rem; color: var(--muted); margin: 8px 0; }
@@ -464,6 +468,7 @@ body { background: var(--outer); overflow-x: clip; }
 .daytake-dialog-info { display: flex; justify-content: space-between; align-items: center; gap: 18px; padding: 22px; }
 .daytake-dialog-info h2 { font-size: 1.35rem; }
 .daytake-dialog-info p { margin: 9px 0 0; color: var(--muted); font-size: .8rem; line-height: 1.6; }
+.daytake-dialog-info p.daytake-dialog-cliente { margin-top: 6px; color: var(--sage); font-weight: 550; }
 :root[data-theme="dark"] .daytake-hero-cta { background: var(--accent) !important; }
 :root[data-theme="dark"] .daytake-editorial-toolbar { background: rgb(13 13 13 / .85); }
 :root[data-theme="dark"] .daytake-editorial-toolbar :is(button,a) { color: #f6f6f4; }
@@ -690,12 +695,10 @@ body { background: var(--outer); overflow-x: clip; }
   .daytake-portrait-field { width: min(420px, 100%); height: 530px; margin-top: 20px; }
   .daytake-portrait-line-wide { display: none; }
   .daytake-portrait-line-phone { display: block; }
-  .daytake-creators { grid-template-columns: repeat(2, 1fr); grid-template-rows: 240px 240px; }
-  .daytake-creator-arrival { padding-top: 24px; }
-  .daytake-creator-arrival:nth-child(2) { padding-top: 80px; }
-  .daytake-creator-arrival:nth-child(3) { padding-top: 12px; }
-  .daytake-creator-arrival:nth-child(4) { padding-top: 66px; }
-  .daytake-creator-plate { width: clamp(130px, 35vw, 155px); margin-bottom: 17px; }
+  .daytake-creators { grid-template-columns: repeat(3, 1fr); row-gap: 10px; }
+  .daytake-creator-arrival, .daytake-creator-arrival:nth-child(n) { padding-top: 0; }
+  .daytake-creator-arrival:nth-child(2), .daytake-creator-arrival:nth-child(5) { padding-top: 34px; }
+  .daytake-creator-plate { width: clamp(100px, 29vw, 140px); margin-bottom: 10px; }
   .daytake-creator-caption { gap: 6px; }
   .daytake-creator-caption strong { font-size: .61rem; }
   .daytake-creator-badge { padding: 2px 6px; font-size: .5rem; }
@@ -835,11 +838,18 @@ export function DaytakeLandingPage() {
     { title: "Cor e motion com identidade.", description: "Color grading e motion graphics que dão a cara da marca, do primeiro ao último corte.", icon: Sparkles },
     { title: "No formato certo de cada tela.", description: "Vídeos entregues em 9:16, 4:5, 1:1 e 16:9, prontos para Reels, TikTok, Shorts e YouTube.", icon: Headphones },
   ];
+  // As mesmas categorias de "Todos os trabalhos"; cada cartão abre a lista já filtrada.
+  const cartaoCategoria = (categoria: Categoria, id: string, specialty: string, color: string, tilt: number) => {
+    const t = trabalhos.find(item => item.id === id)!;
+    return { t, f: formatoPadrao(t), name: categoria, specialty, color, tilt };
+  };
   const creators = [
-    { photo: photos[0], name: "Reels & produto", specialty: "Gancho, ritmo e legendas", color: "lavender", tilt: -8 },
-    { photo: photos[3], name: "Recortes", specialty: "Os melhores trechos em vídeos curtos", color: "pink", tilt: 6 },
-    { photo: photos[2], name: "Podcasts & entrevistas", specialty: "Cortes que viram conteúdo", color: "cream", tilt: -5 },
-    { photo: photos[4], name: "Eventos & institucional", specialty: "Cobertura e divulgação", color: "yellow", tilt: 8 },
+    cartaoCategoria("Eventos", "hackathon", "After movies, VTs e depoimentos", "lavender", -8),
+    cartaoCategoria("Criativos", "saude-animal", "Produtos e campanhas para redes", "pink", 6),
+    cartaoCategoria("Saúde", "reels-ortopedia", "Reels e conteúdo médico", "cream", -5),
+    cartaoCategoria("Institucional", "apresentacao-site", "Marcas, consultórios e sites", "yellow", 8),
+    cartaoCategoria("Podcast e Recortes", "episodio-entrevistas", "Episódios e os melhores trechos", "pink", -6),
+    cartaoCategoria("Música", "ao-vivo-joao-do-vo", "Shows ao vivo", "lavender", 5),
   ];
   const waves = [
     { layout: "wide", box: "0 0 1120 390", path: "M -20 190 C 60 190 66 134 140 134 S 300 234 420 234 S 582 114 700 114 S 864 214 980 214 S 1080 170 1140 170" },
@@ -849,6 +859,10 @@ export function DaytakeLandingPage() {
   usePreviewTheme("dark");
   const [selected, setSelected] = useState<Photo | null>(null);
   // O showreel abre no mesmo player dos trabalhos (qualidade, som e tela cheia).
+  const filtraTrabalhos = (categoria: Categoria) => {
+    window.dispatchEvent(new CustomEvent("filtra-trabalhos", { detail: categoria }));
+    document.getElementById("trabalhos")?.scrollIntoView({ behavior: "smooth" });
+  };
   const abreShowreel = () => setVideo({ t: showreel, f: "v" });
   const [video, setVideo] = useState<{ t: Trabalho; f: Formato } | null>(null);
   const [pacote, setPacote] = useState("");
@@ -1110,7 +1124,7 @@ export function DaytakeLandingPage() {
           : <img src={photo.src} alt={copy ? "" : photo.description} width={photo.width} height={photo.height} loading="lazy" />}
         <span className="daytake-photo-badge daytake-category-badge"><Icon aria-hidden="true" /></span>
         <span className="daytake-photo-badge daytake-play-badge"><Play aria-hidden="true" fill="currentColor" /></span>
-        <span className="daytake-photo-caption">{photo.title}</span>
+        <span className="daytake-photo-caption">{photo.title}{photo.trabalho && <small>{credito(photo.trabalho)}</small>}</span>
       </button>
     </div>;
   }
@@ -1152,7 +1166,7 @@ export function DaytakeLandingPage() {
           </div>
         </section>
 
-        <ShowreelAnimado itens={[photos[2], photos[0], photos[4], photos[3], photos[7], photos[11]].flatMap(f => f.trabalho ? [{ t: f.trabalho, f: f.formato }] : [])} aoAbrir={abreShowreel} />
+        <ShowreelAnimado aoAbrir={abreShowreel} />
 
         <section className="daytake-features daytake-wrap" id="about" aria-label="Como eu trabalho">
           <div className="daytake-feature-grid">{features.map(({ title, description, icon: Icon }) =>
@@ -1250,13 +1264,13 @@ export function DaytakeLandingPage() {
               <path className="daytake-portrait-trace" d={path} />
             </svg>)}
             {[0,1,2,3].map(index => <span className={"daytake-particle-arrival particle-" + index} key={index} aria-hidden="true"><i className="daytake-particle" /></span>)}
-            <ul className="daytake-creators">{creators.map(({ photo, name, specialty, color, tilt }) =>
+            <ul className="daytake-creators">{creators.map(({ t, f, name, specialty, color, tilt }) =>
               <li className="daytake-creator-arrival" key={name}>
-                <button className="daytake-creator" type="button" onClick={() => abre(photo)} aria-label={"Ver " + name}>
+                <button className="daytake-creator" type="button" onClick={() => filtraTrabalhos(name)} aria-label={"Ver trabalhos de " + name}>
                   <span className={"daytake-creator-plate " + color} style={{ "--tilt": tilt + "deg" } as CSSProperties}>
                     <span className={"daytake-creator-backplate " + color} aria-hidden="true" />
                     <span className="daytake-creator-body" aria-hidden="true" />
-                    <span className="daytake-creator-avatar"><img src={photo.src} alt={photo.description} width="358" height="358" loading="lazy" style={photo.foco} /></span>
+                    <span className="daytake-creator-avatar"><img src={arquivo(t, f, "capa.jpg")} alt="" width="358" height="358" loading="lazy" style={{ objectPosition: posicao(t, f) }} /></span>
                     <span className="daytake-creator-caption"><strong>{name}</strong><span className="daytake-creator-badge">Ver <ArrowUpRight aria-hidden="true" /></span></span>
                   </span>
                   <small className="daytake-creator-specialty">{specialty}</small>
@@ -1316,7 +1330,8 @@ export function DaytakeLandingPage() {
       </PreviewDialog>}
       {video && <PreviewDialog label={video.t.titulo} vertical={video.f === "v"} largo={video.f === "h"} onClose={() => setVideo(null)}>
         <PlayerVideo trabalho={video.t} formato={video.f} aoMudarFormato={f => setVideo({ t: video.t, f })} />
-        <div className="daytake-dialog-info"><div><h2>{video.t.titulo}</h2><p>{video.t === showreel ? "Trechos de trabalhos editados por mim." : video.t.categoria}</p></div></div>
+        <div className="daytake-dialog-info"><div><h2>{video.t.titulo}</h2>{video.t === showreel ? <p>Trechos de trabalhos editados por mim para clientes da Harmonika Produtora.</p>
+          : <><p className="daytake-dialog-cliente">{credito(video.t)}</p><p>{video.t.categoria}</p></>}</div></div>
       </PreviewDialog>}
     </div>
   );
