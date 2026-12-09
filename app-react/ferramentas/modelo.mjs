@@ -14,12 +14,10 @@ html = html.replace(/<link rel="stylesheet"[^>]*href="([^"]+)"[^>]*>/, (_, href)
   return `<style>${css}</style>`;
 });
 
-// O vídeo não cabe no arquivo único: passa a vir do repositório no GitHub (via jsDelivr)
-const VIDEO = "https://cdn.jsdelivr.net/gh/hadgrafia/projeto-claude@ccr-74c95606-tty300/assets/videos/abertura.mp4";
 
 // JavaScript embutido
 html = html.replace(/<script type="module"[^>]*src="([^"]+)"><\/script>/, (_, src) => {
-  const js = ler(src).toString().replaceAll("/videos/abertura.mp4", VIDEO).replaceAll("</script", "<\\/script");
+  const js = ler(src).toString().replaceAll("</script", "<\\/script");
   return `<script type="module">${js}</script>`;
 });
 

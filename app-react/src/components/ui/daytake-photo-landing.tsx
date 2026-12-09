@@ -21,7 +21,7 @@ import { estilosCaptacao } from "@/components/ui/captacao-estilos";
 import { PlayerVideo, TodosTrabalhos, formatoPadrao } from "@/components/ui/trabalhos-videos";
 import { estilosTrabalhos } from "@/components/ui/trabalhos-estilos";
 import { LuzCursor, VoltarTopo, estilosNavegacao, useNavegacao } from "@/components/ui/navegacao";
-import { arquivo, posicao, trabalhos, type Formato, type Trabalho } from "@/dados/trabalhos";
+import { arquivo, posicao, showreel, trabalhos, type Formato, type Trabalho } from "@/dados/trabalhos";
 import { MidiaViva, estilosMidia, pausaLoops } from "@/components/ui/midia-viva";
 import "@fontsource/instrument-serif/latin-400.css";
 import "@fontsource/instrument-serif/latin-400-italic.css";
@@ -464,7 +464,6 @@ body { background: var(--outer); overflow-x: clip; }
 .daytake-dialog-info { display: flex; justify-content: space-between; align-items: center; gap: 18px; padding: 22px; }
 .daytake-dialog-info h2 { font-size: 1.35rem; }
 .daytake-dialog-info p { margin: 9px 0 0; color: var(--muted); font-size: .8rem; line-height: 1.6; }
-.daytake-studio-film { width: 100%; max-height: 70vh; display: block; background: #0d0d0d; }
 :root[data-theme="dark"] .daytake-hero-cta { background: var(--accent) !important; }
 :root[data-theme="dark"] .daytake-editorial-toolbar { background: rgb(13 13 13 / .85); }
 :root[data-theme="dark"] .daytake-editorial-toolbar :is(button,a) { color: #f6f6f4; }
@@ -795,7 +794,7 @@ const videoDaFoto = ["produto-removedores", "campanha-natal", "episodio-entrevis
   "congresso-inscricao", "reels-raynaud", "feira-turismo", "curso-cardiologia", "pronunciamento"];
 
 /** Página de apresentação editorial completa. Recebe o endereço do vídeo de abertura; as imagens vêm das capas dos trabalhos. */
-export function DaytakeLandingPage({ film }: { film: string }) {
+export function DaytakeLandingPage() {
   const photos = photoNotes.map((photo, index) => ({
     ...photo,
     id: index + 1,
@@ -849,7 +848,8 @@ export function DaytakeLandingPage({ film }: { film: string }) {
   const waveform = [5,11,18,9,22,15,8,24,30,16,23,11,20,28,16,9,21,32,19,25,14,7,15,23,12,29,18,8,20,13,6,11];
   usePreviewTheme("dark");
   const [selected, setSelected] = useState<Photo | null>(null);
-  const [showFilm, setShowFilm] = useState(false);
+  // O showreel abre no mesmo player dos trabalhos (qualidade, som e tela cheia).
+  const abreShowreel = () => setVideo({ t: showreel, f: "v" });
   const [video, setVideo] = useState<{ t: Trabalho; f: Formato } | null>(null);
   const [pacote, setPacote] = useState("");
   function escolhePacote(nome: string) {
@@ -861,7 +861,7 @@ export function DaytakeLandingPage({ film }: { film: string }) {
   const [saved, setSaved] = useState(false);
   const [fullFrame, setFullFrame] = useState(false);
   const nav = useNavegacao();
-  useEffect(() => { pausaLoops(motionPaused || !!selected || showFilm || !!video); }, [motionPaused, selected, showFilm, video]);
+  useEffect(() => { pausaLoops(motionPaused || !!selected || !!video); }, [motionPaused, selected, video]);
   const atual = (link: string) => nav.ativo === link ? "location" as const : undefined;
   const root = useRef<HTMLDivElement>(null);
   const hero = useRef<HTMLElement>(null);
@@ -1116,7 +1116,7 @@ export function DaytakeLandingPage({ film }: { film: string }) {
   }
 
   return (
-    <div className="daytake" ref={root} id="top" data-motion-paused={motionPaused || !!selected || showFilm || !!video}>
+    <div className="daytake" ref={root} id="top" data-motion-paused={motionPaused || !!selected || !!video}>
       <style>{pageStyles + estilosCaptacao + estilosTrabalhos + estilosNavegacao + estilosMidia}</style>
       <LuzCursor />
       <a className="preview-skip" href="#library">Pular para os trabalhos</a>
@@ -1152,7 +1152,7 @@ export function DaytakeLandingPage({ film }: { film: string }) {
           </div>
         </section>
 
-        <ShowreelAnimado itens={[photos[2], photos[0], photos[4], photos[3], photos[7], photos[11]].flatMap(f => f.trabalho ? [{ t: f.trabalho, f: f.formato }] : [])} aoAbrir={() => setShowFilm(true)} />
+        <ShowreelAnimado itens={[photos[2], photos[0], photos[4], photos[3], photos[7], photos[11]].flatMap(f => f.trabalho ? [{ t: f.trabalho, f: f.formato }] : [])} aoAbrir={abreShowreel} />
 
         <section className="daytake-features daytake-wrap" id="about" aria-label="Como eu trabalho">
           <div className="daytake-feature-grid">{features.map(({ title, description, icon: Icon }) =>
@@ -1194,7 +1194,7 @@ export function DaytakeLandingPage({ film }: { film: string }) {
                   aria-label={"Abrir o destaque " + editorial.title} onClick={() => setSelected(editorial)}>
                   <img src={editorial.src} alt={editorial.description} width={editorial.width} height={editorial.height} loading="lazy" style={editorial.foco} />
                 </button>
-                <button className="daytake-editorial-open" type="button" aria-label="Ver o showreel" onClick={() => setShowFilm(true)}><Play fill="currentColor" aria-hidden="true" /></button>
+                <button className="daytake-editorial-open" type="button" aria-label="Ver o showreel" onClick={abreShowreel}><Play fill="currentColor" aria-hidden="true" /></button>
               </div>
               <div className="daytake-editorial-toolbar" role="group" aria-label="Ferramentas do destaque">
                 <button aria-label="Abrir a imagem inteira" onClick={() => setSelected(editorial)}><ImageIcon aria-hidden="true" /></button>
@@ -1228,7 +1228,7 @@ export function DaytakeLandingPage({ film }: { film: string }) {
             <p>Você envia o material e eu cuido do resto: decupagem, cortes, legendas, cor, trilha e motion. O vídeo chega pronto para postar.</p>
             <div className="daytake-editorial-actions">
               <a className="daytake-primary" href={linkWhats()} target="_blank" rel="noopener">Pedir orçamento <ArrowRight aria-hidden="true" /></a>
-              <button className="daytake-watch" type="button" onClick={() => setShowFilm(true)}><span><Play fill="currentColor" aria-hidden="true" /></span>Ver showreel</button>
+              <button className="daytake-watch" type="button" onClick={abreShowreel}><span><Play fill="currentColor" aria-hidden="true" /></span>Ver showreel</button>
             </div>
             <div className="daytake-trust">
               <div className="daytake-trust-item"><Aperture aria-hidden="true" /><span>Premiere Pro<br />e After Effects</span></div>
@@ -1316,11 +1316,7 @@ export function DaytakeLandingPage({ film }: { film: string }) {
       </PreviewDialog>}
       {video && <PreviewDialog label={video.t.titulo} vertical={video.f === "v"} largo={video.f === "h"} onClose={() => setVideo(null)}>
         <PlayerVideo trabalho={video.t} formato={video.f} aoMudarFormato={f => setVideo({ t: video.t, f })} />
-        <div className="daytake-dialog-info"><div><h2>{video.t.titulo}</h2><p>{video.t.categoria}</p></div></div>
-      </PreviewDialog>}
-      {showFilm && <PreviewDialog label="Showreel" onClose={() => setShowFilm(false)}>
-        <video className="daytake-studio-film" src={film} poster={editorial.src} controls autoPlay muted playsInline />
-        <div className="daytake-dialog-info"><div><h2>Showreel</h2><p>Trechos de trabalhos editados por mim.</p></div></div>
+        <div className="daytake-dialog-info"><div><h2>{video.t.titulo}</h2><p>{video.t === showreel ? "Trechos de trabalhos editados por mim." : video.t.categoria}</p></div></div>
       </PreviewDialog>}
     </div>
   );

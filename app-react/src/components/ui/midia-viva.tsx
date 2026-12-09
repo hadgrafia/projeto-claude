@@ -10,8 +10,7 @@ import { arquivo, posicao, type Formato, type Trabalho } from "@/dados/trabalhos
  * Tudo pausa quando um vídeo é aberto (pausaLoops) ou quando a pessoa pede menos movimento.
  */
 
-const VERSAO = "2"; // muda quando os loops são regerados, para o navegador não usar a cópia antiga
-const LIMITE_CELULAR = 3;
+const LIMITE_CELULAR = 2;
 const LIMITE_COMPUTADOR = 6;
 
 type Registro = { fonte: string; fracao: number };
@@ -91,7 +90,7 @@ export function MidiaViva({ t, f, className = "", alt = "" }: { t: Trabalho; f: 
   useEffect(() => {
     const v = video.current;
     if (!v) return;
-    return registra(v, `${arquivo(t, f, "loop.mp4")}?v=${VERSAO}`);
+    return registra(v, arquivo(t, f, "loop.mp4"));
   }, [t, f]);
 
   const estilo: CSSProperties = { objectPosition: posicao(t, f) };

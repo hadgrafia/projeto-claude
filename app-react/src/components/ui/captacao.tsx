@@ -46,22 +46,31 @@ export function ShowreelAnimado({ itens, aoAbrir }: { itens: ItemVideo[]; aoAbri
       const q = gsap.utils.selector(raiz);
       const telas = q<HTMLElement>(".reel-quadro"), palavras = q<HTMLElement>(".reel-palavra");
       const clipes = q<HTMLElement>(".reel-clipe"), tc = q<HTMLElement>(".reel-tc")[0];
-      const dur = 1.5;
+      // Cada vídeo fica 3 s no ar e passa para o próximo numa fusão suave, sem corte seco.
+      const dur = 3, fusao = 0.7;
       const tl = gsap.timeline({ repeat: -1, paused: true });
+      gsap.set(telas, { autoAlpha: 0 });
+      gsap.set(telas[0], { autoAlpha: 1 });
       telas.forEach((tela, i) => {
         const t = i * dur;
-        tl.set(telas, { autoAlpha: 0 }, t).set(tela, { autoAlpha: 1 }, t)
-          .fromTo(tela.querySelectorAll("img, video"), { scale: 1.2, xPercent: i % 2 ? -4 : 4 },
-            { scale: 1.03, xPercent: 0, duration: dur, ease: "none" }, t)
-          .fromTo(q(".reel-flash"), { autoAlpha: .45 }, { autoAlpha: 0, duration: .3, ease: "power2.out" }, t)
+        const anterior = telas[(i - 1 + telas.length) % telas.length];
+        if (i > 0 || telas.length > 1) {
+          tl.fromTo(tela, { autoAlpha: i === 0 ? 1 : 0 }, { autoAlpha: 1, duration: i === 0 ? 0 : fusao, ease: "sine.inOut" }, t);
+          if (i > 0) tl.to(anterior, { autoAlpha: 0, duration: fusao, ease: "sine.inOut" }, t);
+        }
+        tl.fromTo(tela.querySelectorAll("img, video"), { scale: 1.06 }, { scale: 1, duration: dur + fusao, ease: "none" }, t)
           .set(palavras, { autoAlpha: 0 }, t)
-          .fromTo(palavras[i], { autoAlpha: 0, yPercent: 70, filter: "blur(10px)" },
-            { autoAlpha: 1, yPercent: 0, filter: "blur(0px)", duration: .5, ease: "power3.out" }, t + .12)
+          .fromTo(palavras[i], { autoAlpha: 0, yPercent: 40, filter: "blur(8px)" },
+            { autoAlpha: 1, yPercent: 0, filter: "blur(0px)", duration: .8, ease: "power3.out" }, t + .3)
           .set(clipes, { attr: { "data-ativo": "nao" } }, t)
           .set(clipes[i], { attr: { "data-ativo": "sim" } }, t)
-          .call(reavaliaLoops, [], t + .01); // só o corte que está no ar toca o vídeo
+          .call(reavaliaLoops, [], t + .01)            // o próximo já começa a tocar durante a fusão
+          .call(reavaliaLoops, [], t + fusao + .02);   // e o anterior para quando some
       });
-      const total = telas.length * dur;
+      // Fecha o ciclo: o último se funde no primeiro.
+      tl.to(telas[telas.length - 1], { autoAlpha: 0, duration: fusao, ease: "sine.inOut" }, telas.length * dur)
+        .to(telas[0], { autoAlpha: 1, duration: fusao, ease: "sine.inOut" }, telas.length * dur);
+      const total = telas.length * dur + fusao;
       tl.fromTo(q(".reel-agulha"), { left: "0%" }, { left: "100%", duration: total, ease: "none" }, 0);
       tl.eventCallback("onUpdate", () => {
         const s = tl.time();
@@ -88,7 +97,6 @@ export function ShowreelAnimado({ itens, aoAbrir }: { itens: ItemVideo[]; aoAbri
       <div className="cap-reel-mesa" aria-hidden="true">
         <div className="reel-monitor">
           {quadros.map((q, i) => <div className="reel-quadro" key={i}><MidiaViva t={q.t} f={q.f} /></div>)}
-          <span className="reel-flash" />
           <span className="reel-guia" />
           <span className="reel-rotulo">Programa · hadgrafia</span>
           <span className="reel-tc">00:00:00:00</span>
