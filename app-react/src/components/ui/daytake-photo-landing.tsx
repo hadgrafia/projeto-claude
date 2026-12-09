@@ -709,7 +709,7 @@ html { scroll-snap-type: y mandatory; scroll-padding-top: 0; }
   padding-top: 92px; padding-bottom: 40px;
   scroll-snap-align: start; scroll-snap-stop: always;
 }
-.daytake main > section:not(.daytake-editorial, .daytake-hero) { display: flex; flex-direction: column; justify-content: safe center; }
+.daytake main > section:not(.daytake-editorial, .daytake-hero, .daytake-sobre) { display: flex; flex-direction: column; justify-content: safe center; }
 .daytake main > .daytake-editorial { align-content: safe center; }
 .daytake-hero { min-height: 100svh; }
 .daytake-footer { scroll-snap-align: end; }
@@ -732,6 +732,25 @@ html { scroll-snap-type: y mandatory; scroll-padding-top: 0; }
   .daytake main > section { padding-top: 76px; padding-bottom: 28px; }
   .daytake main > .daytake-hero { align-content: safe center; }
   .daytake main > section:last-child { min-height: calc(100svh - 190px); }
+}
+/* Slide Sobre mim: foto em vidro à esquerda, texto e contato à direita. */
+.daytake main > .daytake-sobre { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); align-items: center; align-content: safe center; column-gap: clamp(32px, 6vw, 96px); }
+.daytake-sobre-foto { margin: 0; aspect-ratio: 4 / 5; max-height: calc(100svh - 190px); width: 100%; justify-self: center; border-radius: 26px; overflow: hidden;
+  background: var(--vidro, rgb(255 255 255 / .04)); border: 1px solid var(--vidro-borda); box-shadow: 0 0 60px rgb(150 200 140 / .08); }
+.daytake-sobre-vazio { height: 100%; display: grid; place-content: center; justify-items: center; gap: 10px; color: var(--muted); border: 1px dashed rgb(255 255 255 / .14); border-radius: inherit; }
+.daytake-sobre-vazio svg { width: 34px; height: 34px; opacity: .6; }
+.daytake-sobre-vazio small { font-size: .74rem; }
+.daytake-sobre-texto h2 { margin-top: 18px; }
+.daytake-sobre-texto > p { max-width: 46ch; margin: 22px 0 0; color: var(--muted); font-size: .98rem; line-height: 1.7; }
+.daytake-sobre-provisorio { padding: 14px 16px; border: 1px dashed rgb(255 255 255 / .16); border-radius: 12px; }
+.daytake-sobre-ferramentas { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 24px 0 0; }
+.daytake-sobre-ferramentas li { padding: 8px 14px; border-radius: 99px; font-size: .74rem; color: var(--ink); background: rgb(255 255 255 / .05); border: 1px solid var(--vidro-borda); }
+.daytake-sobre-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; margin-top: 30px; }
+@media (max-width: 759px) {
+  .daytake main > .daytake-sobre { grid-template-columns: 1fr; row-gap: 26px; }
+  .daytake-sobre-foto { width: min(62%, 240px); max-height: none; }
+  .daytake-sobre-texto > p { font-size: .86rem; }
+  .daytake-sobre-acoes .daytake-text-link { font-size: .74rem; }
 }
 `;
 
@@ -1058,7 +1077,7 @@ export function DaytakeLandingPage({ images, film }: { images: Readonly<Record<s
       <header className="daytake-header daytake-wrap">
         <a className="daytake-logo" href="#top"><Aperture aria-hidden="true" />hadgrafia</a>
         <nav aria-label="Navegação principal">
-          <a href="#about">Como trabalho</a><a href="#library">Trabalhos</a><a href="#portraits">Formatos</a>
+          <a href="#about">Como trabalho</a><a href="#library">Trabalhos</a><a href="#portraits">Formatos</a><a href="#sobre">Sobre mim</a>
         </nav>
         <a className="daytake-header-cta" href="https://wa.me/5511989135902" target="_blank" rel="noreferrer">Fale comigo</a>
       </header>
@@ -1193,10 +1212,29 @@ export function DaytakeLandingPage({ images, film }: { images: Readonly<Record<s
           </div>
           <a className="daytake-text-link" href="#library">Ver todos os trabalhos <ArrowUpRight aria-hidden="true" /></a>
         </section>
+        <section className="daytake-sobre daytake-wrap" id="sobre" aria-labelledby="daytake-sobre-title">
+          <figure className="daytake-sobre-foto">
+            {/* Provisório: aqui entra a foto da Giovanna. */}
+            <span className="daytake-sobre-vazio"><ImageIcon aria-hidden="true" /><small>Sua foto aqui</small></span>
+          </figure>
+          <div className="daytake-sobre-texto">
+            <span className="daytake-eyebrow">Sobre mim</span>
+            <h2 id="daytake-sobre-title">Oi, eu sou a <span>Giovanna.</span></h2>
+            <p className="daytake-sobre-provisorio">Texto provisório: aqui entra a sua história — como você começou na edição,
+              o que mais gosta de editar e o que a pessoa ganha trabalhando com você.</p>
+            <ul className="daytake-sobre-ferramentas" aria-label="Ferramentas">
+              <li>Premiere Pro</li><li>After Effects</li>
+            </ul>
+            <div className="daytake-sobre-acoes">
+              <a className="daytake-primary" href="https://wa.me/5511989135902" target="_blank" rel="noreferrer">Vamos conversar <ArrowRight aria-hidden="true" /></a>
+              <a className="daytake-text-link" href="mailto:hadgrafia.profissional@gmail.com">hadgrafia.profissional@gmail.com</a>
+            </div>
+          </div>
+        </section>
       </main>
       <footer className="daytake-footer daytake-wrap">
         <div><a className="daytake-logo" href="#top"><Aperture aria-hidden="true" />hadgrafia</a><p>Giovanna Hadama · Edição de vídeo.</p></div>
-        <nav aria-label="Navegação do rodapé"><a href="#about">Como trabalho</a><a href="#library">Trabalhos</a><a href="#portraits">Formatos</a></nav>
+        <nav aria-label="Navegação do rodapé"><a href="#about">Como trabalho</a><a href="#library">Trabalhos</a><a href="#portraits">Formatos</a><a href="#sobre">Sobre mim</a></nav>
         <small className="daytake-demo-note">hadgrafia.profissional@gmail.com · WhatsApp (11) 98913-5902 · behance.net/hadgrafia</small>
       </footer>
       {selected && <PreviewDialog label={selected.title} onClose={() => setSelected(null)}>
