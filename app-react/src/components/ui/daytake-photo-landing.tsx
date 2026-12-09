@@ -18,6 +18,9 @@ import {
   AntesDepois, Briefing, ComoFunciona, ContatoFixo, Pacotes, Perguntas, ShowreelAnimado, linkWhats,
 } from "@/components/ui/captacao";
 import { estilosCaptacao } from "@/components/ui/captacao-estilos";
+import { PlayerVideo, TodosTrabalhos, formatoPadrao } from "@/components/ui/trabalhos-videos";
+import { estilosTrabalhos } from "@/components/ui/trabalhos-estilos";
+import { trabalhos, type Formato, type Trabalho } from "@/dados/trabalhos";
 import "@fontsource/instrument-serif/latin-400.css";
 import "@fontsource/instrument-serif/latin-400-italic.css";
 
@@ -41,11 +44,13 @@ function usePreviewTheme(defaultTheme: Theme) {
 function PreviewDialog({
   label,
   vertical = false,
+  largo = false,
   onClose,
   children,
 }: {
   label: string;
   vertical?: boolean;
+  largo?: boolean;
   onClose: () => void;
   children: ReactNode;
 }) {
@@ -65,7 +70,7 @@ function PreviewDialog({
   return (
     <dialog
       ref={dialog}
-      className={"preview-dialog" + (vertical ? " preview-dialog-vertical" : "")}
+      className={"preview-dialog" + (vertical ? " preview-dialog-vertical" : "") + (largo ? " preview-dialog-largo" : "")}
       aria-label={label}
       onCancel={event => {
         event.preventDefault();
@@ -761,19 +766,19 @@ html { scroll-snap-type: y mandatory; scroll-padding-top: 0; }
 type Category = "People" | "Objects" | "Places";
 
 const photoNotes: { title: string; category: Category; description: string; size?: [number, number] }[] = [
-  { title: "Removedores Priscila", category: "People", description: "Reels de produto com apresentadora, textos animados e chamada para engajamento." },
+  { title: "Linha de removedores", category: "People", description: "Reels de produto com apresentadora, textos animados e chamada para engajamento." },
   { title: "Meu Pedido de Natal", category: "Objects", description: "Série de sete vídeos em que idosos compartilham seus pedidos de Natal." },
   { title: "Antes do voto, vem a história", category: "People", description: "Série de entrevistas sobre a história por trás de cada escolha." },
-  { title: "Neuropedia — Foslevodopa", category: "Objects", description: "Corte de podcast sobre uma nova terapia para a doença de Parkinson." },
+  { title: "Podcast de neurologia", category: "Objects", description: "Corte de podcast sobre uma nova terapia para a doença de Parkinson." },
   { title: "Dia de Finados", category: "People", description: "Registro de uma ação de acolhimento no Dia de Finados." },
   { title: "O início de um novo ciclo", category: "Places", description: "Apresentação de um novo consultório: nova estrutura, o mesmo propósito." },
   { title: "O Que Fica? — Ep. 1", category: "Objects", description: "Do excesso ao essencial: a mudança de uma casa para um apartamento." },
-  { title: "João do Vô — Música autoral", category: "People", description: "Vídeo para música autoral." },
-  { title: "Jornada Sinhá Junqueira", category: "Objects", description: "Divulgação de um congresso de Ginecologia e Obstetrícia." },
+  { title: "João do Vô · ao vivo", category: "People", description: "Registro de show ao vivo de música autoral." },
+  { title: "Congresso de ginecologia", category: "Objects", description: "Divulgação de um congresso de Ginecologia e Obstetrícia." },
   { title: "Crianças e cães", category: "People", description: "Conteúdo educativo sobre as crianças nos cuidados com o cachorro." },
-  { title: "Vai de Viwa — O mundo é nosso", category: "Places", description: "Série sobre o que movimenta o turismo." },
+  { title: "O mundo é nosso", category: "Places", description: "Série sobre o que movimenta o turismo." },
   { title: "Curso de Ecocardiografia", category: "Objects", description: "Cobertura de um curso prático de ecocardiografia veterinária." },
-  { title: "Um marco na história do GID", category: "People", description: "Anúncio de um evento imobiliário no calendário oficial da cidade.", size: [800, 1000] },
+  { title: "Um marco para a cidade", category: "People", description: "Anúncio de um evento imobiliário no calendário oficial da cidade.", size: [800, 1000] },
 ];
 
 /** Página de apresentação editorial completa. Recebe as fotos hospedadas e o endereço de um vídeo. */
@@ -788,6 +793,14 @@ export function DaytakeLandingPage({ images, film }: { images: Readonly<Record<s
 
 
   type Photo = typeof photos[number];
+  // Cada destaque da galeria abre o vídeo correspondente do catálogo (posição da foto → id do trabalho).
+  const videoDaFoto = ["produto-removedores", "campanha-natal", "episodio-entrevistas", "podcast-neurologia",
+    "acao-comunitaria", "institucional-consultorio", "serie-a-mudanca", "ao-vivo-joao-do-vo",
+    "congresso-inscricao", "", "feira-turismo", "curso-cardiologia", "pronunciamento"];
+  function abre(photo: Photo) {
+    const t = trabalhos.find(item => item.id === videoDaFoto[photo.id - 1]);
+    if (t) setVideo({ t, f: formatoPadrao(t) }); else setSelected(photo);
+  }
   const editorial = photos[12];
   const question = photos[7];
   const galleryRows = [
@@ -820,6 +833,7 @@ export function DaytakeLandingPage({ images, film }: { images: Readonly<Record<s
   usePreviewTheme("dark");
   const [selected, setSelected] = useState<Photo | null>(null);
   const [showFilm, setShowFilm] = useState(false);
+  const [video, setVideo] = useState<{ t: Trabalho; f: Formato } | null>(null);
   const [pacote, setPacote] = useState("");
   function escolhePacote(nome: string) {
     setPacote(nome);
@@ -1070,7 +1084,7 @@ export function DaytakeLandingPage({ images, film }: { images: Readonly<Record<s
     return <div className={("daytake-photo-arrival " + ritmo[posicao % ritmo.length]).trim()} key={photo.id}>
       <button className="daytake-photo" type="button" tabIndex={copy ? -1 : undefined}
         onMouseDown={copy ? event => event.preventDefault() : undefined}
-        aria-label={"Ver " + photo.title} onClick={() => setSelected(photo)}>
+        aria-label={"Ver " + photo.title} onClick={() => abre(photo)}>
         <img src={photo.src} alt={copy ? "" : photo.description} width={photo.width} height={photo.height} loading="lazy" />
         <span className="daytake-photo-badge daytake-category-badge"><Icon aria-hidden="true" /></span>
         <span className="daytake-photo-badge daytake-play-badge"><Play aria-hidden="true" fill="currentColor" /></span>
@@ -1080,13 +1094,13 @@ export function DaytakeLandingPage({ images, film }: { images: Readonly<Record<s
   }
 
   return (
-    <div className="daytake" ref={root} id="top" data-motion-paused={motionPaused || !!selected || showFilm}>
-      <style>{pageStyles + estilosCaptacao}</style>
+    <div className="daytake" ref={root} id="top" data-motion-paused={motionPaused || !!selected || showFilm || !!video}>
+      <style>{pageStyles + estilosCaptacao + estilosTrabalhos}</style>
       <a className="preview-skip" href="#library">Pular para os trabalhos</a>
       <header className="daytake-header daytake-wrap">
         <a className="daytake-logo" href="#top"><Aperture aria-hidden="true" />hadgrafia</a>
         <nav aria-label="Navegação principal">
-          <a href="#library">Trabalhos</a><a href="#processo">Processo</a><a href="#pacotes">Pacotes</a><a href="#sobre">Sobre mim</a>
+          <a href="#trabalhos">Trabalhos</a><a href="#processo">Processo</a><a href="#pacotes">Pacotes</a><a href="#sobre">Sobre mim</a>
         </nav>
         <a className="daytake-header-cta" href="#briefing">Pedir orçamento</a>
       </header>
@@ -1106,7 +1120,7 @@ export function DaytakeLandingPage({ images, film }: { images: Readonly<Record<s
             <span className="daytake-eyebrow">Giovanna Hadama · Editora de vídeo</span>
             <h1 id="daytake-title">Edição que faz<br /><span>o feed parar.</span></h1>
             <p>Edição de vídeo para quem<br className="daytake-wide-break" /> quer se destacar nas redes.</p>
-            <a href="#library" className="daytake-primary daytake-hero-cta">Ver trabalhos <ArrowRight aria-hidden="true" /></a>
+            <a href="#trabalhos" className="daytake-primary daytake-hero-cta">Ver trabalhos <ArrowRight aria-hidden="true" /></a>
             <div className="daytake-counter">
               <span className="daytake-counter-icon"><Film aria-hidden="true" /></span>
               <span><small>Formatos de entrega</small><strong>9:16 · 4:5 · 1:1 · 16:9</strong></span>
@@ -1143,6 +1157,8 @@ export function DaytakeLandingPage({ images, film }: { images: Readonly<Record<s
           </div>
           <div className="daytake-gallery-footer daytake-wrap"><span>Clique em um trabalho para ver de perto.</span>{motionControl}</div>
         </section>
+
+        <TodosTrabalhos aoAbrir={t => setVideo({ t, f: formatoPadrao(t) })} />
 
         <AntesDepois foto={photos[10].src} />
 
@@ -1212,7 +1228,7 @@ export function DaytakeLandingPage({ images, film }: { images: Readonly<Record<s
             {[0,1,2,3].map(index => <span className={"daytake-particle-arrival particle-" + index} key={index} aria-hidden="true"><i className="daytake-particle" /></span>)}
             <ul className="daytake-creators">{creators.map(({ photo, name, specialty, color, tilt }) =>
               <li className="daytake-creator-arrival" key={name}>
-                <button className="daytake-creator" type="button" onClick={() => setSelected(photo)} aria-label={"Ver " + name}>
+                <button className="daytake-creator" type="button" onClick={() => abre(photo)} aria-label={"Ver " + name}>
                   <span className={"daytake-creator-plate " + color} style={{ "--tilt": tilt + "deg" } as CSSProperties}>
                     <span className={"daytake-creator-backplate " + color} aria-hidden="true" />
                     <span className="daytake-creator-body" aria-hidden="true" />
@@ -1223,7 +1239,7 @@ export function DaytakeLandingPage({ images, film }: { images: Readonly<Record<s
                 </button>
               </li>)}</ul>
           </div>
-          <a className="daytake-text-link" href="#library">Ver todos os trabalhos <ArrowUpRight aria-hidden="true" /></a>
+          <a className="daytake-text-link" href="#trabalhos">Ver todos os trabalhos <ArrowUpRight aria-hidden="true" /></a>
         </section>
         <ComoFunciona foto={photos[12].src} />
         <Pacotes aoEscolher={escolhePacote} />
@@ -1261,7 +1277,7 @@ export function DaytakeLandingPage({ images, film }: { images: Readonly<Record<s
       </main>
       <footer className="daytake-footer daytake-wrap">
         <div><a className="daytake-logo" href="#top"><Aperture aria-hidden="true" />hadgrafia</a><p>Giovanna Hadama · Edição de vídeo.</p></div>
-        <nav aria-label="Navegação do rodapé"><a href="#showreel">Showreel</a><a href="#library">Trabalhos</a><a href="#antes-depois">Antes e depois</a><a href="#processo">Processo</a><a href="#pacotes">Pacotes</a><a href="#sobre">Sobre mim</a><a href="#briefing">Briefing</a><a href="#perguntas">Perguntas</a></nav>
+        <nav aria-label="Navegação do rodapé"><a href="#showreel">Showreel</a><a href="#library">Destaques</a><a href="#trabalhos">Todos os trabalhos</a><a href="#antes-depois">Antes e depois</a><a href="#processo">Processo</a><a href="#pacotes">Pacotes</a><a href="#sobre">Sobre mim</a><a href="#briefing">Briefing</a><a href="#perguntas">Perguntas</a></nav>
         <small className="daytake-demo-note">hadgrafia.profissional@gmail.com · WhatsApp (11) 98913-5902 · behance.net/hadgrafia</small>
       </footer>
       <ContatoFixo />
@@ -1272,6 +1288,10 @@ export function DaytakeLandingPage({ images, film }: { images: Readonly<Record<s
         </div>
         <div className="daytake-dialog-info"><div><h2>{selected.title}</h2><p>{selected.description}</p></div>
           <a className="preview-icon-button" href={selected.src} download aria-label={"Baixar " + selected.title}><Download aria-hidden="true" /></a></div>
+      </PreviewDialog>}
+      {video && <PreviewDialog label={video.t.titulo} vertical={video.f === "v"} largo={video.f === "h"} onClose={() => setVideo(null)}>
+        <PlayerVideo trabalho={video.t} formato={video.f} aoMudarFormato={f => setVideo({ t: video.t, f })} />
+        <div className="daytake-dialog-info"><div><h2>{video.t.titulo}</h2><p>{video.t.categoria}</p></div></div>
       </PreviewDialog>}
       {showFilm && <PreviewDialog label="Showreel" onClose={() => setShowFilm(false)}>
         <video className="daytake-studio-film" src={film} poster={editorial.src} controls autoPlay muted playsInline />

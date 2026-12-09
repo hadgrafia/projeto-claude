@@ -1,0 +1,58 @@
+// Catálogo dos trabalhos em vídeo. Os arquivos ficam no armazenamento externo (Cloudflare R2),
+// na pasta de cada trabalho: <id>/<v|h>-<1080|720|480>.mp4, <v|h>-capa.jpg e <v|h>-previa.mp4.
+// "v" é a versão vertical (9:16) e "h" a horizontal (16:9); a duração está em segundos.
+// Para ligar o antes e depois de um trabalho, acrescente `antesDepois: ["v"]` (ou "h") e suba
+// <v|h>-antes-720.mp4 com o material bruto sincronizado com a versão final.
+
+export type Formato = "v" | "h";
+export type Trabalho = {
+  id: string;
+  titulo: string;
+  categoria: Categoria;
+  duracao: Partial<Record<Formato, number>>;
+  antesDepois?: Formato[];
+};
+
+export const categorias = ["Eventos", "Campanhas", "Saúde", "Institucional", "Podcasts e séries", "Música"] as const;
+export type Categoria = typeof categorias[number];
+
+export const qualidades = [1080, 720, 480] as const;
+export type Qualidade = typeof qualidades[number];
+
+/** Endereço base dos vídeos. Em produção vem de VITE_VIDEO_BASE (o domínio público do R2). */
+export const VIDEO_BASE = (import.meta.env.VITE_VIDEO_BASE ?? "/videos/trabalhos/").replace(/\/?$/, "/");
+
+export const arquivo = (t: Trabalho, formato: Formato, nome: string) => `${VIDEO_BASE}${t.id}/${formato}-${nome}`;
+
+export const trabalhos: Trabalho[] = [
+  { id: "feira-turismo", titulo: "Depoimentos em feira de turismo", categoria: "Eventos", duracao: { v: 38 } },
+  { id: "congresso-inscricao", titulo: "Chamada de inscrição para congresso", categoria: "Eventos", duracao: { v: 52 } },
+  { id: "curso-cardiologia", titulo: "After movie de curso de cardiologia veterinária", categoria: "Eventos", duracao: { v: 182, h: 182 } },
+  { id: "acao-comunitaria", titulo: "After movie de ação comunitária", categoria: "Eventos", duracao: { v: 77 } },
+  { id: "hackathon", titulo: "After movie de hackathon corporativo", categoria: "Eventos", duracao: { v: 83, h: 168 } },
+  { id: "encontro-pacientes", titulo: "VT de encontro de pacientes", categoria: "Eventos", duracao: { v: 103 } },
+  { id: "congresso-depoimento", titulo: "Depoimento em congresso médico", categoria: "Eventos", duracao: { v: 116 } },
+  { id: "campanha-natal", titulo: "Campanha de Natal de uma instituição de idosos", categoria: "Campanhas", duracao: { v: 59 } },
+  { id: "lancamento-produto", titulo: "Lançamento de produto com lettering", categoria: "Campanhas", duracao: { v: 47 } },
+  { id: "produto-adesivos", titulo: "Apresentação de produto de beleza", categoria: "Campanhas", duracao: { v: 41 } },
+  { id: "produto-removedores", titulo: "Apresentação de linha de removedores", categoria: "Campanhas", duracao: { h: 50 } },
+  { id: "saude-animal", titulo: "Criativo para saúde animal", categoria: "Campanhas", duracao: { h: 69 } },
+  { id: "programa-agro-1", titulo: "Chamada de programa do agro · parte 1", categoria: "Campanhas", duracao: { v: 28 } },
+  { id: "programa-agro-2", titulo: "Chamada de programa do agro · parte 2", categoria: "Campanhas", duracao: { v: 27 } },
+  { id: "reels-raynaud", titulo: "Reels de estúdio sobre o fenômeno de Raynaud", categoria: "Saúde", duracao: { v: 114 } },
+  { id: "reels-ortopedia", titulo: "Reels de estúdio sobre ortopedia infantil", categoria: "Saúde", duracao: { v: 46 } },
+  { id: "criativo-hemodialise", titulo: "Criativo sobre hemodiálise", categoria: "Saúde", duracao: { v: 96 } },
+  { id: "pilula-medicacao", titulo: "Pílula de conteúdo sobre acesso a medicação", categoria: "Saúde", duracao: { v: 32 } },
+  { id: "institucional-consultorio", titulo: "Institucional de consultório médico", categoria: "Institucional", duracao: { v: 60 } },
+  { id: "apresentacao-site", titulo: "Vídeo de apresentação para site", categoria: "Institucional", duracao: { h: 68 } },
+  { id: "pronunciamento", titulo: "Pronunciamento institucional", categoria: "Institucional", duracao: { v: 133 } },
+  { id: "podcast-neurologia", titulo: "Recorte de podcast de neurologia", categoria: "Podcasts e séries", duracao: { v: 125 } },
+  { id: "podcast-entrevistas", titulo: "Recorte de podcast de entrevistas", categoria: "Podcasts e séries", duracao: { v: 59 } },
+  { id: "episodio-entrevistas", titulo: "Episódio de série de entrevistas", categoria: "Podcasts e séries", duracao: { h: 258 } },
+  { id: "recorte-palestra", titulo: "Recorte de palestra", categoria: "Podcasts e séries", duracao: { v: 37 } },
+  { id: "serie-a-mudanca", titulo: "Série para redes: episódio 1, A mudança", categoria: "Podcasts e séries", duracao: { v: 212 } },
+  { id: "ao-vivo-presente-de-deus", titulo: "Show ao vivo: Presente de Deus", categoria: "Música", duracao: { v: 177 } },
+  { id: "ao-vivo-filhos-da-vila", titulo: "Show ao vivo: Filhos da Vila", categoria: "Música", duracao: { v: 235 } },
+  { id: "ao-vivo-deus-me-proteja", titulo: "Show ao vivo: Deus me proteja", categoria: "Música", duracao: { h: 286 } },
+  { id: "ao-vivo-joao-do-vo", titulo: "Show ao vivo: João do Vô", categoria: "Música", duracao: { h: 166 } },
+];
