@@ -22,7 +22,13 @@ export type Qualidade = typeof qualidades[number];
 /** Endereço base dos vídeos. Em produção vem de VITE_VIDEO_BASE (o domínio público do R2). */
 export const VIDEO_BASE = (import.meta.env.VITE_VIDEO_BASE ?? "/videos/trabalhos/").replace(/\/?$/, "/");
 
-export const arquivo = (t: Trabalho, formato: Formato, nome: string) => `${VIDEO_BASE}${t.id}/${formato}-${nome}`;
+/** Arquivos pequenos (capas e prévias) que o modelo.html leva embutidos, para funcionar sem servidor. */
+const embutidos = (globalThis as { __arquivosEmbutidos?: Record<string, string> }).__arquivosEmbutidos ?? {};
+
+export const arquivo = (t: Trabalho, formato: Formato, nome: string) => {
+  const caminho = `${t.id}/${formato}-${nome}`;
+  return embutidos[caminho] ?? VIDEO_BASE + caminho;
+};
 
 export const trabalhos: Trabalho[] = [
   { id: "feira-turismo", titulo: "Depoimentos em feira de turismo", categoria: "Eventos", duracao: { v: 38 } },

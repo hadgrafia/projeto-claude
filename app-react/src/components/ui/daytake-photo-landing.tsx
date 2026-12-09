@@ -20,6 +20,7 @@ import {
 import { estilosCaptacao } from "@/components/ui/captacao-estilos";
 import { PlayerVideo, TodosTrabalhos, formatoPadrao } from "@/components/ui/trabalhos-videos";
 import { estilosTrabalhos } from "@/components/ui/trabalhos-estilos";
+import { LuzCursor, VoltarTopo, estilosNavegacao, useNavegacao } from "@/components/ui/navegacao";
 import { trabalhos, type Formato, type Trabalho } from "@/dados/trabalhos";
 import "@fontsource/instrument-serif/latin-400.css";
 import "@fontsource/instrument-serif/latin-400-italic.css";
@@ -843,6 +844,8 @@ export function DaytakeLandingPage({ images, film }: { images: Readonly<Record<s
   const [motionPaused, setMotionPaused] = useState(false);
   const [saved, setSaved] = useState(false);
   const [fullFrame, setFullFrame] = useState(false);
+  const nav = useNavegacao();
+  const atual = (link: string) => nav.ativo === link ? "location" as const : undefined;
   const root = useRef<HTMLDivElement>(null);
   const hero = useRef<HTMLElement>(null);
   const gallery = useRef<HTMLDivElement>(null);
@@ -1095,12 +1098,13 @@ export function DaytakeLandingPage({ images, film }: { images: Readonly<Record<s
 
   return (
     <div className="daytake" ref={root} id="top" data-motion-paused={motionPaused || !!selected || showFilm || !!video}>
-      <style>{pageStyles + estilosCaptacao + estilosTrabalhos}</style>
+      <style>{pageStyles + estilosCaptacao + estilosTrabalhos + estilosNavegacao}</style>
+      <LuzCursor />
       <a className="preview-skip" href="#library">Pular para os trabalhos</a>
-      <header className="daytake-header daytake-wrap">
+      <header className="daytake-header daytake-wrap" data-rolou={nav.rolou || undefined}>
         <a className="daytake-logo" href="#top"><Aperture aria-hidden="true" />hadgrafia</a>
         <nav aria-label="Navegação principal">
-          <a href="#trabalhos">Trabalhos</a><a href="#processo">Processo</a><a href="#pacotes">Pacotes</a><a href="#sobre">Sobre mim</a>
+          <a href="#trabalhos" aria-current={atual("trabalhos")}>Trabalhos</a><a href="#processo" aria-current={atual("processo")}>Processo</a><a href="#pacotes" aria-current={atual("pacotes")}>Pacotes</a><a href="#sobre" aria-current={atual("sobre")}>Sobre mim</a>
         </nav>
         <a className="daytake-header-cta" href="#briefing">Pedir orçamento</a>
       </header>
@@ -1275,6 +1279,7 @@ export function DaytakeLandingPage({ images, film }: { images: Readonly<Record<s
         <Briefing pacoteEscolhido={pacote} />
         <Perguntas />
       </main>
+      <VoltarTopo visivel={nav.longe} />
       <footer className="daytake-footer daytake-wrap">
         <div><a className="daytake-logo" href="#top"><Aperture aria-hidden="true" />hadgrafia</a><p>Giovanna Hadama · Edição de vídeo.</p></div>
         <nav aria-label="Navegação do rodapé"><a href="#showreel">Showreel</a><a href="#library">Destaques</a><a href="#trabalhos">Todos os trabalhos</a><a href="#antes-depois">Antes e depois</a><a href="#processo">Processo</a><a href="#pacotes">Pacotes</a><a href="#sobre">Sobre mim</a><a href="#briefing">Briefing</a><a href="#perguntas">Perguntas</a></nav>

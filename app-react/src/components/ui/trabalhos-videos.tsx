@@ -176,6 +176,7 @@ export function PlayerVideo({ trabalho, formato, aoMudarFormato }: {
             }
           }}
           onEnded={() => setTocando(false)}
+          onError={() => { setCarregando(false); setAviso("Este vídeo não pôde ser carregado agora. Tente de novo em instantes."); }}
         />
         {comparar && temAntes && <>
           <video
