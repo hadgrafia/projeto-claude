@@ -7,7 +7,7 @@ import {
   Mail, MessageCircle, MessageSquareText, Play, Plus, Scissors, Send, X,
 } from "lucide-react";
 
-import { MidiaViva } from "@/components/ui/midia-viva";
+import { MidiaViva, reavaliaLoops } from "@/components/ui/midia-viva";
 import { arquivo, posicao as focoDe, type Formato, type Trabalho } from "@/dados/trabalhos";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
@@ -58,7 +58,8 @@ export function ShowreelAnimado({ itens, aoAbrir }: { itens: ItemVideo[]; aoAbri
           .fromTo(palavras[i], { autoAlpha: 0, yPercent: 70, filter: "blur(10px)" },
             { autoAlpha: 1, yPercent: 0, filter: "blur(0px)", duration: .5, ease: "power3.out" }, t + .12)
           .set(clipes, { attr: { "data-ativo": "nao" } }, t)
-          .set(clipes[i], { attr: { "data-ativo": "sim" } }, t);
+          .set(clipes[i], { attr: { "data-ativo": "sim" } }, t)
+          .call(reavaliaLoops, [], t + .01); // só o corte que está no ar toca o vídeo
       });
       const total = telas.length * dur;
       tl.fromTo(q(".reel-agulha"), { left: "0%" }, { left: "100%", duration: total, ease: "none" }, 0);

@@ -334,7 +334,11 @@ body { background: var(--outer); overflow-x: clip; }
 .daytake-category-badge svg { width: 13px; height: 13px; }
 .daytake-play-badge { bottom: 12px; right: 12px; width: 35px; height: 35px; background: var(--sage); color: #0d0d0d; }
 .daytake-play-badge svg { width: 13px; height: 13px; margin-left: 2px; }
-.daytake-photo-caption { position: absolute; z-index: 1; left: 14px; right: 54px; bottom: 15px; color: #f6f6f4; font-family: "Instrument Serif", serif; font-size: clamp(1rem, 1.35vw, 1.3rem); line-height: 1.05; text-align: left; text-shadow: 0 2px 8px rgb(0 0 0 / .5); }
+.daytake-photo-caption { position: absolute; z-index: 1; left: 14px; right: 54px; bottom: 15px; color: #fff; font-family: "Inter Tight Variable", system-ui, sans-serif; font-weight: 600; font-size: clamp(.82rem, 1vw, .98rem); line-height: 1.2; letter-spacing: -.01em; text-align: left; text-shadow: 0 1px 2px rgb(0 0 0 / .6), 0 2px 12px rgb(0 0 0 / .55); }
+.daytake-photo::after { content: ""; position: absolute; inset: 45% 0 0; z-index: 0; background: linear-gradient(180deg, transparent, rgb(0 0 0 / .72)); pointer-events: none; opacity: 0; transition: opacity .25s; }
+/* Nos cartões menores o título sobe para cima do botão de play e usa a largura toda. */
+.daytake-photo .daytake-photo-caption { right: 12px; left: 12px; bottom: 60px; }
+.daytake-photo-arrival.tamanho-grande .daytake-photo::after, .daytake-photo:is(:hover, :focus-visible)::after { opacity: 1; }
 .tamanho-estreito .daytake-photo-caption, .tamanho-estreito .daytake-play-badge { display: none; }
 .daytake-play-badge { z-index: 1; }
 .daytake-gallery-footer { display: flex; align-items: center; justify-content: space-between; color: var(--muted); font-size: .68rem; margin-top: 12px; }
@@ -649,7 +653,7 @@ body { background: var(--outer); overflow-x: clip; }
   .daytake-gallery-tilt { gap: 12px; }
   .daytake-gallery-lane:nth-child(3) { display: none; }
   .daytake-photo { border-radius: 16px; }
-  .daytake-photo-caption { left: 10px; right: 44px; bottom: 11px; font-size: .84rem; }
+  .daytake-photo-caption { left: 10px; right: 44px; bottom: 11px; font-size: .78rem; }
   .daytake-photo-arrival:not(.tamanho-grande) .daytake-photo-caption { right: 10px; bottom: 44px; }
   .daytake-category-badge { width: 23px; height: 23px; top: 8px; left: 8px; }
   .daytake-category-badge svg { width: 11px; height: 11px; }
@@ -834,9 +838,9 @@ export function DaytakeLandingPage({ film }: { film: string }) {
   ];
   const creators = [
     { photo: photos[0], name: "Reels & produto", specialty: "Gancho, ritmo e legendas", color: "lavender", tilt: -8 },
-    { photo: photos[4], name: "Séries", specialty: "Episódios com identidade", color: "pink", tilt: 6 },
-    { photo: photos[7], name: "Podcasts & entrevistas", specialty: "Cortes que viram conteúdo", color: "cream", tilt: -5 },
-    { photo: photos[9], name: "Eventos & institucional", specialty: "Cobertura e divulgação", color: "yellow", tilt: 8 },
+    { photo: photos[3], name: "Recortes", specialty: "Os melhores trechos em vídeos curtos", color: "pink", tilt: 6 },
+    { photo: photos[2], name: "Podcasts & entrevistas", specialty: "Cortes que viram conteúdo", color: "cream", tilt: -5 },
+    { photo: photos[4], name: "Eventos & institucional", specialty: "Cobertura e divulgação", color: "yellow", tilt: 8 },
   ];
   const waves = [
     { layout: "wide", box: "0 0 1120 390", path: "M -20 190 C 60 190 66 134 140 134 S 300 234 420 234 S 582 114 700 114 S 864 214 980 214 S 1080 170 1140 170" },
@@ -1161,7 +1165,7 @@ export function DaytakeLandingPage({ film }: { film: string }) {
         <section className="daytake-library" id="library" ref={library} aria-labelledby="library-title">
           <div className="daytake-library-heading daytake-wrap">
             <h2 id="library-title">Trabalhos <span>recentes.</span></h2>
-            <p>Reels, séries, podcasts e eventos.</p>
+            <p>Reels, podcasts, recortes e eventos.</p>
           </div>
           <div className="daytake-gallery" ref={gallery}>
             <div className="daytake-gallery-tilt">

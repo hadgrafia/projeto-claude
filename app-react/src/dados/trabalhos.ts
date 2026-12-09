@@ -13,7 +13,7 @@ export type Trabalho = {
   antesDepois?: Formato[];
 };
 
-export const categorias = ["Eventos", "Campanhas", "Saúde", "Institucional", "Podcasts e séries", "Música"] as const;
+export const categorias = ["Eventos", "Campanhas", "Saúde", "Institucional", "Podcast e recortes", "Música"] as const;
 export type Categoria = typeof categorias[number];
 
 export const qualidades = [1080, 720, 480] as const;
@@ -52,11 +52,11 @@ export const trabalhos: Trabalho[] = [
   { id: "institucional-consultorio", titulo: "Institucional de consultório médico", categoria: "Institucional", duracao: { v: 60 } },
   { id: "apresentacao-site", titulo: "Vídeo de apresentação para site", categoria: "Institucional", duracao: { h: 68 } },
   { id: "pronunciamento", titulo: "Pronunciamento institucional", categoria: "Institucional", duracao: { v: 133 } },
-  { id: "podcast-neurologia", titulo: "Recorte de podcast de neurologia", categoria: "Podcasts e séries", duracao: { v: 125 } },
-  { id: "podcast-entrevistas", titulo: "Recorte de podcast de entrevistas", categoria: "Podcasts e séries", duracao: { v: 59 } },
-  { id: "episodio-entrevistas", titulo: "Episódio de série de entrevistas", categoria: "Podcasts e séries", duracao: { h: 258 } },
-  { id: "recorte-palestra", titulo: "Recorte de palestra", categoria: "Podcasts e séries", duracao: { v: 37 } },
-  { id: "serie-a-mudanca", titulo: "Série para redes: episódio 1, A mudança", categoria: "Podcasts e séries", duracao: { v: 212 } },
+  { id: "podcast-neurologia", titulo: "Recorte de podcast de neurologia", categoria: "Podcast e recortes", duracao: { v: 125 } },
+  { id: "podcast-entrevistas", titulo: "Recorte de podcast de entrevistas", categoria: "Podcast e recortes", duracao: { v: 59 } },
+  { id: "episodio-entrevistas", titulo: "Episódio de série de entrevistas", categoria: "Podcast e recortes", duracao: { h: 258 } },
+  { id: "recorte-palestra", titulo: "Recorte de palestra", categoria: "Podcast e recortes", duracao: { v: 37 } },
+  { id: "serie-a-mudanca", titulo: "Série para redes: episódio 1, A mudança", categoria: "Podcast e recortes", duracao: { v: 212 } },
   { id: "ao-vivo-presente-de-deus", titulo: "Show ao vivo: Presente de Deus", categoria: "Música", duracao: { v: 177 } },
   { id: "ao-vivo-filhos-da-vila", titulo: "Show ao vivo: Filhos da Vila", categoria: "Música", duracao: { v: 235 } },
   { id: "ao-vivo-deus-me-proteja", titulo: "Show ao vivo: Deus me proteja", categoria: "Música", duracao: { h: 286 } },
