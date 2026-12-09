@@ -62,3 +62,46 @@ export const trabalhos: Trabalho[] = [
   { id: "ao-vivo-deus-me-proteja", titulo: "Show ao vivo: Deus me proteja", categoria: "Música", duracao: { h: 286 } },
   { id: "ao-vivo-joao-do-vo", titulo: "Show ao vivo: João do Vô", categoria: "Música", duracao: { h: 166 } },
 ];
+
+/**
+ * Ponto de foco (x%, y%) de cada vídeo, onde estão os rostos: usado no object-position das capas e
+ * dos loops, para o recorte dos cartões não cortar as pessoas. Medido por detecção de rosto nas
+ * capas e nos loops; os casos sem rosto ou ambíguos foram ajustados a olho.
+ */
+const focos: Record<string, Partial<Record<Formato, [number, number]>>> = {
+  "acao-comunitaria": { v: [71, 40] },
+  "ao-vivo-deus-me-proteja": { h: [50, 39] },
+  "ao-vivo-filhos-da-vila": { v: [51, 41] },
+  "ao-vivo-joao-do-vo": { h: [55, 25] },
+  "ao-vivo-presente-de-deus": { v: [50, 21] },
+  "apresentacao-site": { h: [54, 25] },
+  "campanha-natal": { v: [51, 37] },
+  "congresso-depoimento": { v: [53, 35] },
+  "congresso-inscricao": { v: [52, 35] },
+  "criativo-hemodialise": { v: [49, 31] },
+  "curso-cardiologia": { v: [46, 29], h: [37, 29] },
+  "encontro-pacientes": { v: [61, 29] },
+  "episodio-entrevistas": { h: [45, 28] },
+  "feira-turismo": { v: [59, 32] },
+  "hackathon": { v: [50, 27], h: [43, 33] },
+  "institucional-consultorio": { v: [61, 25] },
+  "lancamento-produto": { v: [50, 30] },
+  "pilula-medicacao": { v: [56, 24] },
+  "podcast-entrevistas": { v: [49, 26] },
+  "podcast-neurologia": { v: [55, 20] },
+  "produto-adesivos": { v: [47, 22] },
+  "produto-removedores": { h: [50, 20] },
+  "programa-agro-1": { v: [50, 50] },
+  "programa-agro-2": { v: [52, 35] },
+  "pronunciamento": { v: [51, 24] },
+  "recorte-palestra": { v: [50, 25] },
+  "reels-ortopedia": { v: [51, 29] },
+  "reels-raynaud": { v: [52, 27] },
+  "saude-animal": { h: [52, 30] },
+  "serie-a-mudanca": { v: [50, 50] },
+};
+
+export const posicao = (t: Trabalho, formato: Formato) => {
+  const [x, y] = focos[t.id]?.[formato] ?? [50, 35];
+  return `${x}% ${y}%`;
+};

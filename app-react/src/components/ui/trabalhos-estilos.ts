@@ -25,11 +25,9 @@ export const estilosTrabalhos = `
 .trab-v { width: calc(var(--alto) * 9 / 16); }
 .trab-h { width: calc(var(--alto) * 9 / 16 * 1.9); }
 .trab-midia img, .trab-midia video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .5s cubic-bezier(.2, .7, .2, 1), opacity .3s; }
-.trab-midia video { opacity: 0; }
 .trab-midia img[data-falhou] { visibility: hidden; }
-.trab-midia video[data-ativa="true"] { opacity: 1; }
 .trab-midia::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgb(0 0 0 / .55)); pointer-events: none; }
-.trab-cartao > button:hover .trab-midia img, .trab-cartao > button:focus-visible .trab-midia img { transform: scale(1.04); }
+.trab-cartao > button:hover .trab-midia :is(img, video), .trab-cartao > button:focus-visible .trab-midia :is(img, video) { transform: scale(1.04); }
 .trab-play {
   position: absolute; left: 50%; top: 50%; z-index: 1; display: grid; place-items: center; width: 52px; height: 52px; margin: -26px 0 0 -26px;
   border-radius: 50%; color: #0a0a0a; background: rgb(244 244 242 / .92); box-shadow: 0 10px 30px rgb(0 0 0 / .4);
@@ -37,7 +35,6 @@ export const estilosTrabalhos = `
 }
 .trab-play svg { width: 18px; height: 18px; margin-left: 2px; }
 .trab-cartao > button:hover .trab-play { transform: scale(1.08); }
-.trab-cartao > button:hover .trab-midia video[data-ativa="true"] ~ .trab-play { opacity: 0; }
 .trab-selos { position: absolute; left: 10px; bottom: 10px; z-index: 1; display: flex; flex-wrap: wrap; gap: 5px; }
 .trab-selos i { padding: 3px 8px; border-radius: 99px; font-style: normal; font-size: .6rem; font-weight: 600; letter-spacing: .06em; color: #fff; background: rgb(0 0 0 / .45); border: 1px solid rgb(255 255 255 / .18); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 .trab-selos .trab-selo-ad { color: #0a0a0a; background: var(--sage); border-color: transparent; }

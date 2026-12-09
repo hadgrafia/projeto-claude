@@ -7,7 +7,12 @@ import {
   Mail, MessageCircle, MessageSquareText, Play, Plus, Scissors, Send, X,
 } from "lucide-react";
 
+import { MidiaViva } from "@/components/ui/midia-viva";
+import { arquivo, posicao as focoDe, type Formato, type Trabalho } from "@/dados/trabalhos";
+
 gsap.registerPlugin(useGSAP, ScrollTrigger);
+
+type ItemVideo = { t: Trabalho; f: Formato };
 
 /* ---------- Contato ---------- */
 
@@ -31,9 +36,9 @@ const PALAVRAS = ["Gancho.", "Ritmo.", "Cor.", "Som.", "Motion.", "Entrega."];
  * Showreel curto feito com a estética do site: monitor de programa com timecode, cortes secos
  * entre os trabalhos, palavras em serifa itálica e uma linha do tempo de edição com a agulha andando.
  */
-export function ShowreelAnimado({ fotos, aoAbrir }: { fotos: string[]; aoAbrir: () => void }) {
+export function ShowreelAnimado({ itens, aoAbrir }: { itens: ItemVideo[]; aoAbrir: () => void }) {
   const raiz = useRef<HTMLElement>(null);
-  const quadros = fotos.slice(0, PALAVRAS.length);
+  const quadros = itens.slice(0, PALAVRAS.length);
 
   useGSAP(() => {
     const mm = gsap.matchMedia();
@@ -46,7 +51,7 @@ export function ShowreelAnimado({ fotos, aoAbrir }: { fotos: string[]; aoAbrir: 
       telas.forEach((tela, i) => {
         const t = i * dur;
         tl.set(telas, { autoAlpha: 0 }, t).set(tela, { autoAlpha: 1 }, t)
-          .fromTo(tela.querySelector("img"), { scale: 1.2, xPercent: i % 2 ? -4 : 4 },
+          .fromTo(tela.querySelectorAll("img, video"), { scale: 1.2, xPercent: i % 2 ? -4 : 4 },
             { scale: 1.03, xPercent: 0, duration: dur, ease: "none" }, t)
           .fromTo(q(".reel-flash"), { autoAlpha: .45 }, { autoAlpha: 0, duration: .3, ease: "power2.out" }, t)
           .set(palavras, { autoAlpha: 0 }, t)
@@ -81,7 +86,7 @@ export function ShowreelAnimado({ fotos, aoAbrir }: { fotos: string[]; aoAbrir: 
       </div>
       <div className="cap-reel-mesa" aria-hidden="true">
         <div className="reel-monitor">
-          {quadros.map((src, i) => <div className="reel-quadro" key={i}><img src={src} alt="" loading="lazy" /></div>)}
+          {quadros.map((q, i) => <div className="reel-quadro" key={i}><MidiaViva t={q.t} f={q.f} /></div>)}
           <span className="reel-flash" />
           <span className="reel-guia" />
           <span className="reel-rotulo">Programa · hadgrafia</span>
@@ -90,8 +95,9 @@ export function ShowreelAnimado({ fotos, aoAbrir }: { fotos: string[]; aoAbrir: 
         </div>
         <div className="reel-linha">
           <span className="reel-trilha-nome">V1</span>
-          <div className="reel-trilha">{quadros.map((src, i) =>
-            <span className="reel-clipe" key={i} data-ativo={i === 0 ? "sim" : "nao"} style={{ backgroundImage: `url(${src})` }} />)}</div>
+          <div className="reel-trilha">{quadros.map((q, i) =>
+            <span className="reel-clipe" key={i} data-ativo={i === 0 ? "sim" : "nao"}
+              style={{ backgroundImage: `url(${arquivo(q.t, q.f, "capa.jpg")})`, backgroundPosition: focoDe(q.t, q.f) }} />)}</div>
           <span className="reel-trilha-nome">A1</span>
           <div className="reel-trilha reel-audio">{Array.from({ length: 48 }, (_, i) =>
             <i key={i} style={{ height: 22 + Math.round(Math.abs(Math.sin(i * 1.7) * 60 + Math.cos(i * .6) * 18)) + "%" }} />)}</div>
@@ -104,7 +110,7 @@ export function ShowreelAnimado({ fotos, aoAbrir }: { fotos: string[]; aoAbrir: 
 
 /* ---------- Antes e depois ---------- */
 
-export function AntesDepois({ foto }: { foto: string }) {
+export function AntesDepois({ foto, foco }: { foto: string; foco?: CSSProperties }) {
   const raiz = useRef<HTMLElement>(null);
   const [posicao, setPosicao] = useState(50);
 
@@ -126,8 +132,8 @@ export function AntesDepois({ foto }: { foto: string }) {
         <p>Arraste a barra e compare o material como ele chega até mim e como ele sai da edição.</p>
       </div>
       <div className="cap-comparador" style={{ "--pos": posicao + "%" } as CSSProperties}>
-        <img className="cap-bruto" src={foto} alt="Quadro do material bruto, sem tratamento de cor" />
-        <div className="cap-pos"><img src={foto} alt="O mesmo quadro depois da edição, com cor e contraste tratados" /></div>
+        <img className="cap-bruto" src={foto} style={foco} alt="Quadro do material bruto, sem tratamento de cor" />
+        <div className="cap-pos"><img src={foto} style={foco} alt="O mesmo quadro depois da edição, com cor e contraste tratados" /></div>
         <span className="cap-rotulo cap-rotulo-bruto">Bruto</span>
         <span className="cap-rotulo cap-rotulo-pos">Pós</span>
         <span className="cap-barra" aria-hidden="true"><span className="cap-alca"><ChevronsLeftRight /></span></span>
@@ -159,7 +165,7 @@ const COMENTARIOS = [
   { tempo: "00:26", em: 81, texto: "Amei essa cor, pode manter!" },
 ];
 
-export function ComoFunciona({ foto }: { foto: string }) {
+export function ComoFunciona({ foto, item }: { foto: string; item?: ItemVideo }) {
   const raiz = useRef<HTMLElement>(null);
 
   useGSAP(() => {
@@ -196,7 +202,7 @@ export function ComoFunciona({ foto }: { foto: string }) {
         <p>Um processo simples, sem burocracia. Os ajustes são feitos pelo <strong>Frame.io</strong>: você recebe um link,
           assiste e marca o que quer mudar no segundo exato do vídeo.</p>
         <figure className="cap-fio" aria-label="Exemplo de revisão no Frame.io com comentários na minutagem">
-          <div className="fio-tela"><img src={foto} alt="" loading="lazy" /><span className="fio-selo">Revisão · Frame.io</span></div>
+          <div className="fio-tela">{item ? <MidiaViva t={item.t} f={item.f} /> : <img src={foto} alt="" loading="lazy" />}<span className="fio-selo">Revisão · Frame.io</span></div>
           <div className="fio-barra">
             <span className="fio-agulha" />
             {COMENTARIOS.map(c => <span className="fio-marca" key={c.tempo} style={{ left: c.em + "%" }} />)}

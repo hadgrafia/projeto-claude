@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import {
   Aperture, ArrowRight, ArrowUpRight, BadgeCheck, Check,
   Crop, Download, Focus, Headphones, Heart, Image as ImageIcon, MapPin,
@@ -21,7 +21,8 @@ import { estilosCaptacao } from "@/components/ui/captacao-estilos";
 import { PlayerVideo, TodosTrabalhos, formatoPadrao } from "@/components/ui/trabalhos-videos";
 import { estilosTrabalhos } from "@/components/ui/trabalhos-estilos";
 import { LuzCursor, VoltarTopo, estilosNavegacao, useNavegacao } from "@/components/ui/navegacao";
-import { arquivo, trabalhos, type Formato, type Trabalho } from "@/dados/trabalhos";
+import { arquivo, posicao, trabalhos, type Formato, type Trabalho } from "@/dados/trabalhos";
+import { MidiaViva, estilosMidia, pausaLoops } from "@/components/ui/midia-viva";
 import "@fontsource/instrument-serif/latin-400.css";
 import "@fontsource/instrument-serif/latin-400-italic.css";
 
@@ -293,7 +294,8 @@ body { background: var(--outer); overflow-x: clip; }
 .daytake-mosaic-column { min-width: 0; overflow: visible; }
 .daytake-mosaic-track { will-change: transform; }
 .daytake-mosaic-set { display: grid; gap: var(--mosaic-gap); padding-bottom: var(--mosaic-gap); }
-.daytake-mosaic-tile { width: 100%; aspect-ratio: .87; height: auto; object-fit: cover; border-radius: 13px; background: var(--surface); filter: grayscale(1) contrast(1.08); }
+.daytake-mosaic-tile { position: relative; display: block; overflow: hidden; width: 100%; aspect-ratio: .87; height: auto; border-radius: 13px; background: var(--surface); filter: grayscale(1) contrast(1.08); }
+.daytake-mosaic-tile > :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .daytake-mosaic::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 16%; backdrop-filter: blur(8px); mask-image: linear-gradient(90deg, #000, transparent); }
 .daytake-features { padding-block: clamp(40px, 4.5vw, 64px); }
 .daytake-feature-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 5.8vw, 90px); }
@@ -529,8 +531,7 @@ body { background: var(--outer); overflow-x: clip; }
 .daytake-photo { border-radius: 22px; border: 1px solid rgb(255 255 255 / .1); background: #101010; transition: translate .4s; }
 .daytake-photo:is(:hover, :focus-visible) { translate: 0 -6px; }
 .daytake-photo > img { filter: none; }
-.daytake-photo-previa { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 35%; opacity: 0; transition: opacity .3s; pointer-events: none; }
-.daytake-photo-previa[data-tocando] { opacity: 1; }
+
 .daytake-photo:is(:hover, :focus-visible) > img { filter: none; }
 .daytake-category-badge, .daytake-play-badge {
   color: #fff; background: rgb(255 255 255 / .16); border: 1px solid rgb(255 255 255 / .22);
@@ -800,8 +801,10 @@ export function DaytakeLandingPage({ film }: { film: string }) {
     trabalho: trabalhos.find(item => item.id === videoDaFoto[index]),
   })).map(photo => ({
     ...photo,
+    formato: photo.trabalho ? formatoPadrao(photo.trabalho) : "v" as Formato,
     src: photo.trabalho ? arquivo(photo.trabalho, formatoPadrao(photo.trabalho), "capa.jpg") : "",
-    previa: photo.trabalho ? arquivo(photo.trabalho, formatoPadrao(photo.trabalho), "previa.mp4") : "",
+    // Enquadramento no rosto, para o recorte quadrado não cortar as pessoas.
+    foco: { objectPosition: photo.trabalho ? posicao(photo.trabalho, formatoPadrao(photo.trabalho)) : undefined } as CSSProperties,
   }));
 
 
@@ -810,16 +813,7 @@ export function DaytakeLandingPage({ film }: { film: string }) {
     const t = photo.trabalho;
     if (t) setVideo({ t, f: formatoPadrao(t) }); else setSelected(photo);
   }
-  // Prévia muda do vídeo ao passar o mouse (só com mouse; no toque abre direto o vídeo).
-  function tocaPrevia(e: PointerEvent<HTMLButtonElement>, liga: boolean) {
-    if (e.pointerType !== "mouse") return;
-    const v = e.currentTarget.querySelector("video");
-    if (!v) return;
-    if (liga) {
-      if (!v.getAttribute("src") && v.dataset.src) v.src = v.dataset.src;
-      v.play().catch(() => {});
-    } else v.pause();
-  }
+
   const editorial = photos[12];
   const question = photos[7];
   const galleryRows = [
@@ -863,6 +857,7 @@ export function DaytakeLandingPage({ film }: { film: string }) {
   const [saved, setSaved] = useState(false);
   const [fullFrame, setFullFrame] = useState(false);
   const nav = useNavegacao();
+  useEffect(() => { pausaLoops(motionPaused || !!selected || showFilm || !!video); }, [motionPaused, selected, showFilm, video]);
   const atual = (link: string) => nav.ativo === link ? "location" as const : undefined;
   const root = useRef<HTMLDivElement>(null);
   const hero = useRef<HTMLElement>(null);
@@ -1105,11 +1100,10 @@ export function DaytakeLandingPage({ film }: { film: string }) {
     return <div className={("daytake-photo-arrival " + ritmo[posicao % ritmo.length]).trim()} key={photo.id}>
       <button className="daytake-photo" type="button" tabIndex={copy ? -1 : undefined}
         onMouseDown={copy ? event => event.preventDefault() : undefined}
-        aria-label={"Ver " + photo.title} onClick={() => abre(photo)}
-        onPointerEnter={e => tocaPrevia(e, true)} onPointerLeave={e => tocaPrevia(e, false)}>
-        <img src={photo.src} alt={copy ? "" : photo.description} width={photo.width} height={photo.height} loading="lazy" />
-        {photo.previa && <video className="daytake-photo-previa" data-src={photo.previa} muted loop playsInline preload="none"
-          aria-hidden="true" onPlaying={e => e.currentTarget.dataset.tocando = ""} onPause={e => delete e.currentTarget.dataset.tocando} />}
+        aria-label={"Ver " + photo.title} onClick={() => abre(photo)}>
+        {photo.trabalho
+          ? <MidiaViva t={photo.trabalho} f={photo.formato} alt={copy ? "" : photo.description} />
+          : <img src={photo.src} alt={copy ? "" : photo.description} width={photo.width} height={photo.height} loading="lazy" />}
         <span className="daytake-photo-badge daytake-category-badge"><Icon aria-hidden="true" /></span>
         <span className="daytake-photo-badge daytake-play-badge"><Play aria-hidden="true" fill="currentColor" /></span>
         <span className="daytake-photo-caption">{photo.title}</span>
@@ -1119,7 +1113,7 @@ export function DaytakeLandingPage({ film }: { film: string }) {
 
   return (
     <div className="daytake" ref={root} id="top" data-motion-paused={motionPaused || !!selected || showFilm || !!video}>
-      <style>{pageStyles + estilosCaptacao + estilosTrabalhos + estilosNavegacao}</style>
+      <style>{pageStyles + estilosCaptacao + estilosTrabalhos + estilosNavegacao + estilosMidia}</style>
       <LuzCursor />
       <a className="preview-skip" href="#library">Pular para os trabalhos</a>
       <header className="daytake-header daytake-wrap" data-rolou={nav.rolou || undefined}>
@@ -1136,8 +1130,9 @@ export function DaytakeLandingPage({ film }: { film: string }) {
               {mosaic.map((column, index) => <div className="daytake-mosaic-column" key={index}>
                 <div className="daytake-mosaic-track">{[0, 1].map(copy =>
                   <div className="daytake-mosaic-set" key={copy}>{column.map(photo =>
-                    <img key={photo.id} src={photo.src} alt="" width="358" height="358" className="daytake-mosaic-tile"
-                      fetchPriority={index === 1 && copy === 0 ? "high" : "auto"} />)}</div>)}</div>
+                    <span key={photo.id} className="daytake-mosaic-tile">
+                      {photo.trabalho ? <MidiaViva t={photo.trabalho} f={photo.formato} /> : <img src={photo.src} alt="" />}
+                    </span>)}</div>)}</div>
               </div>)}
             </div>
           </div>
@@ -1153,7 +1148,7 @@ export function DaytakeLandingPage({ film }: { film: string }) {
           </div>
         </section>
 
-        <ShowreelAnimado fotos={[photos[2], photos[0], photos[4], photos[3], photos[7], photos[11]].map(f => f.src)} aoAbrir={() => setShowFilm(true)} />
+        <ShowreelAnimado itens={[photos[2], photos[0], photos[4], photos[3], photos[7], photos[11]].flatMap(f => f.trabalho ? [{ t: f.trabalho, f: f.formato }] : [])} aoAbrir={() => setShowFilm(true)} />
 
         <section className="daytake-features daytake-wrap" id="about" aria-label="Como eu trabalho">
           <div className="daytake-feature-grid">{features.map(({ title, description, icon: Icon }) =>
@@ -1185,7 +1180,7 @@ export function DaytakeLandingPage({ film }: { film: string }) {
 
         <TodosTrabalhos aoAbrir={t => setVideo({ t, f: formatoPadrao(t) })} />
 
-        <AntesDepois foto={photos[10].src} />
+        <AntesDepois foto={photos[10].src} foco={photos[10].foco} />
 
         <section className="daytake-editorial daytake-wrap" aria-labelledby="daytake-editorial-title">
           <figure className="daytake-editorial-figure">
@@ -1193,7 +1188,7 @@ export function DaytakeLandingPage({ film }: { film: string }) {
               <div className="daytake-editorial-media">
                 <button className="daytake-editorial-photo" type="button" data-full-frame={fullFrame}
                   aria-label={"Abrir o destaque " + editorial.title} onClick={() => setSelected(editorial)}>
-                  <img src={editorial.src} alt={editorial.description} width={editorial.width} height={editorial.height} loading="lazy" />
+                  <img src={editorial.src} alt={editorial.description} width={editorial.width} height={editorial.height} loading="lazy" style={editorial.foco} />
                 </button>
                 <button className="daytake-editorial-open" type="button" aria-label="Ver o showreel" onClick={() => setShowFilm(true)}><Play fill="currentColor" aria-hidden="true" /></button>
               </div>
@@ -1213,7 +1208,7 @@ export function DaytakeLandingPage({ film }: { film: string }) {
               </svg>
               <button className="daytake-editorial-card daytake-editorial-question" type="button"
                 aria-label="Ver o antes" onClick={() => setSelected(question)}>
-                <span className="daytake-mini-image"><img src={question.src} alt="" width="358" height="358" loading="lazy" /><i><Play fill="currentColor" /></i></span>
+                <span className="daytake-mini-image"><img src={question.src} alt="" width="358" height="358" loading="lazy" style={question.foco} /><i><Play fill="currentColor" /></i></span>
                 <strong>Antes</strong><small>Material bruto</small>
               </button>
               <button className="daytake-editorial-card daytake-editorial-result" type="button"
@@ -1257,7 +1252,7 @@ export function DaytakeLandingPage({ film }: { film: string }) {
                   <span className={"daytake-creator-plate " + color} style={{ "--tilt": tilt + "deg" } as CSSProperties}>
                     <span className={"daytake-creator-backplate " + color} aria-hidden="true" />
                     <span className="daytake-creator-body" aria-hidden="true" />
-                    <span className="daytake-creator-avatar"><img src={photo.src} alt={photo.description} width="358" height="358" loading="lazy" /></span>
+                    <span className="daytake-creator-avatar"><img src={photo.src} alt={photo.description} width="358" height="358" loading="lazy" style={photo.foco} /></span>
                     <span className="daytake-creator-caption"><strong>{name}</strong><span className="daytake-creator-badge">Ver <ArrowUpRight aria-hidden="true" /></span></span>
                   </span>
                   <small className="daytake-creator-specialty">{specialty}</small>
@@ -1266,7 +1261,7 @@ export function DaytakeLandingPage({ film }: { film: string }) {
           </div>
           <a className="daytake-text-link" href="#trabalhos">Ver todos os trabalhos <ArrowUpRight aria-hidden="true" /></a>
         </section>
-        <ComoFunciona foto={photos[12].src} />
+        <ComoFunciona item={photos[12].trabalho ? { t: photos[12].trabalho, f: photos[12].formato } : undefined} foto={photos[12].src} />
         <Pacotes aoEscolher={escolhePacote} />
 
         <section className="daytake-sobre daytake-wrap" id="sobre" aria-labelledby="daytake-sobre-title">

@@ -27,7 +27,7 @@ export const estilosCaptacao = `
 .reel-monitor { position: relative; aspect-ratio: 16 / 9; border-radius: 18px; overflow: hidden; background: #000; border: 1px solid var(--vidro-borda); box-shadow: 0 30px 90px rgb(0 0 0 / .6), 0 0 80px rgb(150 200 140 / .08); }
 .reel-quadro { position: absolute; inset: 0; opacity: 0; }
 .reel-quadro:first-child { opacity: 1; }
-.reel-quadro img { width: 100%; height: 100%; object-fit: cover; }
+.reel-quadro :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .reel-quadro::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(0 0 0 / .35), transparent 30%, transparent 55%, rgb(0 0 0 / .7)); }
 .reel-flash { position: absolute; inset: 0; background: #f4f4f2; opacity: 0; pointer-events: none; }
 .reel-guia { position: absolute; inset: 7%; border: 1px solid rgb(255 255 255 / .16); border-radius: 6px; pointer-events: none; }
@@ -71,7 +71,7 @@ export const estilosCaptacao = `
 .cap-processo { grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); align-items: center; column-gap: clamp(28px, 5vw, 80px); }
 .cap-fio { margin: 26px 0 0; padding: 12px; border-radius: 20px; max-width: 520px; }
 .fio-tela { position: relative; aspect-ratio: 16 / 8; border-radius: 12px; overflow: hidden; }
-.fio-tela img { width: 100%; height: 100%; object-fit: cover; }
+.fio-tela :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .fio-selo { position: absolute; left: 10px; top: 10px; padding: 5px 10px; border-radius: 99px; font-size: .6rem; letter-spacing: .08em; text-transform: uppercase; color: #fff; background: rgb(0 0 0 / .5); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 .fio-barra { position: relative; height: 4px; margin: 16px 6px 12px; border-radius: 4px; background: rgb(255 255 255 / .12); }
 .fio-agulha { position: absolute; top: -5px; width: 2px; height: 14px; background: #fff; border-radius: 2px; }

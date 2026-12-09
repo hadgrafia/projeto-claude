@@ -1,3 +1,4 @@
+import { MidiaViva } from "@/components/ui/midia-viva";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent as TecladoReact } from "react";
 import {
   ChevronLeft, ChevronRight, Gauge, LoaderCircle, Maximize, Minimize, Pause, Play,
@@ -250,27 +251,16 @@ export function PlayerVideo({ trabalho, formato, aoMudarFormato }: {
   );
 }
 
-/** Cartão do catálogo: capa fixa e, ao passar o mouse ou focar, uma prévia muda de 4 segundos. */
+/** Cartão do catálogo: capa com um loop mudo que toca sozinho quando o cartão aparece na tela. */
 function Cartao({ t, aoAbrir }: { t: Trabalho; aoAbrir: (t: Trabalho) => void }) {
   const f = formatoPadrao(t);
-  const previa = useRef<HTMLVideoElement>(null);
-  const [ativa, setAtiva] = useState(false);
-  const toca = () => {
-    if (matchMedia("(hover: none), (prefers-reduced-motion: reduce)").matches) return;
-    setAtiva(true);
-    previa.current?.play().catch(() => {});
-  };
-  const para = () => { setAtiva(false); previa.current?.pause(); };
   const minutos = tempo(t.duracao[f] ?? 0);
   return (
     <li className={"trab-cartao trab-" + f}>
-      <button type="button" onClick={() => aoAbrir(t)} onMouseEnter={toca} onMouseLeave={para} onFocus={toca} onBlur={para}
+      <button type="button" onClick={() => aoAbrir(t)}
         aria-label={`Assistir: ${t.titulo}, ${minutos}`}>
         <span className="trab-midia">
-          <img src={arquivo(t, f, "capa.jpg")} alt="" loading="lazy" decoding="async"
-            onError={e => e.currentTarget.setAttribute("data-falhou", "")} />
-          <video ref={previa} src={ativa ? arquivo(t, f, "previa.mp4") : undefined} muted loop playsInline
-            preload="none" aria-hidden="true" data-ativa={ativa} />
+          <MidiaViva t={t} f={f} />
           <span className="trab-play" aria-hidden="true"><Play fill="currentColor" /></span>
           <span className="trab-selos" aria-hidden="true">
             {t.duracao.v && <i>9:16</i>}{t.duracao.h && <i>16:9</i>}
