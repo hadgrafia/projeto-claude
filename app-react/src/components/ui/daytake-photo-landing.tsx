@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
 import {
   Aperture, ArrowRight, ArrowUpRight, BadgeCheck, Check,
   Crop, Download, Focus, Headphones, Heart, Image as ImageIcon, MapPin,
@@ -21,7 +21,7 @@ import { estilosCaptacao } from "@/components/ui/captacao-estilos";
 import { PlayerVideo, TodosTrabalhos, formatoPadrao } from "@/components/ui/trabalhos-videos";
 import { estilosTrabalhos } from "@/components/ui/trabalhos-estilos";
 import { LuzCursor, VoltarTopo, estilosNavegacao, useNavegacao } from "@/components/ui/navegacao";
-import { trabalhos, type Formato, type Trabalho } from "@/dados/trabalhos";
+import { arquivo, trabalhos, type Formato, type Trabalho } from "@/dados/trabalhos";
 import "@fontsource/instrument-serif/latin-400.css";
 import "@fontsource/instrument-serif/latin-400-italic.css";
 
@@ -529,6 +529,8 @@ body { background: var(--outer); overflow-x: clip; }
 .daytake-photo { border-radius: 22px; border: 1px solid rgb(255 255 255 / .1); background: #101010; transition: translate .4s; }
 .daytake-photo:is(:hover, :focus-visible) { translate: 0 -6px; }
 .daytake-photo > img { filter: none; }
+.daytake-photo-previa { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 35%; opacity: 0; transition: opacity .3s; pointer-events: none; }
+.daytake-photo-previa[data-tocando] { opacity: 1; }
 .daytake-photo:is(:hover, :focus-visible) > img { filter: none; }
 .daytake-category-badge, .daytake-play-badge {
   color: #fff; background: rgb(255 255 255 / .16); border: 1px solid rgb(255 255 255 / .22);
@@ -776,31 +778,47 @@ const photoNotes: { title: string; category: Category; description: string; size
   { title: "O Que Fica? — Ep. 1", category: "Objects", description: "Do excesso ao essencial: a mudança de uma casa para um apartamento." },
   { title: "João do Vô · ao vivo", category: "People", description: "Registro de show ao vivo de música autoral." },
   { title: "Congresso de ginecologia", category: "Objects", description: "Divulgação de um congresso de Ginecologia e Obstetrícia." },
-  { title: "Crianças e cães", category: "People", description: "Conteúdo educativo sobre as crianças nos cuidados com o cachorro." },
+  { title: "Reels de saúde", category: "People", description: "Reels de estúdio sobre o fenômeno de Raynaud." },
   { title: "O mundo é nosso", category: "Places", description: "Série sobre o que movimenta o turismo." },
   { title: "Curso de Ecocardiografia", category: "Objects", description: "Cobertura de um curso prático de ecocardiografia veterinária." },
   { title: "Um marco para a cidade", category: "People", description: "Anúncio de um evento imobiliário no calendário oficial da cidade.", size: [800, 1000] },
 ];
 
-/** Página de apresentação editorial completa. Recebe as fotos hospedadas e o endereço de um vídeo. */
-export function DaytakeLandingPage({ images, film }: { images: Readonly<Record<string, string>>; film: string }) {
+// Cada destaque abre o vídeo correspondente do catálogo (posição da foto → id do trabalho).
+const videoDaFoto = ["produto-removedores", "campanha-natal", "episodio-entrevistas", "podcast-neurologia",
+  "acao-comunitaria", "institucional-consultorio", "serie-a-mudanca", "ao-vivo-joao-do-vo",
+  "congresso-inscricao", "reels-raynaud", "feira-turismo", "curso-cardiologia", "pronunciamento"];
+
+/** Página de apresentação editorial completa. Recebe o endereço do vídeo de abertura; as imagens vêm das capas dos trabalhos. */
+export function DaytakeLandingPage({ film }: { film: string }) {
   const photos = photoNotes.map((photo, index) => ({
     ...photo,
     id: index + 1,
     width: photo.size?.[0] ?? 358,
     height: photo.size?.[1] ?? 358,
-    src: images["./assets/daytake-" + String(index + 1).padStart(2, "0") + ".webp"],
+    // A imagem de cada destaque é a capa do vídeo correspondente, hospedada junto com os vídeos.
+    trabalho: trabalhos.find(item => item.id === videoDaFoto[index]),
+  })).map(photo => ({
+    ...photo,
+    src: photo.trabalho ? arquivo(photo.trabalho, formatoPadrao(photo.trabalho), "capa.jpg") : "",
+    previa: photo.trabalho ? arquivo(photo.trabalho, formatoPadrao(photo.trabalho), "previa.mp4") : "",
   }));
 
 
   type Photo = typeof photos[number];
-  // Cada destaque da galeria abre o vídeo correspondente do catálogo (posição da foto → id do trabalho).
-  const videoDaFoto = ["produto-removedores", "campanha-natal", "episodio-entrevistas", "podcast-neurologia",
-    "acao-comunitaria", "institucional-consultorio", "serie-a-mudanca", "ao-vivo-joao-do-vo",
-    "congresso-inscricao", "", "feira-turismo", "curso-cardiologia", "pronunciamento"];
   function abre(photo: Photo) {
-    const t = trabalhos.find(item => item.id === videoDaFoto[photo.id - 1]);
+    const t = photo.trabalho;
     if (t) setVideo({ t, f: formatoPadrao(t) }); else setSelected(photo);
+  }
+  // Prévia muda do vídeo ao passar o mouse (só com mouse; no toque abre direto o vídeo).
+  function tocaPrevia(e: PointerEvent<HTMLButtonElement>, liga: boolean) {
+    if (e.pointerType !== "mouse") return;
+    const v = e.currentTarget.querySelector("video");
+    if (!v) return;
+    if (liga) {
+      if (!v.getAttribute("src") && v.dataset.src) v.src = v.dataset.src;
+      v.play().catch(() => {});
+    } else v.pause();
   }
   const editorial = photos[12];
   const question = photos[7];
@@ -1087,8 +1105,11 @@ export function DaytakeLandingPage({ images, film }: { images: Readonly<Record<s
     return <div className={("daytake-photo-arrival " + ritmo[posicao % ritmo.length]).trim()} key={photo.id}>
       <button className="daytake-photo" type="button" tabIndex={copy ? -1 : undefined}
         onMouseDown={copy ? event => event.preventDefault() : undefined}
-        aria-label={"Ver " + photo.title} onClick={() => abre(photo)}>
+        aria-label={"Ver " + photo.title} onClick={() => abre(photo)}
+        onPointerEnter={e => tocaPrevia(e, true)} onPointerLeave={e => tocaPrevia(e, false)}>
         <img src={photo.src} alt={copy ? "" : photo.description} width={photo.width} height={photo.height} loading="lazy" />
+        {photo.previa && <video className="daytake-photo-previa" data-src={photo.previa} muted loop playsInline preload="none"
+          aria-hidden="true" onPlaying={e => e.currentTarget.dataset.tocando = ""} onPause={e => delete e.currentTarget.dataset.tocando} />}
         <span className="daytake-photo-badge daytake-category-badge"><Icon aria-hidden="true" /></span>
         <span className="daytake-photo-badge daytake-play-badge"><Play aria-hidden="true" fill="currentColor" /></span>
         <span className="daytake-photo-caption">{photo.title}</span>
@@ -1180,7 +1201,7 @@ export function DaytakeLandingPage({ images, film }: { images: Readonly<Record<s
                 <button aria-label="Abrir a imagem inteira" onClick={() => setSelected(editorial)}><ImageIcon aria-hidden="true" /></button>
                 <button aria-label="Mostrar o quadro inteiro" aria-pressed={fullFrame} onClick={() => setFullFrame(value => !value)}><Crop aria-hidden="true" /></button>
                 <button aria-label={saved ? "Remover dos favoritos" : "Salvar nos favoritos"} aria-pressed={saved} onClick={() => setSaved(value => !value)}>{saved ? <Check aria-hidden="true" /> : <Heart aria-hidden="true" />}</button>
-                <a href={editorial.src} download="hadgrafia-destaque.webp" aria-label="Baixar a imagem"><Download aria-hidden="true" /></a>
+                <a href={editorial.src} download="hadgrafia-destaque.jpg" aria-label="Baixar a imagem"><Download aria-hidden="true" /></a>
               </div>
               <div className="daytake-audio" aria-label="Ilustração da trilha de áudio, 1 minuto e 45 segundos">
                 <div className="daytake-waveform" aria-hidden="true">{waveform.map((height, index) => <i key={index} style={{ height }} />)}</div>
