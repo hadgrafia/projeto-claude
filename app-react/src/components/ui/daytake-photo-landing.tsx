@@ -40,10 +40,12 @@ function usePreviewTheme(defaultTheme: Theme) {
 
 function PreviewDialog({
   label,
+  vertical = false,
   onClose,
   children,
 }: {
   label: string;
+  vertical?: boolean;
   onClose: () => void;
   children: ReactNode;
 }) {
@@ -63,7 +65,7 @@ function PreviewDialog({
   return (
     <dialog
       ref={dialog}
-      className="preview-dialog"
+      className={"preview-dialog" + (vertical ? " preview-dialog-vertical" : "")}
       aria-label={label}
       onCancel={event => {
         event.preventDefault();
@@ -438,14 +440,14 @@ body { background: var(--outer); overflow-x: clip; }
 .daytake-footer nav a { white-space: nowrap; }
 .daytake-footer nav a { min-height: 44px; display: grid; align-items: center; }
 .daytake-demo-note { flex-basis: 100%; font-size: .6rem; line-height: 1.7; color: var(--muted); }
-.daytake .preview-dialog { width: min(760px, calc(100% - 28px)); border-radius: 16px; }
+.daytake .preview-dialog { position: fixed; inset: 0; margin: auto; height: fit-content; width: min(760px, calc(100% - 28px)); border-radius: 16px; }
 .daytake-dialog-photo { width: 100%; height: min(65vh, 570px); object-fit: contain; background: var(--surface); }
-.daytake .preview-dialog:has(.daytake-dialog-tela) { position: fixed; inset: 0; margin: auto; height: fit-content; width: fit-content; max-width: calc(100% - 28px); }
+.daytake .preview-dialog.preview-dialog-vertical { width: fit-content; max-width: calc(100% - 28px); }
 .daytake-dialog-tela { position: relative; height: min(76vh, 700px); aspect-ratio: 9 / 16; max-width: calc(100vw - 28px); margin: 0 auto; border-radius: 16px; overflow: hidden; background: #000; }
 .daytake-dialog-tela > img { width: 100%; height: 100%; object-fit: cover; }
 .daytake-dialog-tela > span { position: absolute; inset: 0; margin: auto; width: 64px; height: 64px; display: grid; place-items: center; border-radius: 50%; color: #0a0a0a; background: rgb(255 255 255 / .9); }
 .daytake-dialog-tela > span svg { width: 22px; height: 22px; margin-left: 3px; }
-.daytake .preview-dialog:has(.daytake-dialog-tela) .daytake-dialog-info { max-width: min(76vh * 9 / 16, 394px); margin-inline: auto; }
+.daytake .preview-dialog-vertical .daytake-dialog-info { max-width: min(76vh * 9 / 16, 394px); margin-inline: auto; }
 
 .daytake-dialog-info { display: flex; justify-content: space-between; align-items: center; gap: 18px; padding: 22px; }
 .daytake-dialog-info h2 { font-size: 1.35rem; }
@@ -1263,7 +1265,7 @@ export function DaytakeLandingPage({ images, film }: { images: Readonly<Record<s
         <small className="daytake-demo-note">hadgrafia.profissional@gmail.com · WhatsApp (11) 98913-5902 · behance.net/hadgrafia</small>
       </footer>
       <ContatoFixo />
-      {selected && <PreviewDialog label={selected.title} onClose={() => setSelected(null)}>
+      {selected && <PreviewDialog label={selected.title} vertical onClose={() => setSelected(null)}>
         <div className="daytake-dialog-tela">
           <img src={selected.src} alt={selected.description} width={selected.width} height={selected.height} />
           <span aria-hidden="true"><Play fill="currentColor" /></span>
