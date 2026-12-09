@@ -71,7 +71,8 @@ function registra(v: HTMLVideoElement, leve: string, cheio: string) {
       if (r) r.fracao = e.isIntersecting ? e.intersectionRatio : 0;
     });
     reavaliaLoops();
-  }, { threshold: [0, 0.15, 0.5, 1] });
+  // A margem faz o vídeo carregar e começar um pouco antes de entrar na tela, sem atraso.
+  }, { threshold: [0, 0.15, 0.5, 1], rootMargin: "35% 0px" });
   registros.set(v, { leve, cheio, fracao: 0 });
   observador.observe(v);
   return () => { observador?.unobserve(v); registros.delete(v); reavaliaLoops(); };

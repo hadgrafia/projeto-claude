@@ -32,13 +32,10 @@ const semMovimento = () => matchMedia("(prefers-reduced-motion: reduce)").matche
 
 const PALAVRAS = ["Gancho.", "Ritmo.", "Cor.", "Som.", "Corte.", "Motion.", "Legenda.", "Entrega."];
 
-const tc = (s: number) =>
-  "00:00:" + String(Math.floor(s)).padStart(2, "0") + ":" + String(Math.floor((s % 1) * 24)).padStart(2, "0");
-
 /**
  * Monitor vertical (9:16) com um vídeo contínuo: um trecho inteiro de cada trabalho, sem texto na
  * tela e sem cortar as pessoas, ligados por fusões suaves e com loop sem emenda. As palavras, o
- * nome do cliente, o timecode e a agulha da linha do tempo acompanham o tempo do próprio vídeo.
+ * nome do cliente e a agulha da linha do tempo acompanham o tempo do próprio vídeo.
  */
 export function ShowreelAnimado({ aoAbrir }: { aoAbrir: () => void }) {
   const raiz = useRef<HTMLElement>(null);
@@ -51,11 +48,10 @@ export function ShowreelAnimado({ aoAbrir }: { aoAbrir: () => void }) {
     const v = video.current, secao = raiz.current;
     if (!v || !secao) return;
     let quadro = 0, ultimo = -1;
-    const agulha = secao.querySelector<HTMLElement>(".reel-agulha"), relogio = secao.querySelector<HTMLElement>(".reel-tc");
+    const agulha = secao.querySelector<HTMLElement>(".reel-agulha");
     const anda = () => {
       const s = v.currentTime, total = v.duration || monitor.passo * trechos.length;
       if (agulha) agulha.style.left = (s / total) * 100 + "%";
-      if (relogio) relogio.textContent = tc(s);
       // A palavra troca no meio da fusão, junto com a imagem.
       const i = Math.floor((s + 0.3) / monitor.passo) % trechos.length;
       if (i !== ultimo) { ultimo = i; setAtual(i); }
@@ -96,7 +92,6 @@ export function ShowreelAnimado({ aoAbrir }: { aoAbrir: () => void }) {
           <span className="reel-sombra" />
           <span className="reel-guia" />
           <span className="reel-rotulo">{trechos[atual]?.cliente ?? "Harmonika Produtora"}</span>
-          <span className="reel-tc">00:00:00:00</span>
           <div className="reel-palavras">{trechos.map((_, i) =>
             <span className="reel-palavra" key={i} data-i={i} data-ativa={i === atual || undefined}>{PALAVRAS[i % PALAVRAS.length]}</span>)}</div>
         </div>

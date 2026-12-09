@@ -28,10 +28,9 @@ export const estilosCaptacao = `
 .reel-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .reel-sombra { position: absolute; inset: 0; background: linear-gradient(180deg, rgb(0 0 0 / .4), transparent 18%, transparent 62%, rgb(0 0 0 / .72)); pointer-events: none; }
 .reel-guia { position: absolute; inset: 6%; border: 1px solid rgb(255 255 255 / .14); border-radius: 8px; pointer-events: none; }
-.reel-rotulo, .reel-tc { position: absolute; top: 14px; font-size: .6rem; letter-spacing: .1em; text-transform: uppercase; color: rgb(255 255 255 / .85); }
-.reel-rotulo { left: 14px; display: flex; align-items: center; gap: 7px; max-width: 58%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.reel-rotulo { position: absolute; top: 14px; font-size: .6rem; letter-spacing: .1em; text-transform: uppercase; color: rgb(255 255 255 / .85); }
+.reel-rotulo { left: 14px; display: flex; align-items: center; gap: 7px; max-width: calc(100% - 28px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .reel-rotulo::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--sage); box-shadow: 0 0 10px var(--sage); }
-.reel-tc { right: 14px; font-variant-numeric: tabular-nums; letter-spacing: .06em; }
 .reel-palavras { position: absolute; left: 10%; right: 10%; bottom: 9%; height: 1.1em; font-size: clamp(2rem, calc(var(--alt) * .085), 3.4rem); }
 .reel-palavra { position: absolute; left: 0; bottom: 0; opacity: 0; visibility: hidden; white-space: nowrap; color: #fff; font-family: "Inter Tight Variable", system-ui, sans-serif; font-weight: 700; font-size: 1em; line-height: 1; letter-spacing: -.035em; text-shadow: 0 4px 24px rgb(0 0 0 / .5); }
 .reel-palavra[data-ativa] { opacity: 1; visibility: visible; }

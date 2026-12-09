@@ -21,7 +21,7 @@ import { estilosCaptacao } from "@/components/ui/captacao-estilos";
 import { PlayerVideo, TodosTrabalhos, formatoPadrao } from "@/components/ui/trabalhos-videos";
 import { estilosTrabalhos } from "@/components/ui/trabalhos-estilos";
 import { LuzCursor, VoltarTopo, estilosNavegacao, useNavegacao } from "@/components/ui/navegacao";
-import { arquivo, credito, posicao, showreel, trabalhos, type Categoria, type Formato, type Trabalho } from "@/dados/trabalhos";
+import { arquivo, credito, creditoCurto, fotoCategoria, posicao, showreel, trabalhos, type Categoria, type Formato, type Trabalho } from "@/dados/trabalhos";
 import { MidiaViva, estilosMidia, pausaLoops } from "@/components/ui/midia-viva";
 import "@fontsource/instrument-serif/latin-400.css";
 import "@fontsource/instrument-serif/latin-400-italic.css";
@@ -335,12 +335,12 @@ body { background: var(--outer); overflow-x: clip; }
 .daytake-play-badge { bottom: 12px; right: 12px; width: 35px; height: 35px; background: var(--sage); color: #0d0d0d; }
 .daytake-play-badge svg { width: 13px; height: 13px; margin-left: 2px; }
 .daytake-photo-caption { position: absolute; z-index: 1; left: 14px; right: 54px; bottom: 15px; color: #fff; font-family: "Inter Tight Variable", system-ui, sans-serif; font-weight: 600; font-size: clamp(.82rem, 1vw, .98rem); line-height: 1.2; letter-spacing: -.01em; text-align: left; text-shadow: 0 1px 2px rgb(0 0 0 / .6), 0 2px 12px rgb(0 0 0 / .55); }
-.daytake-photo::after { content: ""; position: absolute; inset: 45% 0 0; z-index: 0; background: linear-gradient(180deg, transparent, rgb(0 0 0 / .72)); pointer-events: none; opacity: 0; transition: opacity .25s; }
+.daytake-photo::after { content: ""; position: absolute; inset: 42% 0 0; z-index: 0; background: linear-gradient(180deg, transparent, rgb(0 0 0 / .55) 45%, rgb(0 0 0 / .85)); pointer-events: none; }
 /* Nos cartões menores o título sobe para cima do botão de play e usa a largura toda. */
-.daytake-photo .daytake-photo-caption { right: 12px; left: 12px; bottom: 60px; }
+.daytake-photo .daytake-photo-caption { right: 56px; left: 12px; bottom: 14px; }
+.tamanho-estreito .daytake-photo .daytake-photo-caption { right: 10px; font-size: .76rem; }
 .daytake-photo-caption small { display: block; margin-top: 5px; font-size: .68em; font-weight: 500; letter-spacing: 0; color: rgb(255 255 255 / .82); }
-.daytake-photo-arrival.tamanho-grande .daytake-photo::after, .daytake-photo:is(:hover, :focus-visible)::after { opacity: 1; }
-.tamanho-estreito .daytake-photo-caption, .tamanho-estreito .daytake-play-badge { display: none; }
+.tamanho-estreito .daytake-play-badge { display: none; }
 .daytake-play-badge { z-index: 1; }
 .daytake-gallery-footer { display: flex; align-items: center; justify-content: space-between; color: var(--muted); font-size: .68rem; margin-top: 12px; }
 .daytake-motion-toggle { display: inline-flex; align-items: center; gap: 7px; min-width: 64px; min-height: 44px; border: 0; background: transparent; color: var(--muted); font-size: .68rem; }
@@ -406,10 +406,9 @@ body { background: var(--outer); overflow-x: clip; }
 .daytake-people { padding: 20px 0 60px; text-align: center; overflow: clip; }
 .daytake-people h2 { font-size: clamp(2rem, 3.5vw, 3.4rem); }
 .daytake-people > .daytake-wrap > p { font-size: .91rem; color: var(--muted); margin: 18px 0 0; }
-.daytake-portrait-field { width: min(1120px, 100%); position: relative; isolation: isolate; margin: 20px auto 6px; height: 390px; }
-.daytake-portrait-line { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: -1; }
-.daytake-portrait-trace { fill: none; stroke: color-mix(in srgb, var(--blue) 30%, var(--page)); stroke-width: 1.5; }
-.daytake-portrait-line-phone { display: none; }
+.daytake-portrait-field { width: min(1120px, 100%); position: relative; isolation: isolate; margin: 20px auto 6px; min-height: 390px; }
+.daytake-portrait-line { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: -1; }
+.daytake-portrait-trace { fill: none; stroke: color-mix(in srgb, var(--blue) 30%, var(--page)); stroke-width: 1.8; stroke-linecap: round; stroke-dasharray: 1; }
 .daytake-creators { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(6, 1fr); width: 100%; }
 .daytake-creator-arrival { padding-top: 40px; }
 .daytake-creator-arrival:nth-child(2) { padding-top: 140px; }
@@ -658,7 +657,8 @@ body { background: var(--outer); overflow-x: clip; }
   .daytake-gallery-lane:nth-child(3) { display: none; }
   .daytake-photo { border-radius: 16px; }
   .daytake-photo-caption { left: 10px; right: 44px; bottom: 11px; font-size: .78rem; }
-  .daytake-photo-arrival:not(.tamanho-grande) .daytake-photo-caption { right: 10px; bottom: 44px; }
+  .daytake-photo .daytake-photo-caption { left: 9px; right: 42px; bottom: 9px; font-size: .72rem; }
+  .tamanho-estreito .daytake-photo .daytake-photo-caption { right: 8px; font-size: .66rem; }
   .daytake-category-badge { width: 23px; height: 23px; top: 8px; left: 8px; }
   .daytake-category-badge svg { width: 11px; height: 11px; }
   .daytake-play-badge { width: 29px; height: 29px; bottom: 8px; right: 8px; }
@@ -692,9 +692,7 @@ body { background: var(--outer); overflow-x: clip; }
   .daytake-people { padding: 50px 0 40px; }
   .daytake-people h2 { font-size: 2.2rem; }
   .daytake-people > .daytake-wrap > p { font-size: .8rem; margin-top: 14px; }
-  .daytake-portrait-field { width: min(420px, 100%); height: 530px; margin-top: 20px; }
-  .daytake-portrait-line-wide { display: none; }
-  .daytake-portrait-line-phone { display: block; }
+  .daytake-portrait-field { width: min(420px, 100%); min-height: 0; margin-top: 20px; }
   .daytake-creators { grid-template-columns: repeat(3, 1fr); row-gap: 10px; }
   .daytake-creator-arrival, .daytake-creator-arrival:nth-child(n) { padding-top: 0; }
   .daytake-creator-arrival:nth-child(2), .daytake-creator-arrival:nth-child(5) { padding-top: 34px; }
@@ -742,8 +740,6 @@ html { scroll-snap-type: y mandatory; scroll-padding-top: 0; }
   .daytake main > section { padding-top: 80px; padding-bottom: 14px; }
 }
 /* Legenda sempre visível só nas telas grandes; nas outras aparece ao passar o mouse ou focar. */
-.daytake-photo-arrival:not(.tamanho-grande) .daytake-photo-caption { opacity: 0; transition: opacity .25s; }
-.daytake-photo-arrival:not(.tamanho-grande) .daytake-photo:is(:hover, :focus-visible) .daytake-photo-caption { opacity: 1; }
 /* No computador, duas fileiras de trabalhos com altura calculada para caber no slide. */
 @media (min-width: 760px) {
   .daytake-gallery { --alto: clamp(190px, calc((100svh - 400px) / 2), 360px); padding-block: 10px; }
@@ -776,25 +772,25 @@ html { scroll-snap-type: y mandatory; scroll-padding-top: 0; }
 type Category = "People" | "Objects" | "Places";
 
 const photoNotes: { title: string; category: Category; description: string; size?: [number, number] }[] = [
-  { title: "Linha de removedores", category: "People", description: "Reels de produto com apresentadora, textos animados e chamada para engajamento." },
-  { title: "Meu Pedido de Natal", category: "Objects", description: "Série de sete vídeos em que idosos compartilham seus pedidos de Natal." },
+  { title: "Whey 100% natural", category: "Objects", description: "Lançamento de produto com motion e ritmo de reels." },
+  { title: "Deus me proteja · ao vivo", category: "People", description: "Registro de show ao vivo de música autoral." },
   { title: "Antes do voto, vem a história", category: "People", description: "Série de entrevistas sobre a história por trás de cada escolha." },
-  { title: "Podcast de neurologia", category: "Objects", description: "Corte de podcast sobre uma nova terapia para a doença de Parkinson." },
-  { title: "Dia de Finados", category: "People", description: "Registro de uma ação de acolhimento no Dia de Finados." },
-  { title: "O início de um novo ciclo", category: "Places", description: "Apresentação de um novo consultório: nova estrutura, o mesmo propósito." },
+  { title: "Saúde animal", category: "People", description: "Criativo de estúdio para uma marca de saúde animal." },
+  { title: "Hackathon Imediato", category: "Places", description: "After movie de um hackathon corporativo." },
   { title: "O Que Fica? — Ep. 1", category: "Objects", description: "Do excesso ao essencial: a mudança de uma casa para um apartamento." },
   { title: "João do Vô · ao vivo", category: "People", description: "Registro de show ao vivo de música autoral." },
-  { title: "Congresso de ginecologia", category: "Objects", description: "Divulgação de um congresso de Ginecologia e Obstetrícia." },
-  { title: "Reels de saúde", category: "People", description: "Reels de estúdio sobre o fenômeno de Raynaud." },
-  { title: "O mundo é nosso", category: "Places", description: "Série sobre o que movimenta o turismo." },
-  { title: "Curso de Ecocardiografia", category: "Objects", description: "Cobertura de um curso prático de ecocardiografia veterinária." },
-  { title: "Um marco para a cidade", category: "People", description: "Anúncio de um evento imobiliário no calendário oficial da cidade.", size: [800, 1000] },
+  { title: "Presente de Deus · ao vivo", category: "People", description: "Registro de show ao vivo de música autoral." },
+  { title: "Ortopedia infantil", category: "People", description: "Reels de estúdio sobre ortopedia infantil." },
+  { title: "Filhos da Vila · ao vivo", category: "People", description: "Registro de show ao vivo de música autoral." },
+  { title: "Apresentação para o site", category: "Places", description: "Vídeo de apresentação de um consultório para o site.", size: [800, 1000] },
 ];
 
-// Cada destaque abre o vídeo correspondente do catálogo (posição da foto → id do trabalho).
-const videoDaFoto = ["produto-removedores", "campanha-natal", "episodio-entrevistas", "podcast-neurologia",
-  "acao-comunitaria", "institucional-consultorio", "serie-a-mudanca", "ao-vivo-joao-do-vo",
-  "congresso-inscricao", "reels-raynaud", "feira-turismo", "curso-cardiologia", "pronunciamento"];
+// Cada destaque abre o vídeo correspondente do catálogo. Aqui só entram vídeos com planos contínuos
+// e limpos (sem lettering, legenda nem troca de cena), porque eles rodam no topo e em Trabalhos recentes.
+const videoDaFoto: [string, Formato][] = [["lancamento-produto", "v"], ["ao-vivo-deus-me-proteja", "h"],
+  ["episodio-entrevistas", "h"], ["saude-animal", "h"], ["hackathon", "h"], ["serie-a-mudanca", "v"],
+  ["ao-vivo-joao-do-vo", "h"], ["ao-vivo-presente-de-deus", "v"], ["reels-ortopedia", "v"],
+  ["ao-vivo-filhos-da-vila", "v"], ["apresentacao-site", "h"]];
 
 /** Página de apresentação editorial completa. Recebe o endereço do vídeo de abertura; as imagens vêm das capas dos trabalhos. */
 export function DaytakeLandingPage() {
@@ -804,33 +800,33 @@ export function DaytakeLandingPage() {
     width: photo.size?.[0] ?? 358,
     height: photo.size?.[1] ?? 358,
     // A imagem de cada destaque é a capa do vídeo correspondente, hospedada junto com os vídeos.
-    trabalho: trabalhos.find(item => item.id === videoDaFoto[index]),
+    trabalho: trabalhos.find(item => item.id === videoDaFoto[index][0]),
+    formato: videoDaFoto[index][1],
   })).map(photo => ({
     ...photo,
-    formato: photo.trabalho ? formatoPadrao(photo.trabalho) : "v" as Formato,
-    src: photo.trabalho ? arquivo(photo.trabalho, formatoPadrao(photo.trabalho), "capa.jpg") : "",
-    // Enquadramento no rosto, para o recorte quadrado não cortar as pessoas.
-    foco: { objectPosition: photo.trabalho ? posicao(photo.trabalho, formatoPadrao(photo.trabalho)) : undefined } as CSSProperties,
+    src: photo.trabalho ? arquivo(photo.trabalho, photo.formato, "capa.jpg") : "",
+    // Enquadramento no rosto, para o recorte não cortar as pessoas.
+    foco: { objectPosition: photo.trabalho ? posicao(photo.trabalho, photo.formato) : undefined } as CSSProperties,
   }));
 
 
   type Photo = typeof photos[number];
   function abre(photo: Photo) {
     const t = photo.trabalho;
-    if (t) setVideo({ t, f: formatoPadrao(t) }); else setSelected(photo);
+    if (t) setVideo({ t, f: photo.formato }); else setSelected(photo);
   }
 
-  const editorial = photos[12];
+  const editorial = photos[10];
   const question = photos[7];
   const galleryRows = [
-    [photos[0], photos[2], photos[4], photos[7], photos[9], photos[5]],
-    [photos[12], photos[8], photos[6], photos[3], photos[10], photos[11]],
-    [photos[1], photos[11], photos[5], photos[10], photos[0], photos[8], photos[3], photos[6]],
+    [photos[0], photos[2], photos[4], photos[6], photos[8], photos[5]],
+    [photos[10], photos[7], photos[3], photos[9], photos[1], photos[0]],
+    [photos[1], photos[9], photos[5], photos[2], photos[0], photos[7], photos[3], photos[6]],
   ];
   const mosaic = [
-    [photos[5], photos[7], photos[3], photos[1]],
-    [photos[8], photos[0], photos[10], photos[4]],
-    [photos[2], photos[6], photos[9], photos[11]],
+    [photos[10], photos[6], photos[3], photos[1]],
+    [photos[7], photos[0], photos[9], photos[4]],
+    [photos[2], photos[5], photos[8], photos[6]],
   ];
   const categoryIcons = { People: Users, Objects: Shapes, Places: MapPin };
   const features = [
@@ -839,22 +835,63 @@ export function DaytakeLandingPage() {
     { title: "No formato certo de cada tela.", description: "Vídeos entregues em 9:16, 4:5, 1:1 e 16:9, prontos para Reels, TikTok, Shorts e YouTube.", icon: Headphones },
   ];
   // As mesmas categorias de "Todos os trabalhos"; cada cartão abre a lista já filtrada.
-  const cartaoCategoria = (categoria: Categoria, id: string, specialty: string, color: string, tilt: number) => {
-    const t = trabalhos.find(item => item.id === id)!;
-    return { t, f: formatoPadrao(t), name: categoria, specialty, color, tilt };
-  };
+  const cartaoCategoria = (name: Categoria, foto: string, specialty: string, color: string, tilt: number) =>
+    ({ name, foto: fotoCategoria(foto), specialty, color, tilt });
   const creators = [
-    cartaoCategoria("Eventos", "hackathon", "After movies, VTs e depoimentos", "lavender", -8),
-    cartaoCategoria("Criativos", "saude-animal", "Produtos e campanhas para redes", "pink", 6),
-    cartaoCategoria("Saúde", "reels-ortopedia", "Reels e conteúdo médico", "cream", -5),
-    cartaoCategoria("Institucional", "apresentacao-site", "Marcas, consultórios e sites", "yellow", 8),
-    cartaoCategoria("Podcast e Recortes", "episodio-entrevistas", "Episódios e os melhores trechos", "pink", -6),
-    cartaoCategoria("Música", "ao-vivo-joao-do-vo", "Shows ao vivo", "lavender", 5),
+    cartaoCategoria("Eventos", "eventos", "After movies, VTs e depoimentos", "lavender", -8),
+    cartaoCategoria("Criativos", "criativos", "Produtos e campanhas para redes", "pink", 6),
+    cartaoCategoria("Saúde", "saude", "Reels e conteúdo médico", "cream", -5),
+    cartaoCategoria("Institucional", "institucional", "Marcas, consultórios e sites", "yellow", 8),
+    cartaoCategoria("Podcast e Recortes", "podcast", "Episódios e os melhores trechos", "pink", -6),
+    cartaoCategoria("Música", "musica", "Shows ao vivo", "lavender", 5),
   ];
-  const waves = [
-    { layout: "wide", box: "0 0 1120 390", path: "M -20 190 C 60 190 66 134 140 134 S 300 234 420 234 S 582 114 700 114 S 864 214 980 214 S 1080 170 1140 170" },
-    { layout: "phone", box: "0 0 400 560", path: "M -16 150 C 35 150 45 110 100 110 S 245 175 300 175 C 425 175 420 390 300 390 S 155 335 100 335 C 10 335 -5 470 50 520" },
-  ];
+  // Linha orgânica que passa pelo centro de cada cartão de categoria, ligando todos eles.
+  const campoLinha = useRef<HTMLDivElement>(null);
+  const [linha, setLinha] = useState({ w: 1120, h: 390, d: "" });
+  useEffect(() => {
+    const campo = campoLinha.current;
+    if (!campo) return;
+    const mede = () => {
+      // Posição sem as transformações da animação de entrada (offsetLeft/offsetTop até o campo).
+      const centros = [...campo.querySelectorAll<HTMLElement>(".daytake-creator-plate")].map(el => {
+        let x = el.offsetWidth / 2, y = el.offsetHeight / 2, n: HTMLElement | null = el;
+        while (n && n !== campo) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent as HTMLElement | null; }
+        return [x, y] as [number, number];
+      });
+      if (centros.length < 2) return;
+      // Agrupa por fileira e percorre em zigue-zague, para a linha serpentear de um cartão ao outro.
+      const fileiras: [number, number][][] = [];
+      [...centros].sort((p, q) => p[1] - q[1]).forEach(c => {
+        const f = fileiras.find(f => Math.abs(f[0][1] - c[1]) < 140);
+        if (f) f.push(c); else fileiras.push([c]);
+      });
+      const pts = fileiras.flatMap((f, i) => f.sort((p, q) => (p[0] - q[0]) * (i % 2 ? -1 : 1)));
+      const w = campo.clientWidth, h = campo.clientHeight;
+      const ultimo = pts[pts.length - 1], dirFim = fileiras.length % 2 ? 1 : -1;
+      const base: [number, number][] = [[-40, pts[0][1] + 60], ...pts, [dirFim > 0 ? w + 40 : -40, ultimo[1] - 60]];
+      // Entre um cartão e o próximo entra um ponto deslocado para o lado, alternando, e a linha faz ondas.
+      const todos: [number, number][] = [base[0]];
+      for (let i = 1; i < base.length; i++) {
+        const [ax, ay] = base[i - 1], [bx, by] = base[i];
+        const dx = bx - ax, dy = by - ay, dist = Math.hypot(dx, dy) || 1, lado = i % 2 ? 1 : -1;
+        const desvio = Math.min(dist * 0.32, 120) * lado;
+        todos.push([(ax + bx) / 2 - (dy / dist) * desvio, (ay + by) / 2 + (dx / dist) * desvio], base[i]);
+      }
+      // Curva suave (Catmull-Rom convertida em Bézier) passando por todos os pontos.
+      let d = `M ${todos[0][0]} ${todos[0][1]}`;
+      for (let i = 0; i < todos.length - 1; i++) {
+        const p0 = todos[Math.max(i - 1, 0)], p1 = todos[i], p2 = todos[i + 1], p3 = todos[Math.min(i + 2, todos.length - 1)];
+        const c1 = [p1[0] + (p2[0] - p0[0]) / 4, p1[1] + (p2[1] - p0[1]) / 4];
+        const c2 = [p2[0] - (p3[0] - p1[0]) / 4, p2[1] - (p3[1] - p1[1]) / 4];
+        d += ` C ${c1[0].toFixed(1)} ${c1[1].toFixed(1)} ${c2[0].toFixed(1)} ${c2[1].toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+      }
+      setLinha({ w, h, d });
+    };
+    mede();
+    const obs = new ResizeObserver(mede);
+    obs.observe(campo);
+    return () => obs.disconnect();
+  }, []);
   const waveform = [5,11,18,9,22,15,8,24,30,16,23,11,20,28,16,9,21,32,19,25,14,7,15,23,12,29,18,8,20,13,6,11];
   usePreviewTheme("dark");
   const [selected, setSelected] = useState<Photo | null>(null);
@@ -982,8 +1019,8 @@ export function DaytakeLandingPage() {
       });
       peopleTimeline
         .fromTo(select(".daytake-portrait-line"), { y: 40 }, { y: 0, duration: 1.5 }, 0)
-        .fromTo(select(".daytake-portrait-trace"), { drawSVG: "0%" },
-          { drawSVG: "100%", duration: 1.65, ease: "none" }, .12);
+        .fromTo(select(".daytake-portrait-trace"), { strokeDashoffset: 1 },
+          { strokeDashoffset: 0, duration: 1.65, ease: "none" }, .12);
 
       select(".daytake-creator-arrival").forEach((item: HTMLElement, index: number) => {
         const inner = index === 1 || index === 2;
@@ -1124,7 +1161,7 @@ export function DaytakeLandingPage() {
           : <img src={photo.src} alt={copy ? "" : photo.description} width={photo.width} height={photo.height} loading="lazy" />}
         <span className="daytake-photo-badge daytake-category-badge"><Icon aria-hidden="true" /></span>
         <span className="daytake-photo-badge daytake-play-badge"><Play aria-hidden="true" fill="currentColor" /></span>
-        <span className="daytake-photo-caption">{photo.title}{photo.trabalho && <small>{credito(photo.trabalho)}</small>}</span>
+        <span className="daytake-photo-caption">{photo.title}{photo.trabalho && <small>{creditoCurto(photo.trabalho)}</small>}</span>
       </button>
     </div>;
   }
@@ -1257,20 +1294,18 @@ export function DaytakeLandingPage() {
             <h2 id="daytake-people-title">Um ritmo para<br />cada <span>formato.</span></h2>
             <p>Cada tipo de vídeo pede um jeito de editar.</p>
           </div>
-          <div className="daytake-portrait-field">
-            {waves.map(({ layout, box, path }) => <svg key={layout}
-              className={"daytake-portrait-line daytake-portrait-line-" + layout}
-              viewBox={box} preserveAspectRatio="none" aria-hidden="true">
-              <path className="daytake-portrait-trace" d={path} />
-            </svg>)}
+          <div className="daytake-portrait-field" ref={campoLinha}>
+            <svg className="daytake-portrait-line" viewBox={`0 0 ${linha.w} ${linha.h}`} aria-hidden="true">
+              <path className="daytake-portrait-trace" d={linha.d} pathLength={1} />
+            </svg>
             {[0,1,2,3].map(index => <span className={"daytake-particle-arrival particle-" + index} key={index} aria-hidden="true"><i className="daytake-particle" /></span>)}
-            <ul className="daytake-creators">{creators.map(({ t, f, name, specialty, color, tilt }) =>
+            <ul className="daytake-creators">{creators.map(({ foto, name, specialty, color, tilt }) =>
               <li className="daytake-creator-arrival" key={name}>
                 <button className="daytake-creator" type="button" onClick={() => filtraTrabalhos(name)} aria-label={"Ver trabalhos de " + name}>
                   <span className={"daytake-creator-plate " + color} style={{ "--tilt": tilt + "deg" } as CSSProperties}>
                     <span className={"daytake-creator-backplate " + color} aria-hidden="true" />
                     <span className="daytake-creator-body" aria-hidden="true" />
-                    <span className="daytake-creator-avatar"><img src={arquivo(t, f, "capa.jpg")} alt="" width="358" height="358" loading="lazy" style={{ objectPosition: posicao(t, f) }} /></span>
+                    <span className="daytake-creator-avatar"><img src={foto} alt="" width="400" height="400" loading="lazy" /></span>
                     <span className="daytake-creator-caption"><strong>{name}</strong><span className="daytake-creator-badge">Ver <ArrowUpRight aria-hidden="true" /></span></span>
                   </span>
                   <small className="daytake-creator-specialty">{specialty}</small>
@@ -1279,7 +1314,7 @@ export function DaytakeLandingPage() {
           </div>
           <a className="daytake-text-link" href="#trabalhos">Ver todos os trabalhos <ArrowUpRight aria-hidden="true" /></a>
         </section>
-        <ComoFunciona item={photos[12].trabalho ? { t: photos[12].trabalho, f: photos[12].formato } : undefined} foto={photos[12].src} />
+        <ComoFunciona item={photos[10].trabalho ? { t: photos[10].trabalho, f: photos[10].formato } : undefined} foto={photos[10].src} />
         <Pacotes aoEscolher={escolhePacote} />
 
         <section className="daytake-sobre daytake-wrap" id="sobre" aria-labelledby="daytake-sobre-title">

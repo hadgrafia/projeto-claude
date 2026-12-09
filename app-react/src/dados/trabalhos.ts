@@ -29,7 +29,7 @@ export const VIDEO_BASE = (import.meta.env.VITE_VIDEO_BASE ?? "/videos/trabalhos
 const embutidos = (globalThis as { __arquivosEmbutidos?: Record<string, string> }).__arquivosEmbutidos ?? {};
 
 /** Muda quando capas, loops ou vídeos são regerados, para o navegador não usar a cópia antiga. */
-const VERSAO_MIDIA = "3";
+const VERSAO_MIDIA = "4";
 
 export const arquivo = (t: Trabalho, formato: Formato, nome: string) => {
   const caminho = `${t.id}/${formato}-${nome}`;
@@ -75,44 +75,50 @@ export const trabalhos: Trabalho[] = [
 /**
  * Ponto de foco (x%, y%) de cada vídeo, onde estão os rostos: usado no object-position das capas e
  * dos loops, para o recorte dos cartões não cortar as pessoas. Medido por detecção de rosto nas
- * capas e nos loops; os casos sem rosto ou ambíguos foram ajustados a olho.
+ * loops, escolhidos em trechos sem texto, sem corte de cena e com a cabeça inteira no quadro.
  */
 const focos: Record<string, Partial<Record<Formato, [number, number]>>> = {
-  "acao-comunitaria": { v: [54, 34] },
-  "ao-vivo-deus-me-proteja": { h: [58, 36] },
-  "ao-vivo-filhos-da-vila": { v: [55, 34] },
-  "ao-vivo-joao-do-vo": { h: [49, 25] },
-  "ao-vivo-presente-de-deus": { v: [50, 27] },
+  "acao-comunitaria": { v: [42, 41] },
+  "ao-vivo-deus-me-proteja": { h: [55, 33] },
+  "ao-vivo-filhos-da-vila": { v: [52, 34] },
+  "ao-vivo-joao-do-vo": { h: [53, 29] },
+  "ao-vivo-presente-de-deus": { v: [50, 26] },
   "apresentacao-site": { h: [54, 27] },
-  "campanha-natal": { v: [50, 35] },
-  "congresso-depoimento": { v: [50, 37] },
-  "congresso-inscricao": { v: [45, 29] },
-  "criativo-hemodialise": { v: [50, 32] },
-  "curso-cardiologia": { v: [50, 30], h: [41, 26] },
-  "encontro-pacientes": { v: [60, 38] },
+  "campanha-natal": { v: [51, 35] },
+  "congresso-depoimento": { v: [51, 37] },
+  "congresso-inscricao": { v: [69, 30] },
+  "criativo-hemodialise": { v: [50, 33] },
+  "curso-cardiologia": { v: [47, 29], h: [66, 37] },
+  "encontro-pacientes": { v: [39, 38] },
   "episodio-entrevistas": { h: [52, 29] },
-  "feira-turismo": { v: [50, 22] },
-  "hackathon": { v: [46, 31], h: [51, 30] },
-  "institucional-consultorio": { v: [73, 24] },
-  "lancamento-produto": { v: [50, 40] },
-  "pilula-medicacao": { v: [56, 25] },
-  "podcast-entrevistas": { v: [51, 25] },
-  "podcast-neurologia": { v: [56, 21] },
+  "feira-turismo": { v: [63, 18] },
+  "hackathon": { v: [43, 27], h: [48, 29] },
+  "institucional-consultorio": { v: [45, 24] },
+  "lancamento-produto": { v: [50, 45] },
+  "pilula-medicacao": { v: [56, 24] },
+  "podcast-entrevistas": { v: [47, 27] },
+  "podcast-neurologia": { v: [56, 22] },
   "produto-adesivos": { v: [49, 25] },
-  "produto-removedores": { h: [50, 22] },
-  "programa-agro-1": { v: [53, 31] },
-  "programa-agro-2": { v: [52, 36] },
-  "pronunciamento": { v: [48, 26] },
-  "recorte-palestra": { v: [49, 25] },
+  "produto-removedores": { h: [50, 23] },
+  "programa-agro-1": { v: [54, 31] },
+  "programa-agro-2": { v: [53, 35] },
+  "pronunciamento": { v: [48, 25] },
+  "recorte-palestra": { v: [47, 26] },
   "reels-ortopedia": { v: [51, 29] },
-  "reels-raynaud": { v: [48, 30] },
-  "saude-animal": { h: [52, 31] },
-  "serie-a-mudanca": { v: [50, 35] },
+  "reels-raynaud": { v: [53, 27] },
+  "saude-animal": { h: [51, 32] },
+  "serie-a-mudanca": { v: [38, 36] },
 };
 
 /** Linha de crédito exibida abaixo do título: o cliente e a produtora. */
 export const credito = (t: Trabalho) =>
   t.cliente ? `${t.cliente} · Cliente da Harmonika Produtora` : "Cliente da Harmonika Produtora";
+
+/** Foto redonda de cada cartão de categoria (recorte centrado no rosto, com a cabeça inteira). */
+export const fotoCategoria = (nome: string) => `${VIDEO_BASE}categorias/${nome}.jpg?v=${VERSAO_MIDIA}`;
+
+/** Versão curta do crédito, para os cartões estreitos. */
+export const creditoCurto = (t: Trabalho) => (t.cliente ? `${t.cliente} · ` : "") + "Harmonika Produtora";
 
 /** Vídeo contínuo do monitor vertical da seção "Edição em movimento" (trechos inteiros, sem texto). */
 export const monitor = {
@@ -120,7 +126,7 @@ export const monitor = {
   capa: embutidos["monitor/capa.jpg"] ?? `${VIDEO_BASE}monitor/capa.jpg?v=${VERSAO_MIDIA}`,
   passo: 3.4, // segundos de cada trecho no vídeo (4 s com 0,6 s de fusão)
   trechos: ["serie-a-mudanca", "hackathon", "reels-ortopedia", "ao-vivo-presente-de-deus",
-    "saude-animal", "apresentacao-site", "ao-vivo-filhos-da-vila", "episodio-entrevistas"],
+    "saude-animal", "lancamento-produto", "produto-adesivos", "programa-agro-2"],
 };
 
 export const posicao = (t: Trabalho, formato: Formato) => {
