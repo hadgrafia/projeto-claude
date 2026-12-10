@@ -29,7 +29,7 @@ export const VIDEO_BASE = (import.meta.env.VITE_VIDEO_BASE ?? "/videos/trabalhos
 const embutidos = (globalThis as { __arquivosEmbutidos?: Record<string, string> }).__arquivosEmbutidos ?? {};
 
 /** Muda quando capas, loops ou vídeos são regerados, para o navegador não usar a cópia antiga. */
-const VERSAO_MIDIA = "5";
+const VERSAO_MIDIA = "6";
 
 export const arquivo = (t: Trabalho, formato: Formato, nome: string) => {
   const caminho = `${t.id}/${formato}-${nome}`;

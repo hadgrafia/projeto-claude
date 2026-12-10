@@ -213,4 +213,10 @@ export const estilosCaptacao = `
   .brf-envio > * { flex: 1 1 100%; }
   .contato-botao { width: 54px; height: 54px; }
 }
+
+/* Telas baixas (celular deitado, janelas curtas): o monitor ocupa quase toda a altura e a linha do tempo sai. */
+@media (max-height: 600px) {
+  .cap-reel { --alt: max(calc(100svh - 150px), 260px); }
+  .reel-linha { display: none; }
+}
 `;

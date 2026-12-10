@@ -718,6 +718,26 @@ body { background: var(--outer); overflow-x: clip; }
   .daytake-primary, .daytake-photo > img { transition: none; }
 }
 
+/* Legendas que acompanham o tamanho do cartão: em telas baixas (celular deitado) os cartões
+   ficam pequenos, então o texto diminui junto e nunca cobre o vídeo. */
+.daytake-photo { container-type: inline-size; }
+.daytake-photo .daytake-photo-caption, .tamanho-estreito .daytake-photo .daytake-photo-caption { font-size: clamp(.66rem, 8.5cqi, .98rem); }
+.daytake-photo-titulo { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.daytake-photo-caption small { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+@container (max-width: 170px) {
+  .daytake-play-badge { display: none; }
+  .daytake-photo .daytake-photo-caption { left: 8px; right: 8px; bottom: 8px; }
+  .daytake-category-badge { width: 20px; height: 20px; top: 7px; left: 7px; }
+  .daytake-category-badge svg { width: 11px; height: 11px; }
+}
+@container (max-width: 120px) { .daytake-photo-caption small { display: none; } }
+/* Celular deitado: uma fileira só, com cartões maiores, para nada ficar cortado embaixo. */
+@media (max-height: 600px) and (min-width: 600px) {
+  .daytake-gallery { --alto: max(calc(100svh - 210px), 190px); padding-block: 6px; }
+  .daytake-gallery-lane:nth-child(n + 2) { display: none; }
+  .daytake-library-heading p { display: none; }
+}
+
 /* Slides: cada seção ocupa a tela inteira e a rolagem encaixa uma de cada vez. */
 html { scroll-snap-type: y mandatory; scroll-padding-top: 0; }
 .daytake { width: 100%; margin: 0; border: 0; border-radius: 0; box-shadow: none; }
@@ -1163,7 +1183,7 @@ export function DaytakeLandingPage() {
           : <img src={photo.src} alt={copy ? "" : photo.description} width={photo.width} height={photo.height} loading="lazy" />}
         <span className="daytake-photo-badge daytake-category-badge"><Icon aria-hidden="true" /></span>
         <span className="daytake-photo-badge daytake-play-badge"><Play aria-hidden="true" fill="currentColor" /></span>
-        <span className="daytake-photo-caption">{photo.title}{photo.trabalho && <small>{creditoCurto(photo.trabalho)}</small>}</span>
+        <span className="daytake-photo-caption"><span className="daytake-photo-titulo">{photo.title}</span>{photo.trabalho && <small>{creditoCurto(photo.trabalho)}</small>}</span>
       </button>
     </div>;
   }
