@@ -760,10 +760,10 @@ html { scroll-snap-type: y mandatory; scroll-padding-top: 0; }
   .daytake main > section { padding-top: 80px; padding-bottom: 14px; }
 }
 /* Legenda sempre visível só nas telas grandes; nas outras aparece ao passar o mouse ou focar. */
-/* No computador, duas fileiras de trabalhos com altura calculada para caber no slide. */
+/* No computador, uma fileira de cartões grandes, com altura calculada para caber no slide. */
 @media (min-width: 760px) {
-  .daytake-gallery { --alto: clamp(190px, calc((100svh - 400px) / 2), 360px); padding-block: 10px; }
-  .daytake-gallery-lane:nth-child(3) { display: none; }
+  .daytake-gallery { --alto: clamp(190px, calc(100svh - 300px), 620px); padding-block: 10px; }
+  .daytake-gallery-lane:nth-child(n + 2) { display: none; }
   .daytake-library-heading { margin-bottom: 12px; }
 }
 @media (max-width: 759px) {
@@ -842,13 +842,14 @@ export function DaytakeLandingPage() {
   const question = photos[7];
   const galleryRows = [
     [photos[0], photos[2], photos[4], photos[6], photos[8], photos[5]],
-    [photos[10], photos[7], photos[3], photos[9], photos[1], photos[0]],
+    [photos[10], photos[7], photos[3], photos[2], photos[9], photos[4]],
     [photos[1], photos[9], photos[5], photos[2], photos[0], photos[7], photos[3], photos[6]],
   ];
   const mosaic = [
-    [photos[10], photos[6], photos[3], photos[1]],
-    [photos[7], photos[0], photos[9], photos[4]],
-    [photos[2], photos[5], photos[8], photos[6]],
+    // Doni Max aparece no máximo uma vez por coluna, intercalado com os outros clientes.
+    [photos[10], photos[4], photos[7], photos[2]],
+    [photos[3], photos[8], photos[0], photos[5]],
+    [photos[2], photos[6], photos[10], photos[3]],
   ];
   const categoryIcons = { People: Users, Objects: Shapes, Places: MapPin };
   const features = [
@@ -1257,7 +1258,7 @@ export function DaytakeLandingPage() {
 
         <TodosTrabalhos aoAbrir={t => setVideo({ t, f: formatoPadrao(t) })} />
 
-        <AntesDepois foto={arquivo(epic, "v", "capa.jpg")} foco={{ objectPosition: posicao(epic, "v") }} />
+        <AntesDepois foto={arquivo(epic, "v", "capa.jpg")} foco={{ objectPosition: "51% 10%" }} />
 
         <section className="daytake-editorial daytake-wrap" aria-labelledby="daytake-editorial-title">
           <figure className="daytake-editorial-figure">

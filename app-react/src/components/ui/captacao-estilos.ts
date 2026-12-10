@@ -219,4 +219,17 @@ export const estilosCaptacao = `
   .cap-reel { --alt: max(calc(100svh - 150px), 260px); }
   .reel-linha { display: none; }
 }
+
+/* Computador: o monitor ocupa a área ao lado do texto. O vídeo vertical fica no centro, com o
+   próprio vídeo desfocado ao fundo, e a linha do tempo se estende por toda a largura. */
+.reel-ambiente { display: none; }
+@media (min-width: 1000px) and (min-height: 601px) {
+  .cap-reel { --alt: clamp(380px, calc(100svh - 250px), 760px); grid-template-columns: minmax(300px, .78fr) minmax(0, 1.5fr); column-gap: clamp(28px, 4vw, 64px); }
+  .cap-reel-mesa { width: 100%; }
+  .reel-monitor { width: 100%; aspect-ratio: auto; }
+  .reel-ambiente { display: block; position: absolute; inset: -12%; width: 124%; height: 124%; background-size: cover; background-position: center; filter: blur(34px) brightness(.5) saturate(1.25); }
+  .reel-video { left: 50%; width: auto; aspect-ratio: 9 / 16; translate: -50% 0; box-shadow: 0 0 60px rgb(0 0 0 / .55); }
+  .reel-rotulo { top: 18px; left: 20px; right: auto; font-size: .68rem; }
+  .reel-palavras { left: 5%; right: auto; bottom: 8%; font-size: clamp(2.4rem, calc(var(--alt) * .1), 4.6rem); }
+}
 `;

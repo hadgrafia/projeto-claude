@@ -49,8 +49,15 @@ export function ShowreelAnimado({ aoAbrir }: { aoAbrir: () => void }) {
     if (!v || !secao) return;
     let quadro = 0, ultimo = -1;
     const agulha = secao.querySelector<HTMLElement>(".reel-agulha");
+    // Fundo do monitor largo (computador): o próprio vídeo, em miniatura e desfocado pelo CSS.
+    const fundo = secao.querySelector<HTMLCanvasElement>(".reel-ambiente");
+    const ctx = fundo?.getContext("2d");
     const anda = () => {
       const s = v.currentTime, total = v.duration || monitor.passo * trechos.length;
+      if (ctx && fundo && fundo.offsetWidth && v.readyState >= 2) {
+        const alt = v.videoWidth * fundo.height / fundo.width;
+        ctx.drawImage(v, 0, (v.videoHeight - alt) / 2, v.videoWidth, alt, 0, 0, fundo.width, fundo.height);
+      }
       if (agulha) agulha.style.left = (s / total) * 100 + "%";
       // A palavra troca no meio da fusão, junto com a imagem.
       const i = Math.floor((s + 0.3) / monitor.passo) % trechos.length;
@@ -88,6 +95,7 @@ export function ShowreelAnimado({ aoAbrir }: { aoAbrir: () => void }) {
       </div>
       <div className="cap-reel-mesa" aria-hidden="true">
         <div className="reel-monitor">
+          <canvas className="reel-ambiente" width="48" height="30" style={{ backgroundImage: `url(${monitor.capa})` }} />
           <video ref={video} className="reel-video" poster={monitor.capa} muted loop playsInline preload="auto" disablePictureInPicture />
           <span className="reel-sombra" />
           <span className="reel-rotulo">{trechos[atual]?.cliente ?? "Harmonika Produtora"}</span>
