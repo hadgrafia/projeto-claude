@@ -1,6 +1,6 @@
 // Catálogo dos trabalhos em vídeo. Os arquivos ficam no armazenamento externo (Cloudflare R2),
-// na pasta de cada trabalho: <id>/<v|h>-<1080|720|480>.mp4, <v|h>-capa.jpg, <v|h>-loop.mp4 (8 s, sem som)
-// e <v|h>-leve.mp4 (o mesmo loop em resolução baixa, para os cartões pequenos).
+// na pasta de cada trabalho: <id>/<v|h>-<1080|720|480>.mp4, <v|h>-capa.jpg, <v|h>-loop.mp4 (até 8 s, sem som, 1080p)
+// e <v|h>-leve.mp4 (o mesmo loop em 540p, para os cartões pequenos).
 // "v" é a versão vertical (9:16) e "h" a horizontal (16:9); a duração está em segundos.
 // Para ligar o antes e depois de um trabalho, acrescente `antesDepois: ["v"]` (ou "h") e suba
 // <v|h>-antes-720.mp4 com o material bruto sincronizado com a versão final.
@@ -29,7 +29,7 @@ export const VIDEO_BASE = (import.meta.env.VITE_VIDEO_BASE ?? "/videos/trabalhos
 const embutidos = (globalThis as { __arquivosEmbutidos?: Record<string, string> }).__arquivosEmbutidos ?? {};
 
 /** Muda quando capas, loops ou vídeos são regerados, para o navegador não usar a cópia antiga. */
-const VERSAO_MIDIA = "4";
+const VERSAO_MIDIA = "5";
 
 export const arquivo = (t: Trabalho, formato: Formato, nome: string) => {
   const caminho = `${t.id}/${formato}-${nome}`;

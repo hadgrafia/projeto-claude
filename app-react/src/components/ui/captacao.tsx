@@ -90,7 +90,6 @@ export function ShowreelAnimado({ aoAbrir }: { aoAbrir: () => void }) {
         <div className="reel-monitor">
           <video ref={video} className="reel-video" poster={monitor.capa} muted loop playsInline preload="auto" disablePictureInPicture />
           <span className="reel-sombra" />
-          <span className="reel-guia" />
           <span className="reel-rotulo">{trechos[atual]?.cliente ?? "Harmonika Produtora"}</span>
           <div className="reel-palavras">{trechos.map((_, i) =>
             <span className="reel-palavra" key={i} data-i={i} data-ativa={i === atual || undefined}>{PALAVRAS[i % PALAVRAS.length]}</span>)}</div>

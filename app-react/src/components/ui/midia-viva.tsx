@@ -5,7 +5,7 @@ import { arquivo, posicao, type Formato, type Trabalho } from "@/dados/trabalhos
  * Capa + loop mudo que toca sozinho quando o cartão aparece na tela.
  *
  * Todos os cartões visíveis rodam ao mesmo tempo. Para o celular dar conta, cada cartão usa o loop
- * do tamanho em que aparece: os pequenos pegam a versão leve (360p) e os grandes o loop em 720p.
+ * do tamanho em que aparece: os pequenos pegam a versão leve (540p) e os grandes o loop em 1080p.
  * Um "maestro" único dá o play nos visíveis e pausa os que saíram da tela; tudo pausa quando um
  * vídeo é aberto (pausaLoops) ou quando a pessoa pede menos movimento.
  */
@@ -24,9 +24,9 @@ const semMovimento = () =>
   matchMedia("(prefers-reduced-motion: reduce)").matches ||
   !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
 
-// Cartão pequeno na tela (em pixels reais) usa o loop leve; grande usa o loop cheio.
+// Cartão pequeno na tela (em pixels reais) usa o loop leve (540p); grande usa o loop cheio (1080p).
 const fonteDe = (v: HTMLVideoElement, r: Registro) =>
-  Math.min(v.clientWidth, v.clientHeight) * Math.min(devicePixelRatio || 1, 2) <= 560 ? r.leve : r.cheio;
+  Math.min(v.clientWidth, v.clientHeight) * Math.min(devicePixelRatio || 1, 2) <= 720 ? r.leve : r.cheio;
 
 function decide() {
   agendado = 0;

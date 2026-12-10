@@ -816,6 +816,8 @@ export function DaytakeLandingPage() {
     if (t) setVideo({ t, f: photo.formato }); else setSelected(photo);
   }
 
+  // Antes e depois: capa do Reels da EPIC (cor e luz de estúdio).
+  const epic = trabalhos.find(item => item.id === "reels-ortopedia")!;
   const editorial = photos[10];
   const question = photos[7];
   const galleryRows = [
@@ -1235,7 +1237,7 @@ export function DaytakeLandingPage() {
 
         <TodosTrabalhos aoAbrir={t => setVideo({ t, f: formatoPadrao(t) })} />
 
-        <AntesDepois foto={photos[10].src} foco={photos[10].foco} />
+        <AntesDepois foto={arquivo(epic, "v", "capa.jpg")} foco={{ objectPosition: posicao(epic, "v") }} />
 
         <section className="daytake-editorial daytake-wrap" aria-labelledby="daytake-editorial-title">
           <figure className="daytake-editorial-figure">
