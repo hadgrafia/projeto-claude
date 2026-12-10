@@ -15,7 +15,7 @@ import { X } from "lucide-react";
 import "@/fontes.css";
 import fotoGiovanna from "@/assets/giovanna.webp?inline";
 import {
-  AntesDepois, Briefing, ComoFunciona, ContatoFixo, Pacotes, Perguntas, ShowreelAnimado, linkWhats,
+  AntesDepois, Briefing, ComoFunciona, ContatoFixo, Perguntas, ShowreelAnimado, linkWhats,
 } from "@/components/ui/captacao";
 import { estilosCaptacao } from "@/components/ui/captacao-estilos";
 import { PlayerVideo, TodosTrabalhos, formatoPadrao } from "@/components/ui/trabalhos-videos";
@@ -621,7 +621,6 @@ body { background: var(--outer); overflow-x: clip; }
   .daytake-logo { font-size: 1.25rem; gap: 5px; }
   .daytake-logo svg { width: 25px; height: 25px; }
   .daytake-header nav { gap: 14px; font-size: .68rem; }
-  .daytake-header nav a:nth-child(2) { display: none; }
   .daytake-header > .preview-icon-button { min-width: 44px; width: 44px; }
   .daytake-header > .preview-icon-button svg { width: 15px; height: 15px; }
   .daytake-header-cta { display: none; }
@@ -927,11 +926,6 @@ export function DaytakeLandingPage() {
   };
   const abreShowreel = () => setVideo({ t: showreel, f: "v" });
   const [video, setVideo] = useState<{ t: Trabalho; f: Formato } | null>(null);
-  const [pacote, setPacote] = useState("");
-  function escolhePacote(nome: string) {
-    setPacote(nome);
-    document.getElementById("briefing")?.scrollIntoView({ behavior: "smooth" });
-  }
   // A altura da seção muda com a aba; as animações de rolagem abaixo precisam recalcular as posições.
   const [motionPaused, setMotionPaused] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -1199,7 +1193,7 @@ export function DaytakeLandingPage() {
       <header className="daytake-header daytake-wrap" data-rolou={nav.rolou || undefined}>
         <a className="daytake-logo" href="#top"><Aperture aria-hidden="true" />hadgrafia</a>
         <nav aria-label="Navegação principal">
-          <a href="#trabalhos" aria-current={atual("trabalhos")}>Trabalhos</a><a href="#processo" aria-current={atual("processo")}>Processo</a><a href="#pacotes" aria-current={atual("pacotes")}>Pacotes</a><a href="#sobre" aria-current={atual("sobre")}>Sobre mim</a>
+          <a href="#trabalhos" aria-current={atual("trabalhos")}>Trabalhos</a><a href="#processo" aria-current={atual("processo")}>Processo</a><a href="#sobre" aria-current={atual("sobre")}>Sobre mim</a>
         </nav>
         <a className="daytake-header-cta" href="#briefing">Pedir orçamento</a>
       </header>
@@ -1340,7 +1334,6 @@ export function DaytakeLandingPage() {
           <a className="daytake-text-link" href="#trabalhos">Ver todos os trabalhos <ArrowUpRight aria-hidden="true" /></a>
         </section>
         <ComoFunciona item={photos[10].trabalho ? { t: photos[10].trabalho, f: photos[10].formato } : undefined} foto={photos[10].src} />
-        <Pacotes aoEscolher={escolhePacote} />
 
         <section className="daytake-sobre daytake-wrap" id="sobre" aria-labelledby="daytake-sobre-title">
           <figure className="daytake-sobre-foto">
@@ -1370,13 +1363,13 @@ export function DaytakeLandingPage() {
           </div>
         </section>
 
-        <Briefing pacoteEscolhido={pacote} />
+        <Briefing />
         <Perguntas />
       </main>
       <VoltarTopo visivel={nav.longe} />
       <footer className="daytake-footer daytake-wrap">
         <div><a className="daytake-logo" href="#top"><Aperture aria-hidden="true" />hadgrafia</a><p>Giovanna Hadama · Edição de vídeo.</p></div>
-        <nav aria-label="Navegação do rodapé"><a href="#showreel">Showreel</a><a href="#library">Destaques</a><a href="#trabalhos">Todos os trabalhos</a><a href="#antes-depois">Antes e depois</a><a href="#processo">Processo</a><a href="#pacotes">Pacotes</a><a href="#sobre">Sobre mim</a><a href="#briefing">Briefing</a><a href="#perguntas">Perguntas</a></nav>
+        <nav aria-label="Navegação do rodapé"><a href="#showreel">Showreel</a><a href="#library">Destaques</a><a href="#trabalhos">Todos os trabalhos</a><a href="#antes-depois">Antes e depois</a><a href="#processo">Processo</a><a href="#sobre">Sobre mim</a><a href="#briefing">Briefing</a><a href="#perguntas">Perguntas</a></nav>
         <small className="daytake-demo-note">hadgrafia.profissional@gmail.com · WhatsApp (11) 98913-5902 · behance.net/hadgrafia</small>
       </footer>
       <ContatoFixo />

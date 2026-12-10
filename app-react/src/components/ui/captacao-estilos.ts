@@ -48,8 +48,8 @@ export const estilosCaptacao = `
 .cap-comparador img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .cap-bruto { filter: saturate(.35) contrast(.72) brightness(1.14) sepia(.08); }
 .cap-pos { position: absolute; inset: 0; clip-path: inset(0 0 0 var(--pos)); }
-.cap-pos img { filter: saturate(1.18) contrast(1.1); }
-.cap-pos::after { content: ""; position: absolute; inset: 0; background: radial-gradient(120% 90% at 50% 45%, transparent 55%, rgb(0 0 0 / .45)); }
+.cap-pos img { filter: saturate(1.04) contrast(1.02); }
+.cap-pos::after { content: ""; position: absolute; inset: 0; background: radial-gradient(120% 90% at 50% 45%, transparent 55%, rgb(0 0 0 / .18)); }
 .cap-rotulo { position: absolute; top: 16px; z-index: 2; padding: 6px 12px; border-radius: 99px; font-size: .66rem; letter-spacing: .12em; text-transform: uppercase; color: #fff; background: rgb(0 0 0 / .4); border: 1px solid rgb(255 255 255 / .2); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 .cap-rotulo-bruto { left: 16px; }
 .cap-rotulo-pos { right: 16px; color: #0a0a0a; background: var(--sage); border-color: transparent; }

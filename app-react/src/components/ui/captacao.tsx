@@ -232,51 +232,6 @@ export function ComoFunciona({ foto, item }: { foto: string; item?: ItemVideo })
   );
 }
 
-/* ---------- Pacotes ---------- */
-
-const PACOTES = [
-  { nome: "Avulso", resumo: "Para um vídeo pontual ou para começar a parceria.", unidade: "por vídeo",
-    itens: ["1 vídeo editado", "Cortes, cor e tratamento de áudio", "Legendas dinâmicas", "Revisão pelo Frame.io"] },
-  { nome: "Mensal", resumo: "Para quem posta sempre e quer constância no feed.", unidade: "por mês", destaque: "Para quem posta sempre",
-    itens: ["Pacote de vídeos todo mês", "Prioridade na agenda", "Identidade visual padronizada", "Vinheta com a sua marca"] },
-  { nome: "Temporada", resumo: "Para séries, podcasts e projetos com vários episódios.", unidade: "por temporada",
-    itens: ["Episódios com a mesma identidade", "Cortes de cada episódio para as redes", "Abertura e vinheta da série", "Cronograma de entregas"] },
-];
-
-export function Pacotes({ aoEscolher }: { aoEscolher: (pacote: string) => void }) {
-  const raiz = useRef<HTMLElement>(null);
-  useGSAP(() => {
-    if (semMovimento()) return;
-    gsap.from(gsap.utils.selector(raiz)(".cap-pacote"), {
-      y: 60, rotate: (i: number) => (i - 1) * 3, autoAlpha: 0, duration: .8, stagger: .12, ease: "power3.out",
-      scrollTrigger: { trigger: raiz.current, start: "top 60%", once: true },
-    });
-  }, { scope: raiz });
-
-  return (
-    <section className="cap-pacotes daytake-wrap" id="pacotes" ref={raiz} aria-labelledby="cap-pacotes-titulo">
-      <div className="cap-cabeca">
-        <span className="daytake-eyebrow">Pacotes</span>
-        <h2 id="cap-pacotes-titulo">Escolha o seu <span>ritmo.</span></h2>
-        <p>Todos os pacotes incluem revisão pelo Frame.io e entrega nos formatos que você precisa.</p>
-      </div>
-      <div className="cap-pacotes-grade">{PACOTES.map(p =>
-        <article className={"cap-pacote" + (p.destaque ? " cap-pacote-destaque" : "")} key={p.nome}>
-          {p.destaque && <span className="cap-pacote-selo">{p.destaque}</span>}
-          <h3>{p.nome}</h3>
-          <p>{p.resumo}</p>
-          {/* Provisório: os valores entram quando a Giovanna definir. */}
-          <div className="cap-preco"><strong>R$ —</strong><span>{p.unidade}</span></div>
-          <ul>{p.itens.map(item => <li key={item}><Check aria-hidden="true" />{item}</li>)}</ul>
-          <button type="button" className={p.destaque ? "daytake-primary" : "cap-botao-vidro"} onClick={() => aoEscolher(p.nome)}>
-            Quero o {p.nome} <ArrowRight aria-hidden="true" />
-          </button>
-        </article>)}
-      </div>
-    </section>
-  );
-}
-
 /* ---------- Briefing ---------- */
 
 type Dados = {
@@ -317,7 +272,7 @@ function montaMensagem(d: Dados) {
   const data = d.prazo ? d.prazo.split("-").reverse().join("/") : "";
   const linhas: [string, string][] = [
     ["Nome", d.nome], ["Contato", d.contato], ["Marca ou perfil", d.marca],
-    ["Tipo de vídeo", d.tipos.join(", ")], ["Pacote", d.pacote], ["Quantidade de vídeos", d.quantidade],
+    ["Tipo de vídeo", d.tipos.join(", ")], ["Frequência", d.pacote], ["Quantidade de vídeos", d.quantidade],
     ["Formatos", d.formatos.join(", ")], ["Duração", d.duracao], ["Legendas", d.legendas], ["Trilha", d.trilha],
     ["Identidade visual", d.identidade], ["Referências", d.referencias],
     ["Material bruto", d.material], ["Prazo desejado", data], ["Observações", d.observacoes],
@@ -329,14 +284,13 @@ function montaMensagem(d: Dados) {
  * Briefing em etapas, desenhado como uma linha do tempo de edição: cada etapa é um clipe,
  * a agulha avança e o timecode acompanha. No fim, o briefing sai pronto pelo WhatsApp ou e-mail.
  */
-export function Briefing({ pacoteEscolhido }: { pacoteEscolhido: string }) {
+export function Briefing() {
   const raiz = useRef<HTMLElement>(null);
   const corpo = useRef<HTMLDivElement>(null);
   const [etapa, setEtapa] = useState(0);
   const [dados, setDados] = useState<Dados>(VAZIO);
   const [erro, setErro] = useState("");
 
-  useEffect(() => { if (pacoteEscolhido) setDados(d => ({ ...d, pacote: pacoteEscolhido })); }, [pacoteEscolhido]);
 
   // A etapa nova entra deslizando, com as fichas em cascata.
   useGSAP(() => {
@@ -390,8 +344,8 @@ export function Briefing({ pacoteEscolhido }: { pacoteEscolhido: string }) {
             <h3 className="brf-pergunta">Qual é o <span>projeto?</span></h3>
             <Fichas legenda="Tipo de vídeo *" multiplo valor={dados.tipos} aoMudar={v => alterna("tipos", v)}
               opcoes={["Reels / TikTok", "Podcast", "VT institucional", "Evento", "YouTube", "Videoclipe", "Outro"]} />
-            <Fichas legenda="Pacote" valor={dados.pacote} aoMudar={v => escolhe("pacote", v)}
-              opcoes={["Avulso", "Mensal", "Temporada", "Ainda não sei"]} />
+            <Fichas legenda="Frequência" valor={dados.pacote} aoMudar={v => escolhe("pacote", v)}
+              opcoes={["Vídeo pontual", "Todo mês", "Série ou temporada", "Ainda não sei"]} />
             <div className="brf-campos"><Campo rotulo="Quantos vídeos?"><input value={dados.quantidade} onChange={e => muda("quantidade", e.target.value)} placeholder="Ex.: 4 por mês" /></Campo></div>
           </>}
           {etapa === 2 && <>
@@ -454,6 +408,7 @@ const PERGUNTAS = [
   ["Preciso pagar ou instalar algo para usar o Frame.io?", "Não. Você abre o link no navegador e, para comentar, só informa o seu nome e e-mail."],
   ["Em quais formatos você entrega?", "9:16 para Reels e TikTok, 4:5 para o feed, 1:1 e 16:9 para o YouTube, em alta qualidade."],
   ["Você faz legendas, trilha e motion?", "Sim. Legendas dinâmicas, escolha de trilha, efeitos sonoros, motion graphics e até a vinheta com a sua marca."],
+  ["Quanto custa?", "Cada projeto tem o seu valor, de acordo com o tipo, a quantidade e a complexidade dos vídeos. Me chame no WhatsApp ou preencha o briefing para receber o seu orçamento."],
   ["Como é o pagamento?", "As condições são combinadas junto com o orçamento, antes de começar."],
 ];
 

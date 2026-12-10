@@ -5,7 +5,6 @@ import { ArrowUp } from "lucide-react";
 const grupos: Record<string, string[]> = {
   trabalhos: ["library", "showreel", "trabalhos", "antes-depois"],
   processo: ["processo"],
-  pacotes: ["pacotes"],
   sobre: ["sobre"],
 };
 
