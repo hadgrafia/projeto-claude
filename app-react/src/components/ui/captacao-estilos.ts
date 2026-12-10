@@ -44,7 +44,7 @@ export const estilosCaptacao = `
 .reel-agulha { position: absolute; top: 0; bottom: 0; left: 0; width: 2px; margin-left: -1px; background: var(--sage); box-shadow: 0 0 10px var(--sage); }
 
 /* Antes e depois */
-.cap-comparador { position: relative; aspect-ratio: 16 / 9; width: min(100%, 1000px, calc((100svh - 380px) * 16 / 9)); margin-inline: auto; border-radius: 22px; overflow: hidden; border: 1px solid var(--vidro-borda); box-shadow: 0 30px 90px rgb(0 0 0 / .55); user-select: none; }
+.cap-comparador { position: relative; aspect-ratio: 4 / 3; width: min(100%, 900px, calc((100svh - 380px) * 4 / 3)); margin-inline: auto; border-radius: 22px; overflow: hidden; border: 1px solid var(--vidro-borda); box-shadow: 0 30px 90px rgb(0 0 0 / .55); user-select: none; }
 .cap-comparador img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .cap-bruto { filter: saturate(.35) contrast(.72) brightness(1.14) sepia(.08); }
 .cap-pos { position: absolute; inset: 0; clip-path: inset(0 0 0 var(--pos)); }

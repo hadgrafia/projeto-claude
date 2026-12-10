@@ -654,7 +654,7 @@ body { background: var(--outer); overflow-x: clip; }
   .daytake-library-heading p { font-size: .76rem; margin-top: 12px; }
   .daytake-gallery { --gallery-gap: 10px; --alto: clamp(230px, 64vw, 300px); padding: 17px 0; }
   .daytake-gallery-tilt { gap: 12px; }
-  .daytake-gallery-lane:nth-child(3) { display: none; }
+  .daytake-gallery-lane:nth-child(1) { display: none; }
   .daytake-photo { border-radius: 16px; }
   .daytake-photo-caption { left: 10px; right: 44px; bottom: 11px; font-size: .78rem; }
   .daytake-photo .daytake-photo-caption { left: 9px; right: 42px; bottom: 9px; font-size: .72rem; }
@@ -840,16 +840,18 @@ export function DaytakeLandingPage() {
   const epic = trabalhos.find(item => item.id === "reels-ortopedia")!;
   const editorial = photos[10];
   const question = photos[7];
+  // Sem repetição na tela: no computador (e no celular deitado) uma fileira com os 11 vídeos;
+  // no celular em pé, duas fileiras que dividem os 11 entre si.
   const galleryRows = [
-    [photos[0], photos[2], photos[4], photos[6], photos[8], photos[5]],
-    [photos[10], photos[7], photos[3], photos[2], photos[9], photos[4]],
-    [photos[1], photos[9], photos[5], photos[2], photos[0], photos[7], photos[3], photos[6]],
+    [photos[0], photos[6], photos[2], photos[4], photos[7], photos[8], photos[3], photos[9], photos[5], photos[10], photos[1]],
+    [photos[0], photos[6], photos[2], photos[4], photos[7], photos[8]],
+    [photos[3], photos[9], photos[5], photos[10], photos[1]],
   ];
   const mosaic = [
-    // Doni Max aparece no máximo uma vez por coluna, intercalado com os outros clientes.
+    // Doni Max aparece uma única vez no mosaico, entre os outros clientes.
     [photos[10], photos[4], photos[7], photos[2]],
     [photos[3], photos[8], photos[0], photos[5]],
-    [photos[2], photos[6], photos[10], photos[3]],
+    [photos[0], photos[2], photos[10], photos[4]],
   ];
   const categoryIcons = { People: Users, Objects: Shapes, Places: MapPin };
   const features = [
@@ -1036,7 +1038,7 @@ export function DaytakeLandingPage() {
         defaults: { ease: "power2.out" },
         scrollTrigger: {
           trigger: select(".daytake-people")[0],
-          start: "clamp(top 72%)", end: "clamp(bottom 92%)",
+          start: "clamp(top 72%)", end: "clamp(top 18%)",
           scrub: .6, invalidateOnRefresh: true,
         },
       });
@@ -1048,7 +1050,7 @@ export function DaytakeLandingPage() {
       select(".daytake-creator-arrival").forEach((item: HTMLElement, index: number) => {
         const inner = index === 1 || index === 2;
         const side = index < 2 ? -1 : 1;
-        const at = inner ? .22 + (index - 1) * .09 : 1.02 + (index === 3 ? .08 : 0);
+        const at = inner ? .22 + (index - 1) * .09 : 1.02;
         const plate = item.querySelector(".daytake-creator-backplate");
         const avatar = item.querySelector(".daytake-creator-avatar");
         const body = item.querySelector(".daytake-creator-body");
@@ -1258,7 +1260,7 @@ export function DaytakeLandingPage() {
 
         <TodosTrabalhos aoAbrir={t => setVideo({ t, f: formatoPadrao(t) })} />
 
-        <AntesDepois foto={arquivo(epic, "v", "capa.jpg")} foco={{ objectPosition: "51% 10%" }} />
+        <AntesDepois foto={arquivo(epic, "v", "capa.jpg")} foco={{ objectPosition: "51% 7%" }} />
 
         <section className="daytake-editorial daytake-wrap" aria-labelledby="daytake-editorial-title">
           <figure className="daytake-editorial-figure">

@@ -325,6 +325,7 @@ export function TodosTrabalhos({ aoAbrir }: { aoAbrir: (t: Trabalho) => void }) 
         <button type="button" className="trab-seta trab-seta-esq" onClick={() => desliza(-1)} disabled={pontas.inicio} aria-label="Trabalhos anteriores"><ChevronLeft aria-hidden="true" /></button>
         <button type="button" className="trab-seta trab-seta-dir" onClick={() => desliza(1)} disabled={pontas.fim} aria-label="Próximos trabalhos"><ChevronRight aria-hidden="true" /></button>
       </div>
+      <p className="trab-nota">Escolha a qualidade, assista com ou sem som e, quando houver, compare o antes e o depois.</p>
     </section>
   );
 }

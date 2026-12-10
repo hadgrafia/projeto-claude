@@ -20,6 +20,19 @@ export const estilosTrabalhos = `
   overscroll-behavior-x: contain;
 }
 .trab-cartao { flex: none; scroll-snap-align: start; }
+.trab-nota { display: none; }
+/* Computador: título e filtros na mesma linha, vídeos grandes ocupando a largura toda e centralizados,
+   e o texto de apoio pequeno, centralizado embaixo. */
+@media (min-width: 1000px) {
+  .daytake main > section.trab { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: safe center; column-gap: 32px; }
+  .trab-topo p, .trab-topo .daytake-eyebrow { display: none; }
+  .trab-topo h2 { margin-top: 0; }
+  .trab-filtros { align-self: end; justify-content: flex-end; margin: 0 0 4px; }
+  .trab-trilho-area { grid-column: 1 / -1; margin-top: clamp(18px, 3vh, 30px); --alto: clamp(300px, calc(100svh - 300px), 660px); }
+  .trab-trilho { justify-content: safe center; gap: 18px; }
+  .trab-texto strong { font-size: .95rem; }
+  .trab-nota { display: block; grid-column: 1 / -1; margin: 10px 0 0; text-align: center; color: var(--muted); font-size: .74rem; }
+}
 .trab-cartao > button { display: grid; gap: 10px; width: 100%; padding: 0; text-align: left; color: inherit; background: none; border: 0; cursor: pointer; }
 .trab-midia { position: relative; display: block; height: var(--alto); border-radius: 16px; overflow: hidden; background: #111; border: 1px solid var(--vidro-borda); }
 .trab-v { width: calc(var(--alto) * 9 / 16); }
